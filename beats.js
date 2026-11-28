@@ -1,4 +1,4 @@
-/* SONIQ beats: 16 pads, a 16-step sequencer and a one-shot sampler, for hip-hop and electronic music.
+/* Klivox beats: 16 pads, a 16-step sequencer and a one-shot sampler, for hip-hop and electronic music.
    Sounds: CC0 recordings (Sonic Pi bundled samples, VCSL, Karoryfer Big Rusty Drums), loaded from sounds/beats-<kit>-mp3.js.
    Pads use the drum kit's low-latency recipe: play on pointerdown, one finger per pointer, start past the MP3 encoder's silence,
    two audio nodes per hit, samples decoded one by one, iPhone unlock on every finished touch, a restart when the clock stands still.
