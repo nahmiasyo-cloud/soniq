@@ -53,7 +53,7 @@ const PRECACHE = [
  "drums.js",
  "sounds/drum-pad-mp3.js",
  "beats.js",
- "voice.js",
+ "voice.js?v=64",
  "sounds/beats-hiphop-mp3.js",
  "sounds/beats-electro-mp3.js",
  "fonts/fonts.css",

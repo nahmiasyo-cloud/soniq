@@ -251,7 +251,7 @@
         an.fftSize = 4096; sink.gain.value = 0; src.connect(an); an.connect(sink); sink.connect(ac.destination);
         mic = { ac, stream, src, an, sink, buf: new Float32Array(an.fftSize), timer: setInterval(tick, 40) };
         D.detectReset(); hist = []; trail.length = 0; warn('');
-        micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = T('עצירת האזנה');
+        micBtn.setAttribute('aria-pressed', 'true');
         placeMeter(); meter.hidden = false; resize(); draw();
         say(ac.state === 'running' ? T('מקשיב. שירו צליל ארוך.') : T('הקישו על המסך כדי להתחיל להאזין.'), true);
         return true;
@@ -270,7 +270,7 @@
       [mic.src, mic.an, mic.sink].forEach(x => { try { x.disconnect(); } catch (e) { /* gone */ } });
       try { mic.ac.close(); } catch (e) { /* gone */ }
       mic = null; D.session(D.idleSession()); cur = null;
-      micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = T('האזנה'); meter.hidden = true;
+      micBtn.setAttribute('aria-pressed', 'false'); meter.hidden = true;
       paintPitchIdle(); if (Q.phase !== 'idle' && Q.phase !== 'done') paintQuiz();
     }
     micBtn.addEventListener('click', async () => {
