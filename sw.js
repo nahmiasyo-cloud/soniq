@@ -17,6 +17,7 @@ const PRECACHE = [
  "icons/icon-clock.svg",
  "icons/icon-guitar.svg",
  "icons/icon-headphones.svg",
+ "icons/icon-instruments.svg",
  "icons/icon-intervals.svg",
  "icons/icon-jam-wave.svg",
  "icons/icon-loop.svg",
