@@ -57,16 +57,16 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug bundleRelease 2>&1 | tee -a ../../logs/android-build.txt
           mkdir -p ../../out
-          cp app/build/outputs/apk/debug/app-debug.apk ../../out/SONIQ-test.apk
-          cp app/build/outputs/bundle/release/app-release.aab ../../out/SONIQ-unsigned.aab
+          cp app/build/outputs/apk/debug/app-debug.apk ../../out/Klivox-test.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../../out/Klivox-unsigned.aab
 
       - name: Sign release bundle
         if: env.ANDROID_KEY_PASS != ''
         run: |
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload.jks.enc -out upload.jks -pass env:ANDROID_KEY_PASS
-          cp app/android/app/build/outputs/bundle/release/app-release.aab out/SONIQ.aab
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$ANDROID_KEY_PASS" -keypass "$ANDROID_KEY_PASS" out/SONIQ.aab upload
-          jarsigner -verify out/SONIQ.aab | tail -1
+          cp app/android/app/build/outputs/bundle/release/app-release.aab out/Klivox.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$ANDROID_KEY_PASS" -keypass "$ANDROID_KEY_PASS" out/Klivox.aab upload
+          jarsigner -verify out/Klivox.aab | tail -1
           rm -f upload.jks
 
       - name: Publish to release
@@ -111,9 +111,9 @@ jobs:
         run: |
           PL=App/Info.plist
           PB=/usr/libexec/PlistBuddy
-          $PB -c "Add :NSMicrophoneUsageDescription string 'SONIQ uses the microphone for the tuner and for recording your own sounds.'" $PL || $PB -c "Set :NSMicrophoneUsageDescription 'SONIQ uses the microphone for the tuner and for recording your own sounds.'" $PL
+          $PB -c "Add :NSMicrophoneUsageDescription string 'Klivox uses the microphone for the tuner and for recording your own sounds.'" $PL || $PB -c "Set :NSMicrophoneUsageDescription 'Klivox uses the microphone for the tuner and for recording your own sounds.'" $PL
           $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
-          $PB -c "Set :CFBundleDisplayName SONIQ" $PL || $PB -c "Add :CFBundleDisplayName string SONIQ" $PL
+          $PB -c "Set :CFBundleDisplayName Klivox" $PL || $PB -c "Add :CFBundleDisplayName string Klivox" $PL
           $PB -c "Add :UIBackgroundModes array" $PL || true
           $PB -c "Add :UIBackgroundModes:0 string audio" $PL || true
           sed -i '' -E "s/CURRENT_PROJECT_VERSION = [0-9]+;/CURRENT_PROJECT_VERSION = ${{ github.run_number }};/g; s/MARKETING_VERSION = [0-9.]+;/MARKETING_VERSION = 1.0;/g" App.xcodeproj/project.pbxproj

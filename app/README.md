@@ -1,4 +1,4 @@
-# SONIQ – store builds
+# Klivox – store builds
 
 The site files at the repo root are copied into `app/www` and wrapped with Capacitor.
 Builds run in GitHub Actions on every push to the `app` branch (`.github/workflows/app-build.yml`).

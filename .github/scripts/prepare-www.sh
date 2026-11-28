@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the SONIQ web app (repo root) into app/www for Capacitor.
+# Copy the Klivox web app (repo root) into app/www for Capacitor.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 rm -rf app/www && mkdir -p app/www

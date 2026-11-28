@@ -1,6 +1,6 @@
 {
-  "appId": "com.yonatino.soniq",
-  "appName": "SONIQ",
+  "appId": "com.yonatino.klivox",
+  "appName": "Klivox",
   "webDir": "www",
   "backgroundColor": "#0E0912",
   "android": { "backgroundColor": "#0E0912" },
