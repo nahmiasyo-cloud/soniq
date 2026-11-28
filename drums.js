@@ -1,4 +1,4 @@
-/* SONIQ drum kit: a playable kit seen from the drummer's seat.
+/* Klivox drum kit: a playable kit seen from the drummer's seat.
    Sounds: Karoryfer Big Rusty Drums (CC0), loaded from sounds/drum-pad-mp3.js.
    Low latency: plays on pointerdown (not click), one finger per pointer, each sample starts past the MP3 encoder's silent lead,
    a hit makes only two audio nodes. Samples decode one by one, loud layers first, so the page never freezes.
@@ -177,7 +177,7 @@
       const face = el('span', 'dk-face'); face.setAttribute('aria-hidden', 'true');
       // drawn in layers: wrap, lugs, chrome hoop, coated head (cymbals: bronze and a bell)
       if (p.kind === 'drum' || p.kind === 'kick') ['dk-shell', 'dk-lugs', 'dk-hoop', 'dk-head'].forEach(c => face.appendChild(el('span', c)));
-      if (p.kind === 'kick') { const badge = el('span', 'dk-badge'); badge.innerHTML = '<span class="dk-logo">Soniq</span><span class="dk-est">DRUM CO. · 2026</span>'; face.querySelector('.dk-head').appendChild(badge); }
+      if (p.kind === 'kick') { const badge = el('span', 'dk-badge'); badge.innerHTML = '<span class="dk-logo">Klivox</span><span class="dk-est">DRUM CO. · 2026</span>'; face.querySelector('.dk-head').appendChild(badge); }
       if (p.id === 'snare') face.querySelector('.dk-head').appendChild(el('span', 'dk-wires'));
       if (p.bell) face.appendChild(el('span', 'dk-bell'));
       b.appendChild(face);

@@ -1,4 +1,4 @@
-# SONIQ
+# Klivox
 
 תיאוריה שרואים על הכלי ושומעים באוזן. Theory you can see on your instrument and hear with your ear.
 

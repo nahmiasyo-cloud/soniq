@@ -1,9 +1,9 @@
-/* SONIQ service worker: keeps the app working without internet.
+/* Klivox service worker: keeps the app working without internet.
    The app's own files and fonts are saved at install. Every file comes from this site; the larger
    instrument samples (sounds/fluidr3/) are saved the first time they load, so every sound you have
    played once also works offline.
    Pages: network first (so updates arrive), then the saved copy. */
-const VERSION = 'soniq-v61';
+const VERSION = 'soniq-v62';
 const SHELL = VERSION + '-shell', RUNTIME = 'soniq-runtime';
 const PRECACHE = [
  "./",
@@ -41,8 +41,8 @@ const PRECACHE = [
  "brand/inlay-06.webp",
  "brand/layers-mobile.webp",
  "brand/layers-wide.webp",
- "brand/soniq-icon.webp",
- "brand/soniq-logo.webp",
+ "brand/klivox-icon.webp",
+ "brand/klivox-logo.webp",
  "brand/waves-mobile.webp",
  "brand/waves-wide.webp",
  "sounds/vcsl_grand_piano-mp3.js",
