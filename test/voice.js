@@ -1,23 +1,26 @@
 /* Klivox voice: tools for singers, inside "Tuning, rhythm and playing".
-   - My voice: a voice type, or a range found by singing the lowest and highest comfortable note. Every exercise fits it.
-   - Warm-up: a guided programme (breath, humming, lip trill, siren, vowels, arpeggio, cool-down). The piano plays
-     each pattern and moves up a semitone at a time inside the singer's range.
-   - Pitch: a live pitch trail and a readout (note, cents, higher/lower in words and arrows, not colour alone).
-   - Sing the note: 10 rounds. The app plays, the singer sings back; it counts when the pitch holds in the target.
-   Accessible: every control is a real button; the readout and the coach speak through one polite status line,
-   throttled so a screen reader is not flooded; the pitch picture is decorative, its content is in the text.
+   One compact screen, one task at a time:
+   - a top bar: my voice (opens a dialog: voice type or a sung range check) and the microphone switch
+   - three real tabs (arrow keys move between them): Warm-up, Pitch, Sing the note
+   - each tab has one stage (what to do now, the live pitch when listening), one row of controls,
+     and its settings folded under "Options" as native radio groups.
+   Warm-up: the piano plays each pattern and climbs a semitone at a time inside the singer's range.
+   Pitch: the note you sing, its cents, higher/lower in words and arrows (never colour alone), and a 4-second trail.
+   Sing the note: 10 rounds; it counts when the pitch holds on target, in any octave. Works without a mic too (self-check).
+   Accessible: one polite status line for screen readers (throttled), visible notices only for things you must act on,
+   the pitch picture is decorative (its content is in text), 44px targets, reduced motion respected.
    Privacy: the microphone is read on the device only. Nothing is recorded or sent.
    mount(host, deps) — deps: T, play(midi, delay, dur, vol), prepare(), detect(buf, sr), detectReset(),
-   session(type), idleSession(), name(midi), level(), micBlocked() */
+   session(type), idleSession(), name(midi), level(), micBlocked(), a4() */
 (function () {
   'use strict';
   const STORE = 'soniq-voice';
-  // comfortable warm-up ranges (not the extremes): [lowest, highest] as MIDI notes
+  // comfortable warm-up ranges (not the extremes): [key, name, lowest, highest] as MIDI notes
   const TYPES = [
     ['soprano', 'סופרן', 60, 79], ['mezzo', 'מצו', 57, 76], ['alto', 'אלט', 55, 72],
     ['tenor', 'טנור', 48, 67], ['baritone', 'בריטון', 45, 64], ['bass', 'בס', 41, 60], ['kids', 'קול ילדים', 57, 74]
   ];
-  // each step: kind, title, how to do it, the pattern in semitones above the key note, how many notes per beat
+  // each step: title, how to do it, the pattern in semitones above the key note
   const STEPS = {
     breath: { t: 'נשימה', how: 'שאיפה שקטה דרך האף ל-4, ונשיפה ארוכה על "ססס" ל-8. הכתפיים נשארות למטה.' },
     hum: { t: 'המהום', how: 'שפתיים סגורות, "מממ", עם רטט קל בשפתיים ובאף. עוקבים אחרי הפסנתר.', p: [0, 4, 7, 4, 0] },
@@ -31,88 +34,163 @@
   const SPEEDS = { slow: 0.62, mid: 0.46, fast: 0.34 };
   const TOLS = { easy: 40, mid: 25, exact: 12 };
   const IVS = [[7, 'קווינטה'], [12, 'אוקטבה'], [4, 'טרצה גדולה'], [3, 'טרצה קטנה'], [5, 'קוורטה'], [9, 'סקסטה גדולה']];
+  const ICO = {
+    play: '<path d="M8 5l12 7-12 7z" fill="currentColor"/>',
+    stop: '<path d="M6 6h12v12H6z" fill="currentColor"/>',
+    prev: '<path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    next: '<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    again: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    edit: '<path d="M4 20h4l10-10-4-4L4 16zM13 7l4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>'
+  };
+  const svg = (k, cls) => '<svg class="' + (cls || 'vx-i') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICO[k] + '</svg>';
 
   function mount(host, D) {
     const T = D.T;
     const h = (tag, attrs, ...kids) => {
       const e = document.createElement(tag);
-      if (attrs) for (const k in attrs) { if (attrs[k] == null || attrs[k] === false) continue; if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+      if (attrs) for (const k in attrs) { if (attrs[k] == null || attrs[k] === false) continue; e.setAttribute(k, attrs[k]); }
       for (const k of kids) { if (k == null) continue; e.append(k.nodeType ? k : String(k)); }
       return e;
     };
     const btn = (cls, text, attrs) => h('button', Object.assign({ type: 'button', class: cls }, attrs || {}), text);
+    const icoBtn = (cls, ico, label) => { const b = btn(cls, null, { 'aria-label': label }); b.innerHTML = svg(ico); return b; };
     const ltr = t => h('span', { lang: 'en', dir: 'ltr' }, t);
     const rand = n => Math.floor(Math.random() * n), pick = a => a[rand(a.length)];
     const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const RTL = (document.documentElement.dir || getComputedStyle(document.documentElement).direction) === 'rtl';
 
     // ---------- saved voice ----------
-    let V = { type: '', lo: 0, hi: 0, prog: 'short', speed: 'mid', tol: 'mid', mode: 'note', best: 0 };
+    const V = { type: '', lo: 0, hi: 0, prog: 'short', speed: 'mid', tol: 'mid', mode: 'note', best: 0 };
     try { Object.assign(V, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { /* no storage */ }
     const save = () => { try { localStorage.setItem(STORE, JSON.stringify(V)); } catch (e) { /* no storage */ } };
     const typeOf = k => TYPES.find(x => x[0] === k);
     const hasVoice = () => V.hi - V.lo >= 7;
     const rangeText = () => D.name(V.lo) + '–' + D.name(V.hi);
 
-    // ---------- layout ----------
-    const status = h('p', { class: 'status-line vx-status', role: 'status' });
+    // ---------- speech: one status line for screen readers, a visible notice only when something needs you ----------
+    const status = h('p', { class: 'sr-only', role: 'status' });
+    const notice = h('p', { class: 'vx-notice', hidden: '' });
     let lastSay = '', sayT = 0;
-    const say = (t, force) => { const n = performance.now(); if (!force && (t === lastSay || n - sayT < 2200)) return; lastSay = t; sayT = n; status.textContent = ''; setTimeout(() => { status.textContent = t; }, 40); };
+    function say(t, force) {
+      const n = performance.now(); if (!force && (t === lastSay || n - sayT < 2200)) return;
+      lastSay = t; sayT = n; status.textContent = ''; setTimeout(() => { status.textContent = t; }, 40);
+    }
+    function warn(t) { notice.textContent = t; notice.hidden = !t; if (t) say(t, true); }
 
-    const voiceNow = h('p', { class: 'vx-now' });
-    const voiceBtn = btn('btn-quiet', T('שינוי'), { 'aria-expanded': 'false', 'aria-controls': 'vx-setup' });
-    const setup = h('div', { class: 'vx-setup', id: 'vx-setup', hidden: '' });
-    const head = h('div', { class: 'vx-head' }, voiceNow, voiceBtn);
+    // radio group: native radios, so screen readers and keyboards know them; drawn as pills
+    let gid = 0;
+    function radios(legend, opts, val, on) {
+      const name = 'vx-r' + (++gid), row = h('div', { class: 'vx-pills' });
+      const fs = h('fieldset', { class: 'vx-radios' }, h('legend', null, legend), row);
+      opts.forEach(([v, label, sub]) => {
+        const inp = h('input', { type: 'radio', name, value: v, class: 'vx-radio' }); if (v === val) inp.checked = true;
+        inp.addEventListener('change', () => { if (inp.checked) on(v); });
+        row.appendChild(h('label', { class: 'vx-pill' }, inp, h('span', null, label, sub ? h('small', { lang: 'en', dir: 'ltr' }, sub) : null)));
+      });
+      fs.set = v => row.querySelectorAll('input').forEach(i => { i.checked = i.value === v; });
+      return fs;
+    }
+    const opts = (...kids) => { const d = h('details', { class: 'vx-opts' }, h('summary', null, T('אפשרויות'))); d.append(h('div', { class: 'vx-opts-in' }, ...kids)); return d; };
 
-    const micBtn = btn('btn-quiet btn-ico vx-mic', '', { 'aria-pressed': 'false' });
-    micBtn.innerHTML = '<img class="ico" src="icons/icon-microphone.svg" alt="" width="24" height="24">';
+    // ---------- top bar: my voice + microphone ----------
+    const voiceBtn = btn('vx-voice', null, { 'aria-haspopup': 'dialog' });
+    const micBtn = btn('vx-mic', null, { 'aria-pressed': 'false' });
+    micBtn.innerHTML = '<img src="icons/icon-microphone.svg" alt="" width="22" height="22">';
     const micLabel = h('span', null, T('האזנה')); micBtn.appendChild(micLabel);
-    const micNote = h('p', { class: 'desc vx-tip' }, T('מומלץ עם אוזניות. הקול לא מוקלט ולא נשלח.'));
+    const bar = h('div', { class: 'vx-bar' }, voiceBtn, micBtn);
 
-    // the pitch picture and its readout
-    const canvas = h('canvas', { class: 'vx-canvas', 'aria-hidden': 'true', height: '200' });
+    // ---------- the live pitch (shown while listening) ----------
+    const canvas = h('canvas', { class: 'vx-canvas', 'aria-hidden': 'true' });
     const rNote = h('span', { class: 'vx-r-note', lang: 'en', dir: 'ltr' }, '–');
-    const rCents = h('span', { class: 'vx-r-cents mono', lang: 'en', dir: 'ltr' });
+    const rCents = h('span', { class: 'vx-r-cents', lang: 'en', dir: 'ltr' });
     const rDir = h('span', { class: 'vx-r-dir' });
     const readout = h('div', { class: 'vx-readout', 'aria-hidden': 'true' }, rNote, rCents, rDir);
     const meter = h('div', { class: 'vx-meter', hidden: '' }, readout, canvas);
 
-    const tabs = h('div', { class: 'seg vx-tabs', role: 'group', 'aria-label': T('תרגול שירה') });
-    const panels = {};
-    const root = h('div', { class: 'vx' }, head, setup, tabs);
+    // ---------- tabs ----------
+    const TABS = [['warm', T('חימום')], ['pitch', T('דיוק')], ['match', T('שירה בחזרה')]];
+    const tablist = h('div', { class: 'vx-tabs', role: 'tablist', 'aria-label': T('תרגול שירה') });
+    const panels = {}, tabBtns = {};
+    let tab = 'warm';
+    TABS.forEach(([k, label]) => {
+      const b = h('button', { type: 'button', role: 'tab', id: 'vx-tab-' + k, 'aria-controls': 'vx-pan-' + k, 'aria-selected': String(k === tab), tabindex: k === tab ? '0' : '-1' }, label);
+      b.addEventListener('click', () => selectTab(k));
+      b.addEventListener('keydown', e => {
+        const keys = TABS.map(x => x[0]), i = keys.indexOf(k);
+        const fwd = RTL ? 'ArrowLeft' : 'ArrowRight', back = RTL ? 'ArrowRight' : 'ArrowLeft';
+        let j = null;
+        if (e.key === fwd) j = (i + 1) % keys.length; else if (e.key === back) j = (i + keys.length - 1) % keys.length;
+        else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = keys.length - 1;
+        if (j == null) return; e.preventDefault(); selectTab(keys[j]); tabBtns[keys[j]].focus();
+      });
+      tabBtns[k] = b; tablist.appendChild(b);
+      panels[k] = h('div', { class: 'vx-panel', role: 'tabpanel', id: 'vx-pan-' + k, 'aria-labelledby': 'vx-tab-' + k, hidden: '' });
+    });
+    function selectTab(k) {
+      if (tab === k) return; stopAll(); tab = k;
+      TABS.forEach(([x]) => { const on = x === k; tabBtns[x].setAttribute('aria-selected', String(on)); tabBtns[x].tabIndex = on ? 0 : -1; });
+      showTab();
+    }
+
+    const tip = h('p', { class: 'vx-tip' }, T('מומלץ עם אוזניות. הקול לא מוקלט ולא נשלח.'));
+    const root = h('div', { class: 'vx' }, bar, notice, tablist, panels.warm, panels.pitch, panels.match, tip, status);
     host.textContent = ''; host.appendChild(root);
 
-    // ---------- my voice ----------
-    function paintVoice() {
-      voiceNow.textContent = '';
-      paintChips();
-      if (!hasVoice()) { voiceNow.append(T('בחרו סוג קול, או בדקו את הטווח שלכם.')); return; }
-      const t = typeOf(V.type);
-      voiceNow.append(T('הקול שלי: '), h('strong', null, t ? T(t[1]) : T('הטווח שלי')), ' · ', ltr(rangeText()));
-    }
-    const typeSeg = h('div', { class: 'seg vx-types', role: 'group', 'aria-labelledby': 'vx-l-type' });
-    TYPES.forEach(([k, name, lo, hi]) => {
-      const b = btn('', '', { 'data-v': k, 'aria-pressed': String(V.type === k) });
-      b.append(h('span', null, T(name)), h('small', { lang: 'en', dir: 'ltr' }, D.name(lo) + '–' + D.name(hi)));
-      b.addEventListener('click', () => {
-        V.type = k; V.lo = lo; V.hi = hi; save();
-        typeSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        paintVoice(); say(T`נבחר: ${T(name)}, ${rangeText()}.`, true);
-      });
-      typeSeg.appendChild(b);
+    // ---------- my voice: a dialog ----------
+    const dlg = h('dialog', { class: 'vx-dlg', 'aria-labelledby': 'vx-dlg-h' });
+    const typeGroup = radios(T('סוג הקול'), TYPES.map(([k, name, lo, hi]) => [k, T(name), D.name(lo) + '–' + D.name(hi)]), V.type, k => {
+      const t = typeOf(k); V.type = k; V.lo = t[2]; V.hi = t[3]; save(); paintVoice(); paintOwn(); say(T`נבחר: ${T(t[1])}, ${rangeText()}.`, true);
     });
-    const rangeBtn = btn('btn-accent', T('בדיקת טווח עם המיקרופון'));
-    const rangeBox = h('div', { class: 'vx-range', hidden: '' });
-    setup.append(
-      h('p', { class: 'seg-label', id: 'vx-l-type' }, T('סוג הקול')), typeSeg,
-      h('p', { class: 'desc' }, T('לא בטוחים? בדיקת הטווח מוצאת את הצליל הנמוך והגבוה שנוח לכם לשיר.')),
-      h('div', { class: 'actions' }, rangeBtn), rangeBox
+    // my own range: any note to any note (a wide voice, E2 to F5, fits too)
+    const loSel = h('select', { class: 'select vx-sel', id: 'vx-lo' }), hiSel = h('select', { class: 'select vx-sel', id: 'vx-hi' });
+    for (let m = 33; m <= 91; m++) { loSel.appendChild(h('option', { value: String(m) }, D.name(m))); hiSel.appendChild(h('option', { value: String(m) }, D.name(m))); }
+    const ownMsg = h('p', { class: 'vx-tip vx-own-msg', 'aria-live': 'polite' });
+    const own = h('fieldset', { class: 'vx-radios vx-own' }, h('legend', null, T('טווח משלי')),
+      h('div', { class: 'vx-own-row' },
+        h('label', { for: 'vx-lo', class: 'vx-lab' }, T('מצליל')), loSel,
+        h('label', { for: 'vx-hi', class: 'vx-lab' }, T('עד צליל')), hiSel),
+      ownMsg);
+    function paintOwn() { loSel.value = String(hasVoice() ? V.lo : 48); hiSel.value = String(hasVoice() ? V.hi : 67); ownMsg.textContent = ''; }
+    [loSel, hiSel].forEach(sel => sel.addEventListener('change', () => {
+      const lo = +loSel.value, hi = +hiSel.value;
+      if (hi - lo < 7) { ownMsg.textContent = T('צריך לפחות 8 חצאי טונים בין הצלילים.'); return; }
+      V.type = ''; V.lo = lo; V.hi = hi; save(); typeGroup.set(''); paintVoice();
+      ownMsg.textContent = T`הטווח נשמר: ${rangeText()}.`;
+    }));
+    const rangeBtn = btn('btn-quiet', T('בדיקת טווח עם המיקרופון'));
+    const rangeBox = h('div', { class: 'vx-range', role: 'group', 'aria-label': T('בדיקת טווח עם המיקרופון'), hidden: '' });
+    const closeBtn = btn('btn-accent', T('סיום'));
+    dlg.append(
+      h('h3', { id: 'vx-dlg-h', class: 'vx-dlg-h' }, T('הקול שלי')),
+      typeGroup,
+      own,
+      h('p', { class: 'vx-tip' }, T('לא בטוחים? בדיקת הטווח מוצאת את הצליל הנמוך והגבוה שנוח לכם לשיר.')),
+      rangeBtn, rangeBox,
+      h('div', { class: 'vx-dlg-foot' }, closeBtn)
     );
-    function openSetup(on) {
-      setup.hidden = !on; voiceBtn.setAttribute('aria-expanded', String(on));
-      voiceBtn.textContent = on ? T('סגירה') : T('שינוי');
-      if (!on) stopRange();
+    root.appendChild(dlg);
+    let afterDlg = null, quiet = false;
+    function openDlg(then) {
+      afterDlg = then || null; paintOwn();
+      if (typeof dlg.showModal === 'function') { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } } else dlg.setAttribute('open', '');
+      const first = dlg.querySelector('input:checked') || dlg.querySelector('input'); if (first) first.focus();
     }
-    voiceBtn.addEventListener('click', () => openSetup(setup.hidden));
+    function closeDlg() { if (dlg.open && typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); onDlgClose(); } }
+    function onDlgClose() { stopRange(); if (quiet) { quiet = false; afterDlg = null; return; } voiceBtn.focus(); const f = afterDlg; afterDlg = null; if (f && hasVoice()) f(); }
+    dlg.addEventListener('close', onDlgClose);
+    closeBtn.addEventListener('click', closeDlg);
+    voiceBtn.addEventListener('click', () => openDlg());
+    function paintVoice() {
+      voiceBtn.textContent = '';
+      voiceBtn.insertAdjacentHTML('afterbegin', svg('edit'));
+      if (!hasVoice()) { voiceBtn.append(h('span', null, T('בחרו סוג קול'))); voiceBtn.setAttribute('aria-label', T('בחרו סוג קול')); }
+      else {
+        const t = typeOf(V.type), name = t ? T(t[1]) : T('הטווח שלי');
+        voiceBtn.append(h('span', null, h('strong', null, name), ' · ', ltr(rangeText())));
+        voiceBtn.setAttribute('aria-label', T('הקול שלי: ') + name + ', ' + rangeText() + '. ' + T('שינוי'));
+      }
+      paintHold();
+    }
 
     // range check: hold the lowest comfortable note, then the highest
     const R = { step: 0, got: [], stable: [] };
@@ -124,15 +202,11 @@
     });
     function paintRange() {
       rangeBox.textContent = '';
-      const lines = {
-        1: T('1 מתוך 2: שירו על "אה" את הצליל הכי נמוך שנוח לכם, והחזיקו אותו 2 שניות.'),
-        2: T('2 מתוך 2: עכשיו הצליל הכי גבוה שנוח לכם, בלי לדחוף. מחזיקים 2 שניות.')
-      };
-      const p = h('p', { class: 'vx-coach' }, lines[R.step]);
-      const skip = btn('btn-quiet', T('ביטול'));
-      skip.addEventListener('click', () => { stopRange(); say(T('בדיקת הטווח בוטלה.'), true); });
-      rangeBox.append(p, h('div', { class: 'actions' }, skip));
-      say(lines[R.step], true);
+      const line = R.step === 1 ? T('1 מתוך 2: שירו על "אה" את הצליל הכי נמוך שנוח לכם, והחזיקו אותו 2 שניות.') : T('2 מתוך 2: עכשיו הצליל הכי גבוה שנוח לכם, בלי לדחוף. מחזיקים 2 שניות.');
+      const cancel = btn('btn-quiet', T('ביטול'));
+      cancel.addEventListener('click', () => { stopRange(); say(T('בדיקת הטווח בוטלה.'), true); rangeBtn.focus(); });
+      rangeBox.append(h('p', { class: 'vx-coach' }, line), cancel);
+      say(line, true);
     }
     function rangeHear(m) {
       if (m == null) { R.stable = []; return; }
@@ -145,38 +219,15 @@
       let [lo, hi] = R.got; if (hi < lo) [lo, hi] = [hi, lo];
       listeners.delete('range');
       if (hi - lo < 7) { R.step = 1; R.got = []; paintRange(); say(T('הטווח יצא קטן מדי. ננסה שוב: קודם הצליל הנמוך.'), true); return; }
-      // closest voice type, only as a hint
-      let best = TYPES[0], bd = 1e9;
+      let best = TYPES[0], bd = 1e9;  // the closest voice type, only as a hint
       TYPES.forEach(t => { const d = Math.abs(t[2] - lo) + Math.abs(t[3] - hi); if (d < bd) { bd = d; best = t; } });
-      V.type = ''; V.lo = lo; V.hi = hi; save(); paintVoice();
-      typeSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
-      rangeBox.textContent = '';
+      V.type = ''; V.lo = lo; V.hi = hi; save(); paintVoice(); typeGroup.set(''); paintOwn();
       const msg = T`הטווח שלכם: ${rangeText()}. הוא קרוב לטווח של ${T(best[1])}, רק ככיוון כללי.`;
-      rangeBox.append(h('p', { class: 'vx-coach' }, msg)); tone(); say(msg, true);
+      rangeBox.textContent = ''; rangeBox.append(h('p', { class: 'vx-coach' }, msg)); tone(); say(msg, true);
     }
     function tone() { D.play(84, 0, 0.3, 0.25); D.play(88, 0.12, 0.4, 0.25); }
-
-    // ---------- tabs ----------
-    const TABS = [['warm', T('חימום')], ['pitch', T('דיוק')], ['match', T('שירו את הצליל')]];
-    let tab = 'warm';
-    TABS.forEach(([k, label]) => {
-      const b = btn('', label, { 'data-v': k, 'aria-pressed': String(k === tab) });
-      b.addEventListener('click', () => { if (tab === k) return; stopAll(); tab = k; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showTab(); });
-      tabs.appendChild(b);
-      panels[k] = h('div', { class: 'vx-panel', hidden: '' }); root.appendChild(panels[k]);
-    });
-    // the microphone and the pitch picture sit right under the tabs, so they stay in view on a phone
-    // the microphone, its note and the coach's line travel together, so feedback is always next to the button
-    const micRow = h('div', { class: 'vx-microw' }, micBtn, micNote, status);
-    tabs.after(micRow, meter);
-    // the microphone and the picture go where each tab needs them: at the top for pitch, under the controls elsewhere
-    function showTab() {
-      Object.keys(panels).forEach(k => { panels[k].hidden = k !== tab; }); target = null;
-      const P = panels[tab];
-      if (tab === 'pitch') P.querySelector('.vx-hold').after(micRow, meter);
-      else if (tab === 'match') qCard.after(micRow, meter);
-      else wCtl.after(micRow, meter);
-    }
+    // nothing to sing before the voice is known: the dialog opens, and the exercise starts once it closes
+    const needVoice = then => { if (hasVoice()) return false; openDlg(then); return true; };
 
     // ---------- microphone ----------
     let mic = null, starting = false, hist = [], cur = null, target = null;
@@ -184,9 +235,9 @@
     async function micOn() {
       if (mic) return true;
       if (starting) return false;
-      if (D.micBlocked()) { say(T('כאן המיקרופון חסום. באתר Klivox הוא עובד.'), true); return false; }
+      if (D.micBlocked()) { warn(T('כאן המיקרופון חסום. באתר Klivox הוא עובד.')); return false; }
       const C = window.AudioContext || window.webkitAudioContext;
-      if (!C || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(T('המיקרופון לא זמין בדפדפן הזה. אפשר לתרגל לפי האוזן.'), true); return false; }
+      if (!C || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { warn(T('המיקרופון לא זמין בדפדפן הזה. אפשר לתרגל לפי האוזן.')); return false; }
       starting = true;
       // made inside the tap, before waiting for permission: iOS lets sound start only from a touch
       D.session('play-and-record');
@@ -199,17 +250,18 @@
         const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(), sink = ac.createGain();
         an.fftSize = 4096; sink.gain.value = 0; src.connect(an); an.connect(sink); sink.connect(ac.destination);
         mic = { ac, stream, src, an, sink, buf: new Float32Array(an.fftSize), timer: setInterval(tick, 40) };
-        D.detectReset(); hist = []; trail.length = 0;
-        micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = T('עצירת האזנה'); meter.hidden = false; resize(); draw();
+        D.detectReset(); hist = []; trail.length = 0; warn('');
+        micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = T('עצירת האזנה');
+        placeMeter(); meter.hidden = false; resize(); draw();
         say(ac.state === 'running' ? T('מקשיב. שירו צליל ארוך.') : T('הקישו על המסך כדי להתחיל להאזין.'), true);
         return true;
       } catch (e) {
         try { ac.close(); } catch (er) { /* gone */ }
         D.session(D.idleSession());
         const n = e && e.name;
-        say(n === 'NotAllowedError' || n === 'SecurityError' ? T('אין הרשאה למיקרופון. אפשרו אותו בהגדרות הדפדפן ונסו שוב.')
+        warn(n === 'NotAllowedError' || n === 'SecurityError' ? T('אין הרשאה למיקרופון. אפשרו אותו בהגדרות הדפדפן ונסו שוב.')
           : n === 'NotReadableError' || n === 'AbortError' ? T('המיקרופון תפוס באפליקציה אחרת. סגרו אותה ונסו שוב.')
-          : T('המיקרופון לא זמין בדפדפן הזה. אפשר לתרגל לפי האוזן.'), true);
+          : T('המיקרופון לא זמין בדפדפן הזה. אפשר לתרגל לפי האוזן.'));
         return false;
       } finally { starting = false; }
     }
@@ -219,8 +271,13 @@
       try { mic.ac.close(); } catch (e) { /* gone */ }
       mic = null; D.session(D.idleSession()); cur = null;
       micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = T('האזנה'); meter.hidden = true;
+      paintPitchIdle(); if (Q.phase !== 'idle' && Q.phase !== 'done') paintQuiz();
     }
-    micBtn.addEventListener('click', () => { if (mic && mic.ac.state !== 'running') { try { mic.ac.resume(); } catch (e) { /* ignore */ } return; } if (mic) { micOff(); say(T('ההאזנה הופסקה.'), true); } else micOn(); });
+    micBtn.addEventListener('click', async () => {
+      if (mic && mic.ac.state !== 'running') { try { mic.ac.resume(); } catch (e) { /* ignore */ } return; }
+      if (mic) { micOff(); say(T('ההאזנה הופסקה.'), true); return; }
+      if (await micOn()) { paintPitchIdle(); if (Q.phase !== 'idle' && Q.phase !== 'done') paintQuiz(); }
+    });
 
     const trail = [];  // [time, midi or null]
     function tick() {
@@ -231,7 +288,7 @@
       let m = null;
       if (r && r.conf > 0.75 && r.f > 70 && r.f < 1400) {
         const raw = 69 + 12 * Math.log2(r.f / D.a4());
-        // a jump of an octave for one frame is a detector slip, not the singer
+        // the middle of the last five readings: a one-frame octave slip is the detector, not the singer
         hist.push(raw); if (hist.length > 5) hist.shift();
         const s = hist.slice().sort((a, b) => a - b); m = s[s.length >> 1];
       } else hist = [];
@@ -260,30 +317,31 @@
       if (tab === 'pitch') say(D.name(o.n) + ', ' + d.w);
     }
 
-    // the picture: a strip of the singer's range, a line per semitone, the last 4 seconds of pitch
-    let W = 300, Hh = 200, dpr = 1;
-    function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, canvas.clientWidth || 300); Hh = Math.max(120, canvas.clientHeight || 200); canvas.width = W * dpr; canvas.height = Hh * dpr; }
+    // the picture: a strip of the singer's range, a line per white key, the last 4 seconds of pitch
+    let W = 300, Hh = 120, dpr = 1;
+    function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, canvas.clientWidth || 300); Hh = Math.max(90, canvas.clientHeight || 120); canvas.width = W * dpr; canvas.height = Hh * dpr; }
     window.addEventListener('resize', () => { if (mic) resize(); });
     function draw() {
       if (!mic) return;
       const g = canvas.getContext('2d'); if (!g) return;
+      if (!canvas.clientWidth) { requestAnimationFrame(draw); return; }
+      if (Math.abs(canvas.clientWidth - W) > 2) resize();
       const cs = getComputedStyle(root), col = v => cs.getPropertyValue(v).trim() || '#999';
       const lo = (hasVoice() ? V.lo : 48) - 3, hi = (hasVoice() ? V.hi : 72) + 3;
       const y = m => Hh - 8 - (m - lo) / (hi - lo) * (Hh - 16);
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
       g.font = '11px ' + (cs.getPropertyValue('--font-mono') || 'monospace'); g.direction = 'ltr'; g.textAlign = 'left';
-      const px = (Hh - 16) / (hi - lo), every = px >= 11 ? [0, 2, 4, 5, 7, 9, 11] : [0, 4, 7];
+      const px = (Hh - 16) / (hi - lo), every = px >= 11 ? [0, 2, 4, 5, 7, 9, 11] : px >= 6 ? [0, 4, 7] : [0];
       for (let m = Math.ceil(lo); m <= hi; m++) {
-        const c = ((m % 12) + 12) % 12, nat = [0, 2, 4, 5, 7, 9, 11].includes(c);
-        if (!nat) continue;  // the lines of the white keys only: calmer to read
-        g.strokeStyle = col('--border'); g.globalAlpha = c === 0 ? 1 : 0.5; g.lineWidth = c === 0 ? 1.5 : 1;
+        const c = ((m % 12) + 12) % 12;
+        if (![0, 2, 4, 5, 7, 9, 11].includes(c)) continue;
+        g.strokeStyle = col('--border'); g.globalAlpha = c === 0 ? 1 : 0.45; g.lineWidth = c === 0 ? 1.5 : 1;
         g.beginPath(); g.moveTo(34, y(m)); g.lineTo(W, y(m)); g.stroke();
         if (every.includes(c)) { g.globalAlpha = 0.9; g.fillStyle = col('--muted'); g.fillText(D.name(m), 3, y(m) + 4); }
       }
       g.globalAlpha = 1;
       if (target != null) {
-        // the target in every octave of the strip
-        for (let m = target - 36; m <= target + 36; m += 12) if (m >= lo && m <= hi) { g.fillStyle = col('--accent'); g.globalAlpha = 0.22; g.fillRect(34, y(m) - 5, W - 34, 10); }
+        for (let m = target - 36; m <= target + 36; m += 12) if (m >= lo && m <= hi) { g.fillStyle = col('--accent'); g.globalAlpha = 0.24; g.fillRect(34, y(m) - 5, W - 34, 10); }
         g.globalAlpha = 1;
       }
       const now = performance.now(), x = t => 34 + (W - 44) * (1 - (now - t) / 4000);
@@ -303,59 +361,55 @@
     const later = (fn, ms) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); return id; };
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
+    // ---------- tolerance, shared by Pitch and Sing the note ----------
+    const tolOpts = () => [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]];
+    const tolGroups = [];
+    const tolGroup = () => { const g = radios(T('כמה מדויק'), tolOpts(), V.tol, v => { V.tol = v; save(); tolGroups.forEach(x => x.set(v)); }); tolGroups.push(g); return g; };
+
     // ---------- warm-up ----------
-    const W_ = { on: false, i: 0, key: 0 };
-    const wList = h('ol', { class: 'vx-steps', 'aria-labelledby': 'vx-l-steps' });
-    const wNow = h('div', { class: 'vx-step-now' });
-    const wPlay = h('button', { type: 'button', class: 'play-round', 'aria-pressed': 'false' });
-    const ICO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>';
-    const ICO_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>';
-    const wPrev = btn('btn-quiet', T('התרגיל הקודם')), wNext = btn('btn-quiet', T('התרגיל הבא'));
-    const wCtl = h('div', { class: 'vx-ctl' }, wPrev, wPlay, wNext);
-    // settings fold away, so the screen shows only what you need while singing
-    const opts = (...kids) => { const d = h('details', { class: 'more vx-opts' }, h('summary', null, T('אפשרויות'))); d.append(...kids); return d; };
-    const progSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-prog' });
-    const speedSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-speed' });
-    const mkSeg = (host2, opts, val, on) => opts.forEach(([v, t]) => {
-      const b = btn('', t, { 'data-v': v, 'aria-pressed': String(v === val) });
-      b.addEventListener('click', () => { host2.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); on(v); });
-      host2.appendChild(b);
-    });
-    mkSeg(progSeg, [['short', T('קצר, כ-5 דקות')], ['full', T('מלא, כ-10 דקות')]], V.prog, v => { V.prog = v; save(); warmStop(); W_.i = 0; paintSteps(); });
-    mkSeg(speedSeg, [['slow', T('איטי')], ['mid', T('רגיל')], ['fast', T('מהיר')]], V.speed, v => { V.speed = v; save(); });
+    const W_ = { on: false, i: 0 };
+    const wKick = h('p', { class: 'vx-kick' });
+    const wTitle = h('h4', { class: 'vx-title' });
+    const wHow = h('p', { class: 'vx-coach' });
+    const wLive = h('p', { class: 'vx-live', 'aria-hidden': 'true' });
+    const wStage = h('div', { class: 'vx-stage' }, wKick, wTitle, wHow, wLive);
+    const wPrev = icoBtn('vx-ib vx-flip', 'prev', T('התרגיל הקודם'));
+    const wPlay = h('button', { type: 'button', class: 'play-round vx-go', 'aria-pressed': 'false' });
+    const wNext = icoBtn('vx-ib vx-flip', 'next', T('התרגיל הבא'));
+    const wList = h('ol', { class: 'vx-steps' });
     panels.warm.append(
-      wNow, wCtl,
-      h('p', { class: 'desc vx-tip' }, T('כואב או צורב בגרון? עוצרים ונחים.')),
+      wStage,
+      h('div', { class: 'vx-ctl' }, wPrev, wPlay, wNext),
+      h('p', { class: 'vx-tip' }, T('כואב או צורב בגרון? עוצרים ונחים.')),
       opts(
-        h('div', { class: 'toolbar' },
-          h('div', null, h('span', { class: 'seg-label', id: 'vx-l-prog' }, T('אורך')), progSeg),
-          h('div', null, h('span', { class: 'seg-label', id: 'vx-l-speed' }, T('קצב')), speedSeg)),
-        h('p', { class: 'seg-label', id: 'vx-l-steps' }, T('מעבר לתרגיל')), wList)
+        radios(T('אורך'), [['short', T('קצר, כ-5 דקות')], ['full', T('מלא, כ-10 דקות')]], V.prog, v => { V.prog = v; save(); warmStop(); W_.i = 0; paintSteps(); }),
+        radios(T('קצב'), [['slow', T('איטי')], ['mid', T('רגיל')], ['fast', T('מהיר')]], V.speed, v => { V.speed = v; save(); }),
+        h('fieldset', { class: 'vx-radios' }, h('legend', null, T('מעבר לתרגיל')), wList))
     );
     const prog = () => PROGRAMS[V.prog] || PROGRAMS.short;
     function paintSteps() {
       wList.textContent = '';
       prog().forEach((k, i) => {
-        const li = h('li', { class: i === W_.i ? 'now' : i < W_.i ? 'done' : '' });
-        const b = btn('vx-step-btn', T(STEPS[k].t)); if (i === W_.i) b.setAttribute('aria-current', 'step');
+        const b = btn('vx-step' + (i === W_.i ? ' now' : i < W_.i ? ' done' : ''), (i + 1) + '. ' + T(STEPS[k].t));
+        if (i === W_.i) b.setAttribute('aria-current', 'step');
         b.addEventListener('click', () => { const was = W_.on; warmStop(); W_.i = i; paintSteps(); if (was) warmGo(); });
-        li.appendChild(b); wList.appendChild(li);
+        wList.appendChild(h('li', null, b));
       });
-      const k = prog()[W_.i], s = STEPS[k];
-      wNow.textContent = '';
-      wNow.append(h('h4', { class: 'vx-step-title' }, T`תרגיל ${W_.i + 1} מתוך ${prog().length}: ${T(s.t)}`), h('p', { class: 'vx-coach' }, T(s.how)));
-      wPlay.innerHTML = W_.on ? ICO_STOP : ICO_PLAY; wPlay.setAttribute('aria-pressed', String(W_.on));
+      const s = STEPS[prog()[W_.i]];
+      wKick.textContent = T`תרגיל ${W_.i + 1} מתוך ${prog().length}`;
+      wTitle.textContent = T(s.t); wHow.textContent = T(s.how);
+      wPlay.innerHTML = svg(W_.on ? 'stop' : 'play', '');
+      wPlay.setAttribute('aria-pressed', String(W_.on));
       wPlay.setAttribute('aria-label', W_.on ? T('עצירת החימום') : T('התחלת החימום'));
       wPrev.disabled = W_.i === 0; wNext.disabled = W_.i >= prog().length - 1;
     }
-    const wLive = h('p', { class: 'vx-live', 'aria-hidden': 'true' }); wNow.after(wLive);
     function warmStop() { W_.on = false; clearTimers(); wLive.textContent = ''; wLive.className = 'vx-live'; target = null; paintSteps(); }
     function warmGo() {
-      if (!hasVoice()) { openSetup(true); say(T('קודם בוחרים סוג קול, כדי שהתרגילים יתאימו לטווח שלכם.'), true); return; }
+      if (needVoice(warmGo)) return;
       D.prepare(); W_.on = true; paintSteps(); runStep();
     }
     function nextStep() {
-      if (W_.i >= prog().length - 1) { warmStop(); W_.i = 0; paintSteps(); say(T('החימום הושלם. כל הכבוד! עכשיו אפשר לשיר.'), true); return; }
+      if (W_.i >= prog().length - 1) { warmStop(); W_.i = 0; paintSteps(); say(T('החימום הושלם. כל הכבוד! עכשיו אפשר לשיר.'), true); wLive.textContent = '✓'; return; }
       W_.i++; paintSteps(); say(T`הבא: ${T(STEPS[prog()[W_.i]].t)}.`, true); later(runStep, 1600);
     }
     function runStep() {
@@ -366,7 +420,9 @@
       const span = Math.max(...s.p);
       // keys: from a comfortable low start up to where the pattern's top touches the top of the range
       const first = s.down ? V.hi - span - 1 : V.lo + 2, last = s.down ? V.lo + 1 : V.hi - span;
-      const keys = []; if (s.down) for (let kk = first; kk >= last && keys.length < 7; kk--) keys.push(kk); else for (let kk = first; kk <= last && keys.length < 8; kk++) keys.push(kk);
+      const keys = [];
+      if (s.down) for (let kk = first; kk >= last && keys.length < 7; kk--) keys.push(kk);
+      else for (let kk = first; kk <= last && keys.length < 8; kk++) keys.push(kk);
       if (!keys.length) keys.push(Math.round((V.lo + V.hi - span) / 2));
       say(T`${T(s.t)}: ${keys.length} סבבים, מ-${D.name(keys[0])}.`, true);
       pattern(s, keys, 0);
@@ -380,10 +436,7 @@
       const at0 = d * 2.2;
       s.p.forEach((iv, j) => {
         D.play(key + iv, at0 + j * d, d * 0.95, 0.5);
-        later(() => {
-          target = key + iv;
-          wLive.textContent = (s.syl ? T(s.syl[j]) + ' · ' : '') + D.name(key + iv);
-        }, (at0 + j * d) * 1000);
+        later(() => { target = key + iv; wLive.textContent = (s.syl ? T(s.syl[j]) + ' · ' : '') + D.name(key + iv); }, (at0 + j * d) * 1000);
       });
       wLive.className = 'vx-live on';
       later(() => pattern(s, keys, n + 1), (at0 + s.p.length * d + d * 0.8) * 1000);
@@ -413,103 +466,98 @@
     wPrev.addEventListener('click', () => { const was = W_.on; warmStop(); W_.i = Math.max(0, W_.i - 1); paintSteps(); if (was) warmGo(); });
     wNext.addEventListener('click', () => { const was = W_.on; warmStop(); W_.i = Math.min(prog().length - 1, W_.i + 1); paintSteps(); if (was) warmGo(); });
 
-    // ---------- pitch: free singing with an optional held note ----------
-    const pSel = h('select', { class: 'select', id: 'vx-hold' });
-    const pPlay = btn('btn-quiet', T('השמעה'));
-    const tolSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-tol' });
-    mkSeg(tolSeg, [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]], V.tol, v => { V.tol = v; save(); syncTol(); });
+    // ---------- pitch: free singing, with an optional note to hold ----------
+    const pIdle = h('div', { class: 'vx-idle' });
+    const pStage = h('div', { class: 'vx-stage' }, pIdle);
+    const pSel = h('select', { class: 'select vx-sel', id: 'vx-hold' });
+    const pPlay = icoBtn('vx-ib', 'play', T('השמעת הצליל'));
     panels.pitch.append(
-      h('p', { class: 'desc' }, T('שירו, ותראו איזה צליל יוצא ואם הוא מדויק.')),
-      h('div', { class: 'vx-hold' }, h('label', { class: 'seg-label', for: 'vx-hold' }, T('צליל להחזקה')), h('div', { class: 'vx-hold-row' }, pSel, pPlay)),
-      opts(h('span', { class: 'seg-label', id: 'vx-l-tol' }, T('כמה מדויק')), tolSeg)
+      pStage,
+      h('div', { class: 'vx-ctl vx-hold' }, h('label', { for: 'vx-hold', class: 'vx-lab' }, T('צליל להחזקה')), pSel, pPlay),
+      opts(tolGroup())
     );
-    function paintChips() {
+    function paintPitchIdle() {
+      pIdle.textContent = ''; pIdle.hidden = !!mic;
+      if (mic) return;
+      const go = btn('btn-accent', T('התחלת האזנה'));
+      go.addEventListener('click', async () => { if (await micOn()) paintPitchIdle(); });
+      pIdle.append(h('p', { class: 'vx-coach' }, T('שירו, ותראו איזה צליל יוצא ואם הוא מדויק.')), go);
+    }
+    function paintHold() {
+      const keep = pSel.value;
       pSel.textContent = ''; pSel.appendChild(h('option', { value: '' }, T('בלי צליל')));
       const lo = hasVoice() ? V.lo : 48, hi = hasVoice() ? V.hi : 72;
       for (let m = lo; m <= hi; m++) {
         if (![0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12)) continue;
-        const o = h('option', { value: String(m) }, D.name(m)); if (target === m) o.selected = true; pSel.appendChild(o);
+        pSel.appendChild(h('option', { value: String(m) }, D.name(m)));
       }
+      pSel.value = [...pSel.options].some(o => o.value === keep) ? keep : '';
       pPlay.disabled = !pSel.value;
     }
     pSel.addEventListener('change', async () => {
       target = pSel.value ? +pSel.value : null; pPlay.disabled = target == null;
       if (target == null) return;
-      D.play(target, 0, 2.2, 0.55); say(T`צליל ${D.name(target)}. שירו והחזיקו אותו.`, true); if (!mic) await micOn();
+      D.play(target, 0, 2.2, 0.55); say(T`צליל ${D.name(target)}. שירו והחזיקו אותו.`, true);
     });
     pPlay.addEventListener('click', () => { if (target != null) D.play(target, 0, 2.2, 0.55); });
 
     // ---------- sing the note: 10 rounds ----------
-    const Q = { n: 0, score: 0, ans: null, root: null, prompt: [], phase: 'idle', hold: 0, best: null, misses: [] };
-    const modeSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-mode' });
-    mkSeg(modeSeg, [['note', T('צליל אחד')], ['iv', T('מרווח')], ['chord', T('צליל מתוך אקורד')]], V.mode, v => { V.mode = v; save(); quizStop(); paintQuiz(); });
-    const tolSeg2 = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-tol2' });
-    mkSeg(tolSeg2, [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]], V.tol, v => { V.tol = v; save(); syncTol(); });
-    // both "how strict" rows show the same choice
-    function syncTol() { [tolSeg, tolSeg2].forEach(g => g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === V.tol)))); }
-    const qCard = h('div', { class: 'card qcard vx-q' });
-    panels.match.append(
-      qCard,
-      opts(
-        h('span', { class: 'seg-label', id: 'vx-l-mode' }, T('מה שרים')), modeSeg,
-        h('span', { class: 'seg-label', id: 'vx-l-tol2' }, T('כמה מדויק')), tolSeg2)
-    );
+    const Q = { n: 0, score: 0, ans: null, prompt: [], text: '', phase: 'idle', hold: 0, best: null, bestM: null };
+    const qStage = h('div', { class: 'vx-stage vx-q' });
+    const qCtl = h('div', { class: 'vx-ctl' });
+    const qFeed = h('p', { class: 'vx-feed' });
+    const modeGroup = radios(T('מה שרים'), [['note', T('צליל אחד')], ['iv', T('מרווח')], ['chord', T('צליל מתוך אקורד')]], V.mode, v => { V.mode = v; save(); quizStop(); paintQuiz(); });
+    panels.match.append(qStage, qCtl, opts(modeGroup, tolGroup()));
     function quizStop() { clearTimers(); listeners.delete('quiz'); Q.phase = 'idle'; target = null; }
     function paintQuiz() {
-      qCard.textContent = '';
+      qStage.textContent = ''; qCtl.textContent = '';
       if (Q.phase === 'idle') {
-        const go = btn('btn-accent', T('התחלה: 10 סבבים'));
-        go.addEventListener('click', () => quizStart());
-        qCard.append(h('p', { class: 'prompt' }, T('האפליקציה מנגנת, ואתם שרים בחזרה. כל אוקטבה נחשבת.')),
-          V.best ? h('p', { class: 'desc' }, T`שיא: ${V.best} מתוך 10`) : null, h('div', { class: 'actions' }, go));
+        const go = btn('btn-accent', T('התחלה: 10 סבבים')); go.addEventListener('click', () => quizStart());
+        qStage.append(h('p', { class: 'vx-coach' }, T('האפליקציה מנגנת, ואתם שרים בחזרה. כל אוקטבה נחשבת.')),
+          V.best ? h('p', { class: 'vx-kick' }, T`שיא: ${V.best} מתוך 10`) : null);
+        qCtl.append(go);
         return;
       }
       if (Q.phase === 'done') {
         const again = btn('btn-accent', T('עוד סבב')); again.addEventListener('click', () => quizStart());
-        const back = btn('btn-quiet', T('סיום')); back.addEventListener('click', () => { quizStop(); paintQuiz(); });
-        const h3 = h('h3', { tabindex: '-1' }, T`סיימתם: ${Q.score} מתוך 10`);
-        qCard.append(h3, h('p', { class: 'desc' }, Q.score >= 8 ? T('אוזן וקול מחוברים. נסו את "קפדני".') : Q.score >= 5 ? T('יפה! עוד כמה סבבים וזה יתיישב.') : T('זה בסדר להתחיל לאט. נסו את "קל", ושירו עם אוזניות.')),
-          h('div', { class: 'actions' }, again, back));
-        setTimeout(() => h3.focus(), 60);
+        const t = h('h4', { class: 'vx-title', tabindex: '-1' }, T`סיימתם: ${Q.score} מתוך 10`);
+        qStage.append(t, h('p', { class: 'vx-coach' }, Q.score >= 8 ? T('אוזן וקול מחוברים. נסו את "קפדני".') : Q.score >= 5 ? T('יפה! עוד כמה סבבים וזה יתיישב.') : T('זה בסדר להתחיל לאט. נסו את "קל", ושירו עם אוזניות.')));
+        qCtl.append(again);
+        setTimeout(() => t.focus(), 60);
         return;
       }
-      const prog2 = h('p', { class: 'run-count mono', lang: 'en', dir: 'ltr' }, (Q.n + 1) + ' / 10');
-      const replay = btn('btn-quiet', T('השמעה שוב'));
-      replay.addEventListener('click', () => ask(true));
-      const kids = [prog2, h('p', { class: 'prompt' }, Q.text), h('div', { class: 'actions' }, replay)];
+      const replay = icoBtn('vx-ib', 'again', T('השמעה שוב')); replay.addEventListener('click', () => ask(true));
+      qStage.append(h('p', { class: 'vx-kick' }, T`סבב ${Q.n + 1} מתוך 10`), h('h4', { class: 'vx-title' }, Q.text), qFeed);
       if (mic) {
         const skip = btn('btn-quiet', T('דילוג')); skip.addEventListener('click', () => answer(false));
-        kids[2].appendChild(skip);
+        qCtl.append(replay, skip);
       } else {
         // no microphone: the singer compares by ear and says how it went
+        const check = btn('btn-quiet', T('השמעת התשובה')); check.addEventListener('click', () => D.play(Q.ans, 0, 1.6, 0.55));
         const yes = btn('btn-accent', T('הצלחתי')), no = btn('btn-quiet', T('עוד לא'));
-        const check = btn('btn-quiet', T('השמעת התשובה'));
-        check.addEventListener('click', () => D.play(Q.ans, 0, 1.6, 0.55));
         yes.addEventListener('click', () => answer(true)); no.addEventListener('click', () => answer(false));
-        kids.push(h('p', { class: 'desc' }, T('בלי מיקרופון: שירו, השמיעו את התשובה והשוו באוזן.')), h('div', { class: 'actions' }, check, yes, no));
+        qCtl.append(replay, check, yes, no);
       }
-      kids.push(qFeed);
-      qCard.append(...kids);
+      placeMeter();
     }
-    const qFeed = h('p', { class: 'feedback' });
     async function quizStart() {
-      if (!hasVoice()) { openSetup(true); say(T('קודם בוחרים סוג קול, כדי שהתרגילים יתאימו לטווח שלכם.'), true); return; }
+      if (needVoice(quizStart)) return;
       D.prepare(); await micOn();
       Q.n = 0; Q.score = 0; Q.phase = 'ask'; listeners.set('quiz', quizHear); newQ();
     }
     function newQ() {
       const lo = V.lo + 2, hi = V.hi - 2, beg = D.level() === 'beginner';
       if (V.mode === 'iv') {
-        const ivs = beg ? IVS.slice(0, 3) : IVS, [iv, name] = pick(ivs);
+        const [iv, name] = pick(beg ? IVS.slice(0, 3) : IVS);
         const root = lo + rand(Math.max(1, hi - iv - lo + 1));
-        Q.root = root; Q.ans = root + iv; Q.prompt = [[root, 0]]; Q.text = T`שמעו את הצליל, ושירו ${T(name)} מעליו.`;
+        Q.ans = root + iv; Q.prompt = [[root, 0]]; Q.text = T`שמעו את הצליל, ושירו ${T(name)} מעליו.`;
       } else if (V.mode === 'chord') {
-        const root = lo + rand(Math.max(1, hi - 7 - lo + 1)), minor = !beg && Math.random() < 0.4;
-        const tones = [[0, 'השורש'], [minor ? 3 : 4, 'הטרצה'], [7, 'הקווינטה']], [iv, nm] = pick(tones);
-        Q.root = root; Q.ans = root + iv; Q.prompt = [[root, 0], [root + (minor ? 3 : 4), 0.35], [root + 7, 0.7], [root, 1.2], [root + (minor ? 3 : 4), 1.2], [root + 7, 1.2]];
+        const root = lo + rand(Math.max(1, hi - 7 - lo + 1)), minor = !beg && Math.random() < 0.4, third = minor ? 3 : 4;
+        const [iv, nm] = pick([[0, 'השורש'], [third, 'הטרצה'], [7, 'הקווינטה']]);
+        Q.ans = root + iv; Q.prompt = [[root, 0], [root + third, 0.35], [root + 7, 0.7], [root, 1.2], [root + third, 1.2], [root + 7, 1.2]];
         Q.text = T`שמעו את האקורד (${minor ? T('מינור') : T('מז\'ור')}), ושירו את ${T(nm)} שלו.`;
       } else {
-        const m = lo + rand(Math.max(1, hi - lo + 1)); Q.root = m; Q.ans = m; Q.prompt = [[m, 0]]; Q.text = T('שמעו את הצליל ושירו אותו בחזרה.');
+        const m = lo + rand(Math.max(1, hi - lo + 1)); Q.ans = m; Q.prompt = [[m, 0]]; Q.text = T('שמעו את הצליל ושירו אותו בחזרה.');
       }
       Q.phase = 'ask'; qFeed.textContent = ''; paintQuiz(); ask(false);
     }
@@ -552,13 +600,19 @@
       }, ok ? 1300 : 1900);
     }
 
-    // ---------- life cycle ----------
+    // ---------- where the live pitch goes: inside the stage of the open tab ----------
+    function placeMeter() { ({ warm: wStage, pitch: pStage, match: qStage })[tab].appendChild(meter); }
+    function showTab() {
+      TABS.forEach(([k]) => { panels[k].hidden = k !== tab; });
+      target = tab === 'pitch' && pSel.value ? +pSel.value : null;
+      placeMeter(); if (mic) resize();
+    }
     function stopAll() { warmStop(); quizStop(); paintQuiz(); }
-    paintVoice(); paintSteps(); paintChips(); paintQuiz(); showTab();
-    if (!hasVoice()) openSetup(true);
+
+    paintVoice(); paintSteps(); paintPitchIdle(); paintQuiz(); showTab();
     return {
       prepare() { D.prepare(); paintVoice(); },
-      stop() { stopAll(); stopRange(); micOff(); }
+      stop() { stopAll(); stopRange(); micOff(); if (dlg.open) { quiet = true; closeDlg(); } }
     };
   }
   window.SoniqVoice = { mount };
