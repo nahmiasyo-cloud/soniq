@@ -165,8 +165,18 @@
       tabs.appendChild(b);
       panels[k] = h('div', { class: 'vx-panel', hidden: '' }); root.appendChild(panels[k]);
     });
-    root.append(meter, h('div', { class: 'vx-microw' }, micBtn), micNote, status);
-    function showTab() { Object.keys(panels).forEach(k => { panels[k].hidden = k !== tab; }); target = null; }
+    // the microphone and the pitch picture sit right under the tabs, so they stay in view on a phone
+    const micRow = h('div', { class: 'vx-microw' }, micBtn);
+    tabs.after(micRow, meter);
+    root.append(micNote, status);
+    // the microphone and the picture go where each tab needs them: at the top for pitch, under the controls elsewhere
+    function showTab() {
+      Object.keys(panels).forEach(k => { panels[k].hidden = k !== tab; }); target = null;
+      const P = panels[tab];
+      if (tab === 'pitch') P.firstChild.after(micRow, meter);
+      else if (tab === 'match') qCard.after(micRow, meter);
+      else wCtl.after(micRow, meter);
+    }
 
     // ---------- microphone ----------
     let mic = null, starting = false, hist = [], cur = null, target = null;
@@ -301,6 +311,7 @@
     const ICO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>';
     const ICO_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>';
     const wPrev = btn('btn-quiet', T('התרגיל הקודם')), wNext = btn('btn-quiet', T('התרגיל הבא'));
+    const wCtl = h('div', { class: 'vx-ctl' }, wPrev, wPlay, wNext);
     const progSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-prog' });
     const speedSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-speed' });
     const mkSeg = (host2, opts, val, on) => opts.forEach(([v, t]) => {
@@ -316,7 +327,7 @@
         h('div', null, h('span', { class: 'seg-label', id: 'vx-l-prog' }, T('אורך')), progSeg),
         h('div', null, h('span', { class: 'seg-label', id: 'vx-l-speed' }, T('קצב')), speedSeg)),
       wList, wNow,
-      h('div', { class: 'vx-ctl' }, wPrev, wPlay, wNext),
+      wCtl,
       h('p', { class: 'desc vx-tip' }, T('אם משהו כואב או צורב בגרון, עוצרים ונחים. חימום אמור להרגיש נוח.'))
     );
     const prog = () => PROGRAMS[V.prog] || PROGRAMS.short;
