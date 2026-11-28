@@ -39,7 +39,7 @@
 - אייקון חדש icons/icon-instruments.svg (גיטרה) במקום הטיונר בלשונית האמצעית, ליד המטרונום.
 - רגאיי ודאב (כל הווריאציות): ברירת מחדל 115 BPM.
 - סגנון חדש "א-קפלה" (בקבוצה "עוד"): בלדה מרגשת, גוספל, דו-וופ 12/8, ברברשופ, מינור דרמטי. מקהלה "aah" מסונתזת במיוחד (sounds/voice_aah-mp3.js, נוצר ב-tools/make-choir.py), בס שר, בלי תופים.
-- עלה ל-main ו-gh-pages. **נבנה לחנויות (29.11, Build #6 = 1.0.6, Android + iOS עברו).** Klivox-unsigned.aab ו-Klivox-test.apk ב-Release android-build. **לא נחתם:** אין ANDROID_KEY_PASS בסודות ואין לסשן את הסיסמה. יונתן מדביק את הסוד ב-GitHub ומריץ שוב (Actions → App build → Run workflow), ואז נוצר Klivox.aab חתום.
+- עלה ל-main ו-gh-pages. **נבנה לחנויות (29.11, Build #6 = 1.0.6, Android + iOS עברו).** Klivox-unsigned.aab ו-Klivox-test.apk ב-Release android-build. **נחתם ב-29.11 במפתח העלאה חדש #2** (הסיסמה של מפתח 28.11 אבדה, ושום דבר לא הועלה איתו): הקובץ Klivox-1.0.6.aab נשלח ליונתן בצ'אט. app/upload.jks.enc = המפתח החדש (מוצפן), הסיסמה אצל יונתן בלבד. הסוד ANDROID_KEY_PASS עדיין לא מוגדר ב-GitHub, ולכן כל גרסה חדשה צריך לחתום ידנית עם הסיסמה שלו.
 
 ## באתר: v62 (אושר 28.11) – השם החדש Klivox
 - **SONIQ → Klivox: Music Toolbox** בכל הממשק, בכל 8 השפות ובמסמכים. לוגו, אייקון, פביקון, תמונת שיתוף ואייקוני אפליקציה מחבילת המותג של ChatGPT (Klivox_Brand_Package_v1.1).
