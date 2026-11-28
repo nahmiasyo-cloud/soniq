@@ -66,7 +66,7 @@
     const micBtn = btn('btn-quiet btn-ico vx-mic', '', { 'aria-pressed': 'false' });
     micBtn.innerHTML = '<img class="ico" src="icons/icon-microphone.svg" alt="" width="24" height="24">';
     const micLabel = h('span', null, T('האזנה')); micBtn.appendChild(micLabel);
-    const micNote = h('p', { class: 'desc vx-tip' }, T('עם אוזניות זה עובד הכי טוב: הפסנתר לא נכנס למיקרופון. הקול נבדק רק במכשיר, לא מוקלט ולא נשלח.'));
+    const micNote = h('p', { class: 'desc vx-tip' }, T('מומלץ עם אוזניות. הקול לא מוקלט ולא נשלח.'));
 
     // the pitch picture and its readout
     const canvas = h('canvas', { class: 'vx-canvas', 'aria-hidden': 'true', height: '200' });
@@ -166,14 +166,14 @@
       panels[k] = h('div', { class: 'vx-panel', hidden: '' }); root.appendChild(panels[k]);
     });
     // the microphone and the pitch picture sit right under the tabs, so they stay in view on a phone
-    const micRow = h('div', { class: 'vx-microw' }, micBtn);
+    // the microphone, its note and the coach's line travel together, so feedback is always next to the button
+    const micRow = h('div', { class: 'vx-microw' }, micBtn, micNote, status);
     tabs.after(micRow, meter);
-    root.append(micNote, status);
     // the microphone and the picture go where each tab needs them: at the top for pitch, under the controls elsewhere
     function showTab() {
       Object.keys(panels).forEach(k => { panels[k].hidden = k !== tab; }); target = null;
       const P = panels[tab];
-      if (tab === 'pitch') P.firstChild.after(micRow, meter);
+      if (tab === 'pitch') P.querySelector('.vx-hold').after(micRow, meter);
       else if (tab === 'match') qCard.after(micRow, meter);
       else wCtl.after(micRow, meter);
     }
@@ -262,7 +262,7 @@
 
     // the picture: a strip of the singer's range, a line per semitone, the last 4 seconds of pitch
     let W = 300, Hh = 200, dpr = 1;
-    function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, canvas.clientWidth || 300); canvas.width = W * dpr; canvas.height = Hh * dpr; }
+    function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, canvas.clientWidth || 300); Hh = Math.max(120, canvas.clientHeight || 200); canvas.width = W * dpr; canvas.height = Hh * dpr; }
     window.addEventListener('resize', () => { if (mic) resize(); });
     function draw() {
       if (!mic) return;
@@ -305,13 +305,15 @@
 
     // ---------- warm-up ----------
     const W_ = { on: false, i: 0, key: 0 };
-    const wList = h('ol', { class: 'vx-steps' });
+    const wList = h('ol', { class: 'vx-steps', 'aria-labelledby': 'vx-l-steps' });
     const wNow = h('div', { class: 'vx-step-now' });
     const wPlay = h('button', { type: 'button', class: 'play-round', 'aria-pressed': 'false' });
     const ICO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>';
     const ICO_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>';
     const wPrev = btn('btn-quiet', T('התרגיל הקודם')), wNext = btn('btn-quiet', T('התרגיל הבא'));
     const wCtl = h('div', { class: 'vx-ctl' }, wPrev, wPlay, wNext);
+    // settings fold away, so the screen shows only what you need while singing
+    const opts = (...kids) => { const d = h('details', { class: 'more vx-opts' }, h('summary', null, T('אפשרויות'))); d.append(...kids); return d; };
     const progSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-prog' });
     const speedSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-speed' });
     const mkSeg = (host2, opts, val, on) => opts.forEach(([v, t]) => {
@@ -322,13 +324,13 @@
     mkSeg(progSeg, [['short', T('קצר, כ-5 דקות')], ['full', T('מלא, כ-10 דקות')]], V.prog, v => { V.prog = v; save(); warmStop(); W_.i = 0; paintSteps(); });
     mkSeg(speedSeg, [['slow', T('איטי')], ['mid', T('רגיל')], ['fast', T('מהיר')]], V.speed, v => { V.speed = v; save(); });
     panels.warm.append(
-      h('p', { class: 'desc' }, T('הפסנתר מנגן כל תרגיל ועולה חצי טון בכל פעם, בתוך הטווח שלכם. שרים יחד איתו.')),
-      h('div', { class: 'toolbar' },
-        h('div', null, h('span', { class: 'seg-label', id: 'vx-l-prog' }, T('אורך')), progSeg),
-        h('div', null, h('span', { class: 'seg-label', id: 'vx-l-speed' }, T('קצב')), speedSeg)),
-      wList, wNow,
-      wCtl,
-      h('p', { class: 'desc vx-tip' }, T('אם משהו כואב או צורב בגרון, עוצרים ונחים. חימום אמור להרגיש נוח.'))
+      wNow, wCtl,
+      h('p', { class: 'desc vx-tip' }, T('כואב או צורב בגרון? עוצרים ונחים.')),
+      opts(
+        h('div', { class: 'toolbar' },
+          h('div', null, h('span', { class: 'seg-label', id: 'vx-l-prog' }, T('אורך')), progSeg),
+          h('div', null, h('span', { class: 'seg-label', id: 'vx-l-speed' }, T('קצב')), speedSeg)),
+        h('p', { class: 'seg-label', id: 'vx-l-steps' }, T('מעבר לתרגיל')), wList)
     );
     const prog = () => PROGRAMS[V.prog] || PROGRAMS.short;
     function paintSteps() {
@@ -341,7 +343,7 @@
       });
       const k = prog()[W_.i], s = STEPS[k];
       wNow.textContent = '';
-      wNow.append(h('p', { class: 'vx-step-title' }, T`תרגיל ${W_.i + 1} מתוך ${prog().length}: ${T(s.t)}`), h('p', { class: 'vx-coach' }, T(s.how)));
+      wNow.append(h('h4', { class: 'vx-step-title' }, T`תרגיל ${W_.i + 1} מתוך ${prog().length}: ${T(s.t)}`), h('p', { class: 'vx-coach' }, T(s.how)));
       wPlay.innerHTML = W_.on ? ICO_STOP : ICO_PLAY; wPlay.setAttribute('aria-pressed', String(W_.on));
       wPlay.setAttribute('aria-label', W_.on ? T('עצירת החימום') : T('התחלת החימום'));
       wPrev.disabled = W_.i === 0; wNext.disabled = W_.i >= prog().length - 1;
@@ -412,43 +414,45 @@
     wNext.addEventListener('click', () => { const was = W_.on; warmStop(); W_.i = Math.min(prog().length - 1, W_.i + 1); paintSteps(); if (was) warmGo(); });
 
     // ---------- pitch: free singing with an optional held note ----------
-    const pChips = h('div', { class: 'chips wrap vx-chips', role: 'group', 'aria-label': T('צליל להחזקה') });
-    const pHold = btn('btn-quiet', T('בלי צליל'), { 'aria-pressed': 'true' });
+    const pSel = h('select', { class: 'select', id: 'vx-hold' });
+    const pPlay = btn('btn-quiet', T('השמעה'));
     const tolSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-tol' });
-    mkSeg(tolSeg, [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]], V.tol, v => { V.tol = v; save(); });
+    mkSeg(tolSeg, [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]], V.tol, v => { V.tol = v; save(); syncTol(); });
     panels.pitch.append(
-      h('p', { class: 'desc' }, T('לחצו "האזנה" ושירו. רואים איזה צליל יוצא ואם הוא מדויק. אפשר לבחור צליל, לשמוע אותו ולהחזיק עליו.')),
-      h('div', { class: 'toolbar' }, h('div', null, h('span', { class: 'seg-label', id: 'vx-l-tol' }, T('כמה מדויק')), tolSeg)),
-      h('p', { class: 'seg-label' }, T('צליל להחזקה')), pChips
+      h('p', { class: 'desc' }, T('שירו, ותראו איזה צליל יוצא ואם הוא מדויק.')),
+      h('div', { class: 'vx-hold' }, h('label', { class: 'seg-label', for: 'vx-hold' }, T('צליל להחזקה')), h('div', { class: 'vx-hold-row' }, pSel, pPlay)),
+      opts(h('span', { class: 'seg-label', id: 'vx-l-tol' }, T('כמה מדויק')), tolSeg)
     );
     function paintChips() {
-      pChips.textContent = ''; pChips.appendChild(pHold);
+      pSel.textContent = ''; pSel.appendChild(h('option', { value: '' }, T('בלי צליל')));
       const lo = hasVoice() ? V.lo : 48, hi = hasVoice() ? V.hi : 72;
       for (let m = lo; m <= hi; m++) {
         if (![0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12)) continue;
-        const b = btn('', '', { 'aria-pressed': String(target === m), 'data-m': String(m) }); b.append(ltr(D.name(m)));
-        b.addEventListener('click', async () => {
-          target = m; pChips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-          D.play(m, 0, 2.2, 0.55); say(T`צליל ${D.name(m)}. שירו והחזיקו אותו.`, true); if (!mic) await micOn();
-        });
-        pChips.appendChild(b);
+        const o = h('option', { value: String(m) }, D.name(m)); if (target === m) o.selected = true; pSel.appendChild(o);
       }
+      pPlay.disabled = !pSel.value;
     }
-    pHold.addEventListener('click', () => { target = null; pChips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === pHold))); });
+    pSel.addEventListener('change', async () => {
+      target = pSel.value ? +pSel.value : null; pPlay.disabled = target == null;
+      if (target == null) return;
+      D.play(target, 0, 2.2, 0.55); say(T`צליל ${D.name(target)}. שירו והחזיקו אותו.`, true); if (!mic) await micOn();
+    });
+    pPlay.addEventListener('click', () => { if (target != null) D.play(target, 0, 2.2, 0.55); });
 
     // ---------- sing the note: 10 rounds ----------
     const Q = { n: 0, score: 0, ans: null, root: null, prompt: [], phase: 'idle', hold: 0, best: null, misses: [] };
     const modeSeg = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-mode' });
     mkSeg(modeSeg, [['note', T('צליל אחד')], ['iv', T('מרווח')], ['chord', T('צליל מתוך אקורד')]], V.mode, v => { V.mode = v; save(); quizStop(); paintQuiz(); });
     const tolSeg2 = h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'vx-l-tol2' });
-    mkSeg(tolSeg2, [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]], V.tol, v => { V.tol = v; save(); });
+    mkSeg(tolSeg2, [['easy', T('קל')], ['mid', T('רגיל')], ['exact', T('קפדני')]], V.tol, v => { V.tol = v; save(); syncTol(); });
+    // both "how strict" rows show the same choice
+    function syncTol() { [tolSeg, tolSeg2].forEach(g => g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === V.tol)))); }
     const qCard = h('div', { class: 'card qcard vx-q' });
     panels.match.append(
-      h('p', { class: 'desc' }, T('האפליקציה מנגנת, ואתם שרים בחזרה. זה נספר כשהצליל מחזיק במקום, בכל אוקטבה.')),
-      h('div', { class: 'toolbar' },
-        h('div', null, h('span', { class: 'seg-label', id: 'vx-l-mode' }, T('מה שרים')), modeSeg),
-        h('div', null, h('span', { class: 'seg-label', id: 'vx-l-tol2' }, T('כמה מדויק')), tolSeg2)),
-      qCard
+      qCard,
+      opts(
+        h('span', { class: 'seg-label', id: 'vx-l-mode' }, T('מה שרים')), modeSeg,
+        h('span', { class: 'seg-label', id: 'vx-l-tol2' }, T('כמה מדויק')), tolSeg2)
     );
     function quizStop() { clearTimers(); listeners.delete('quiz'); Q.phase = 'idle'; target = null; }
     function paintQuiz() {
@@ -456,7 +460,7 @@
       if (Q.phase === 'idle') {
         const go = btn('btn-accent', T('התחלה: 10 סבבים'));
         go.addEventListener('click', () => quizStart());
-        qCard.append(h('p', { class: 'prompt' }, T('מוכנים? האפליקציה תנגן, ואתם תשירו.')),
+        qCard.append(h('p', { class: 'prompt' }, T('האפליקציה מנגנת, ואתם שרים בחזרה. כל אוקטבה נחשבת.')),
           V.best ? h('p', { class: 'desc' }, T`שיא: ${V.best} מתוך 10`) : null, h('div', { class: 'actions' }, go));
         return;
       }
