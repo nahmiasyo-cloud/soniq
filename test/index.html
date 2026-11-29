@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Klivox: תיאוריה שרואים על הכלי ושומעים באוזן. מפת אקורדים וסולמות לגיטרה, בס ופסנתר, תרגול, אימון שמיעה, טיונר ומטרונום ואלתור עם ליווי מכל העולם.">
 <meta name="theme-color" content="#0B0711">
@@ -1448,7 +1449,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       l = /^(ar|ru|fr|es|de|it)$/.test(first) ? first : first === 'en' && langs.indexOf('he') < 0 && langs.indexOf('iw') < 0 ? 'en' : 'he';
       window.SONIQ_FIRST_LANG = l;
     }
-    if (/^(ar|ru|fr|es|de|it)$/.test(l)) document.write('<script src="lang/' + l + '.js"><\/script>');
+    if (/^(ar|ru|fr|es|de|it)$/.test(l)) document.write('<script src="lang/' + l + '.js?t=66"><\/script>');
   })();
 </script>
 </head>
@@ -6096,7 +6097,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   });
   setRow(T('שימוש בלי אינטרנט'), T('כל צליל שנוגן פעם אחת נשמר במכשיר. כאן אפשר לשמור את כולם מראש, כמה עשרות מגה-בייט, עדיף ב-Wi-Fi.'), h('div', { class: 'install-ctl' }, offBtn, offStatus), 'vol');
   // the app keeps working without internet once it has been opened
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* not available here */ }); });
 
   /* ---------- sound check view ---------- */
   /* first run: one question, then sensible defaults everywhere */
