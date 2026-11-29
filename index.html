@@ -4176,8 +4176,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
   function loadHits() {
     if (HITS.state !== 'idle') return; HITS.state = 'loading';
-    let left = 3;
-    [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA']].forEach(([src, key]) => {
+    let left = 4;
+    [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT']].forEach(([src, key]) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
       const done = () => { Object.assign(HITS.data, window[key] || {}); if (--left === 0) { HITS.state = 'ready'; decodeHits(); } };
       s.onload = done; s.onerror = done;
@@ -4270,8 +4270,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     // a floor tom for surf and Apache-style tom beats
     tom: (t, v, d) => { tone(t, 118, 82, 0.4, 0.85 * v, d); noise(t, 0.02, 0.12 * v, 'lowpass', 2500, 1, d); }
   };
-  function kitHit(voice, t, vol, d, force) {
+  // the Klivox studio kit (recorded for Klivox) plays in the Western and East-meets-West styles that use an acoustic kit;
+  // the hand drums (darbuka, daf, tabla) never come from it. Remove a style id here to give it back the old kit.
+  const YKIT_STYLES = new Set(['blues', 'rock', 'metal', 'surf', 'punk', 'newwave', 'pop', 'funk', 'soul', 'gospel', 'country', 'reggae', 'ska', 'anadolu', 'greek']);
+  const YKIT_VOICES = new Set(['kick', 'snare', 'hatC', 'hatO', 'ride', 'tom']);
+  const ykitFor = s => !!s && YKIT_STYLES.has(s.id === 'custom' ? String(J.feel || '').split(':')[0] : s.id);
+  function kitHit(voice, t, vol, d, force, style) {
     const vintage = (force || SET.kit) === 'vintage';
+    if (!vintage && YKIT_VOICES.has(voice) && ykitFor(style) && playHit('yk-' + voice, t, vol, d)) return;
     if (!vintage && KIT[voice] && playHit('kit-' + voice, t, vol, d)) return;
     if (!vintage && PERC[voice] && playHit('perc-' + voice, t, vol, d)) return;
     const kit = vintage ? KIT_VINTAGE : KIT;
@@ -5470,8 +5476,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         const cyc = Math.max(1, Math.ceil((Math.max(...steps) + 1) / s.steps)), pos = (J.bar % cyc) * s.steps + J.step;
         if (!steps.includes(pos)) return;
         const tk = Math.max(AC.currentTime + 0.005, t + (push || 0) + (loose ? (Math.random() * 2 - 1) * loose : 0));
-        kitHit(v, tk, vol, B.drums, s.kitForce);
-        if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kitHit(v, te, vol * g, B.drums, s.kitForce));
+        kitHit(v, tk, vol, B.drums, s.kitForce, s);
+        if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kitHit(v, te, vol * g, B.drums, s.kitForce, s));
       });
       // a steel pad swells in on each chord and pushes the third up from a whole step below, the pedal-steel cry
       if (s.pad && J.step === 0 && !muted('pad')) { const third = inRange(ch.pc, s.pad.lo) + degInfo(ch.def.deg[1]).semis;
