@@ -39,7 +39,7 @@
 12. בדיקה ב-sandbox / license testers → שחרור 1.1.
 
 ## 29.11 (14:50) – v66b עלה לאתר
-- יונתן אישר "לעדכן בכל מקום": ענף genres מוזג ל-main ו-gh-pages (v66, עותק הבדיקה הוסר). check.py ALL OK. נשלח לבנייה לחנויות (ענף app).
+- יונתן אישר "לעדכן בכל מקום": ענף genres מוזג ל-main ו-gh-pages (v66, עותק הבדיקה הוסר). check.py ALL OK. נבנה לחנויות: Build #8 = 1.0.8. iOS הועלה ל-TestFlight בהצלחה (צריך להוסיף אותו לקבוצה Students). אנדרואיד: Klivox-unsigned.aab ב-Release android-build, לחתימה צריך את ANDROID_KEY_PASS.
 
 ## 29.11 (לילה, 04:00) – ז'אנרים חדשים, v66 בבדיקה (לא באתר)
 - **ענף genres**, עותק בדיקה: https://nahmiasyo-cloud.github.io/soniq/test/#jam . מחכה לאישור של יונתן לפני main ו-gh-pages.
@@ -51,7 +51,7 @@
 - לא נוספו לרשימות של מתחיל/ביניים (מופיעים ב"הצג הכל" ובמקצועי). check.py ALL OK, תרגום ב-8 שפות, כל 12 הגרובים מתנגנים בלי שגיאות.
 
 ## 29.11 (לילה, 02:30)
-- **v65 באתר:** "מזרח פוגש מערב" (רוק אנטולי, יווני-מזרחי) מוצג גם ברמת ביניים (קודם רק במקצועי / "הצג הכל"). check.py ALL OK. נשלח לבנייה לחנויות (ענף app).
+- **v65 באתר:** "מזרח פוגש מערב" (רוק אנטולי, יווני-מזרחי) מוצג גם ברמת ביניים (קודם רק במקצועי / "הצג הכל"). check.py ALL OK. נבנה לחנויות: Build #8 = 1.0.8. iOS הועלה ל-TestFlight בהצלחה (צריך להוסיף אותו לקבוצה Students). אנדרואיד: Klivox-unsigned.aab ב-Release android-build, לחתימה צריך את ANDROID_KEY_PASS.
 - **TestFlight חיצוני:** קבוצה "Students" (מגבלה 100), בילד 6 נשלח לבדיקת אפל (Waiting for Review). קישור ציבורי: https://testflight.apple.com/join/Ekt2FeYw (עובד רק אחרי אישור). Test Information מולא (משוב ו-contact: soniq.teach@gmail.com).
 - **גוגל:** אין גישה ל-soniq.teach מהדפדפן המובנה (מחובר רק nahmiasyo). אין עדיין מייל אישור שמגיע כהעתק לחשבון הראשי.
 
