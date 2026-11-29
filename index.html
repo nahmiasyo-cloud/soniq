@@ -4539,23 +4539,28 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         { id: 'double', he: T("דאבל בס"), bpm: 116, prog: [['1', 'pow'], ['b6', 'pow'], ['b3', 'pow'], ['b7', 'pow']],
           kit: [['kick', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 0.5], ['snare', [8], 0.95], ['ride', [0, 4, 8, 12], 0.3], ['hatO', [0], 0.3]],
           bass: 'whole', comp: { sf: 'overdriven_guitar', amp: true, lo: 40, hits: [[0, 1.4, 0.18], [6, 0.12, 0.12], [7, 0.12, 0.12], [10, 0.12, 0.12], [11, 0.12, 0.12], [14, 0.12, 0.12]] } },
-        // stoner: a fuzzy desert groove, slower and swung, the bass walking a bluesy riff (root, minor third, fourth,
-        // the flat fifth and back) under the guitar, a washy ride instead of a hi-hat
-        { id: 'stoner', he: T("סטונר"), bpm: 96, swing: 0.12, bass: 'stoner', prog: [['1', 'pow'], ['1', 'pow'], ['b7', 'pow'], ['4', 'pow']],
-          kit: [['kick', [0, 3, 8, 10], 0.9], ['snare', [4, 12], 0.85], ['ride', [0, 2, 4, 6, 8, 10, 12, 14], 0.22], ['hatO', [0], 0.28]],
-          comp: { sf: 'overdriven_guitar', amp: true, lo: 40, hits: [[0, 0.9, 0.18], [3, 0.3, 0.12], [6, 0.5, 0.14], [8, 0.9, 0.18], [11, 0.3, 0.12], [14, 0.4, 0.13]] },
+        // stoner: a fuzzy desert groove, slow and swung. The band is led by a riff, not by chords: a bluesy line in the key
+        // (minor third, fourth, flat fifth) that the bass doubles below, a second guitar holding the chord an octave up,
+        // a washy ride instead of a hi-hat
+        { id: 'stoner', he: T("סטונר"), bpm: 96, swing: 0.14, bass: 'riff', prog: [['1', 'pow'], ['1', 'pow'], ['b7', 'pow'], ['4', 'pow']],
+          kit: [['kick', [0, 3, 8, 10], 0.95], ['snare', [4, 12], 0.9], ['ride', [0, 2, 4, 6, 8, 10, 12, 14], 0.22], ['hatO', [0], 0.3]],
+          riff: { sf: 'overdriven_guitar', amp: true, lo: 40, key: true, hits: [[0, 0, 0.5, 0.18], [3, 0, 0.15, 0.13], [4, 3, 0.3, 0.16], [6, 5, 0.3, 0.16], [7, 6, 0.15, 0.14], [8, 5, 0.3, 0.16], [10, 3, 0.3, 0.16], [12, 0, 0.6, 0.18], [15, -2, 0.15, 0.13], [16, 0, 0.5, 0.18], [19, 0, 0.15, 0.13], [20, 3, 0.3, 0.16], [22, 5, 0.3, 0.16], [24, 7, 0.5, 0.17], [27, 10, 0.2, 0.15], [28, 7, 0.3, 0.16], [30, 5, 0.3, 0.15], [32, -2, 0.6, 0.18], [35, -2, 0.15, 0.13], [36, 0, 0.3, 0.16], [38, 3, 0.3, 0.16], [40, -2, 0.5, 0.17], [43, -2, 0.15, 0.13], [44, 0, 0.3, 0.16], [46, 3, 0.3, 0.15], [48, 5, 0.6, 0.18], [51, 5, 0.15, 0.13], [52, 7, 0.3, 0.16], [54, 10, 0.3, 0.16], [56, 5, 0.5, 0.17], [59, 3, 0.2, 0.15], [60, 5, 0.2, 0.15], [62, 6, 0.15, 0.14], [63, 7, 0.15, 0.14]] },
+          comp: { sf: 'overdriven_guitar', amp: true, lo: 52, hits: [[0, 3.6, 0.08]] },
           scales: [['pmin', T('פנטטוני מינור')], ['blues', T('בלוז')], ['dorian', T('דורי')], ['minor', T('מינור טבעי')]] },
-        // sludge: a half-time dirge, the snare only on 3, sloppy open hi-hats; chords left to ring, then two short stabs,
-        // and a minor line that sinks a half step (i, bIII, bII, i)
-        { id: 'sludge', he: T("סלאדג'"), bpm: 90, swing: 0, bass: 'sludge', prog: [['1', 'pow'], ['b3', 'pow'], ['b2', 'pow'], ['1', 'pow']],
+        // sludge: a slow half-time dirge, the snare only on 3, sloppy open hi-hats; a heavy riff on each chord, a long
+        // ringing root, two stabs and a half step below, with the bass under it and a held chord on top (i, bIII, bII, i)
+        { id: 'sludge', he: T("סלאדג'"), bpm: 90, swing: 0, bass: 'riff', prog: [['1', 'pow'], ['b3', 'pow'], ['b2', 'pow'], ['1', 'pow']],
           kit: [['kick', [0, 3, 10], 0.95], ['snare', [8], 0.95], ['hatO', [0, 4, 8, 12], 0.22], ['ride', [6], 0.12]],
-          comp: { sf: 'overdriven_guitar', amp: true, lo: 40, hits: [[0, 1.4, 0.2], [6, 0.25, 0.13], [7, 0.25, 0.12], [10, 1.4, 0.18]] },
+          riff: { sf: 'overdriven_guitar', amp: true, lo: 40, hits: [[0, 0, 1.3, 0.2], [6, 0, 0.2, 0.15], [7, 0, 0.2, 0.15], [8, -1, 0.4, 0.17], [10, 0, 1.2, 0.19], [14, 3, 0.2, 0.14], [15, 1, 0.2, 0.14]] },
+          comp: { sf: 'overdriven_guitar', amp: true, lo: 52, hits: [[0, 3.8, 0.08]] },
           scales: [['minor', T('מינור טבעי')], ['phryg', T('פריגי')], ['pmin', T('פנטטוני מינור')], ['blues', T('בלוז')]] },
-        // groove metal: mid-tempo and heavy, a touch of swing; the kick, the bass and a tight low chug hit together on a
-        // syncopated riff, the snare hard on 2 and 4, and the riff drops a half step (i, i, bIII, bII)
-        { id: 'groove', he: T("גרוב מטאל"), bpm: 116, swing: 0.08, bass: 'groovem', prog: [['1', 'pow'], ['1', 'pow'], ['b3', 'pow'], ['b2', 'pow']],
-          kit: [['kick', [0, 3, 6, 10, 11, 14], 0.95], ['snare', [4, 12], 0.95], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.34], ['hatO', [0], 0.3]],
-          comp: { sf: 'overdriven_guitar', amp: true, lo: 40, hits: [[0, 0.2, 0.18], [3, 0.2, 0.16], [6, 0.4, 0.17], [10, 0.2, 0.16], [11, 0.2, 0.16], [14, 0.6, 0.18]] },
+        // groove metal: mid-tempo and heavy, a touch of swing. A low riff of tight palm-muted chugs and accented notes
+        // (minor third, fourth, flat fifth), the bass doubling it, the kick locked to it, the snare hard on 2 and 4,
+        // and the whole riff a half step up on the fourth bar
+        { id: 'groove', he: T("גרוב מטאל"), bpm: 116, swing: 0.08, bass: 'riff', prog: [['1', 'pow'], ['1', 'pow'], ['1', 'pow'], ['b2', 'pow']],
+          kit: [['kick', [0, 2, 6, 10, 14], 0.95], ['snare', [4, 12], 0.95], ['ride', [0, 4, 8, 12], 0.25], ['hatC', [2, 6, 10, 14], 0.2], ['hatO', [0], 0.3]],
+          riff: { sf: 'overdriven_guitar', amp: true, lo: 40, key: true, hits: [[0, 0, 0.12, 0.19], [1, 0, 0.08, 0.12], [2, 0, 0.08, 0.12], [3, 3, 0.3, 0.18], [6, 0, 0.12, 0.18], [7, 0, 0.08, 0.12], [8, 5, 0.25, 0.18], [10, 6, 0.2, 0.18], [11, 5, 0.12, 0.15], [14, 0, 0.12, 0.17], [15, 0, 0.08, 0.12], [16, 0, 0.12, 0.19], [17, 0, 0.08, 0.12], [18, 0, 0.08, 0.12], [19, 3, 0.3, 0.18], [22, 0, 0.12, 0.18], [23, 0, 0.08, 0.12], [24, 7, 0.3, 0.18], [26, 6, 0.2, 0.17], [27, 5, 0.12, 0.15], [28, 3, 0.3, 0.17], [30, 1, 0.2, 0.16], [31, 1, 0.1, 0.12], [32, 0, 0.12, 0.19], [33, 0, 0.08, 0.12], [34, 0, 0.08, 0.12], [35, 3, 0.3, 0.18], [38, 0, 0.12, 0.18], [39, 0, 0.08, 0.12], [40, 5, 0.25, 0.18], [42, 6, 0.2, 0.18], [43, 5, 0.12, 0.15], [46, 0, 0.12, 0.17], [47, 0, 0.08, 0.12], [48, 1, 0.12, 0.19], [49, 1, 0.08, 0.12], [50, 1, 0.08, 0.12], [51, 4, 0.3, 0.18], [54, 1, 0.12, 0.18], [55, 1, 0.08, 0.12], [56, 6, 0.3, 0.18], [58, 5, 0.2, 0.17], [59, 3, 0.12, 0.15], [60, 1, 0.3, 0.17], [62, 0, 0.2, 0.16], [63, 0, 0.1, 0.12]] },
+          comp: { sf: 'overdriven_guitar', amp: true, lo: 52, hits: [[3, 0.3, 0.07], [8, 0.25, 0.07]] },
           scales: [['pmin', T('פנטטוני מינור')], ['blues', T('בלוז')], ['phryg', T('פריגי')], ['minor', T('מינור טבעי')]] }
       ] },
     // surf rock: clean guitars drenched in spring reverb
@@ -4601,32 +4606,37 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           comp: { sf: 'overdriven_guitar', amp: true, lo: 40, hits: [0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 0.2, 0.13]) }, comp2: null }
       ] },
     // the 1980s after punk: a high, melodic bass leading the band, clean guitars through echo, synths underneath
-    { id: 'newwave', fam: 'west', he: T("ניו וייב ופוסט-פאנק"), origin: T("שנות ה-80"), meter: '4/4', steps: 16, spb: 4, bpm: 132, swing: 0,
-      // dark post-punk: a minor loop, the bass up high playing the tune, the guitar picking the chord through a long echo,
-      // a cold synth pad, the hi-hat in sixteenths and a tom at the end of the bar
+    { id: 'newwave', fam: 'west', he: T("ניו וייב ופוסט-פאנק"), origin: T("שנות ה-80"), meter: '4/4', steps: 16, spb: 4, bpm: 136, swing: 0,
+      // dark post-punk: a minor loop (i, i, bVI, bVII). Two melodies on top of each other: the bass up high, and a clean
+      // lead guitar playing a sad hook through a long echo; underneath a quiet picked chord, a cold synth pad,
+      // a mechanical hi-hat in sixteenths and a tom at the end of the bar
       prog: [['1', 'min'], ['1', 'min'], ['b6', 'maj'], ['b7', 'maj']],
-      kit: [['kick', [0, 8], 0.9], ['snare', [4, 12], 0.8], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.32], ['hatC', [1, 3, 5, 7, 9, 11, 13, 15], 0.12], ['tom', [14, 15], 0.32]],
+      kit: [['kick', [0, 8, 10], 0.9], ['snare', [4, 12], 0.85], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.32], ['hatC', [1, 3, 5, 7, 9, 11, 13, 15], 0.12], ['tom', [14, 15], 0.32]],
       bass: 'postpunk', bassSf: 'electric_bass_pick',
-      comp: { sf: 'electric_guitar_clean', lo: 62, arp: true, order: [0, 1, 2, 1], hits: [0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 0.5, 0.14]), echo: { beats: 0.75, n: 2, fb: 0.3 } },
+      riff: { sf: 'electric_guitar_clean', lo: 57, key: true, echo: { beats: 0.75, n: 3, fb: 0.35 }, hits: [[0, 12, 0.45, 0.17], [2, 10, 0.45, 0.15], [4, 7, 0.45, 0.15], [6, 10, 0.45, 0.15], [8, 12, 0.9, 0.17], [12, 15, 0.45, 0.16], [14, 14, 0.45, 0.15], [16, 12, 1.4, 0.17], [22, 10, 0.45, 0.15], [24, 7, 0.9, 0.16], [28, 10, 0.45, 0.15], [30, 12, 0.45, 0.15], [32, 12, 0.45, 0.16], [34, 8, 0.45, 0.15], [36, 7, 0.45, 0.15], [38, 8, 0.45, 0.15], [40, 3, 0.9, 0.16], [44, 5, 0.45, 0.15], [46, 7, 0.45, 0.15], [48, 10, 0.45, 0.16], [50, 7, 0.45, 0.15], [52, 5, 0.45, 0.15], [54, 2, 0.45, 0.15], [56, 3, 0.9, 0.16], [60, 5, 0.45, 0.15], [62, 7, 0.45, 0.15]] },
+      comp: { sf: 'electric_guitar_clean', lo: 55, arp: true, order: [0, 1, 2, 1], hits: [0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 0.5, 0.08]) },
       pad: { sf: 'syn:pad', lo: 55, vol: 0.14 },
       scales: [['minor', T('מינור טבעי')], ['dorian', T('דורי')], ['pmin', T('פנטטוני מינור')]],
       variants: [
         { id: 'postpunk', he: T("פוסט-פאנק קודר") },
-        // bright new wave: a fast major loop (I V ii IV), the guitar chiming arpeggios with echo, the bass pumping eighths,
-        // synth stabs on the offbeats
+        // bright new wave: a fast major loop (I V ii IV), an acoustic guitar strumming eighths, a chiming lead hook
+        // through echo, the bass pumping eighths, synth stabs on the offbeats
         { id: 'bright', he: T("ניו וייב בהיר"), bpm: 150, bass: 'eighths',
           prog: [['1', 'maj'], ['5', 'maj'], ['2', 'min'], ['4', 'maj']],
           kit: [['kick', [0, 8], 0.9], ['snare', [4, 12], 0.8], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.36], ['hatO', [14], 0.2]],
-          comp: { sf: 'electric_guitar_clean', lo: 64, arp: true, order: [0, 2, 1, 2], hits: [0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 0.45, 0.14]), echo: { beats: 0.75, n: 2, fb: 0.28 } },
-          comp2: { sf: 'syn:stab', lo: 60, rootless: true, hits: [[6, 0.15, 0.1], [14, 0.15, 0.1]] },
-          pad: { sf: 'syn:pad', lo: 55, vol: 0.1 },
+          riff: { sf: 'electric_guitar_clean', lo: 64, key: true, echo: { beats: 0.75, n: 2, fb: 0.28 }, hits: [[0, 7, 0.45, 0.16], [2, 4, 0.45, 0.14], [4, 7, 0.45, 0.14], [6, 9, 0.45, 0.15], [8, 7, 0.9, 0.16], [12, 4, 0.45, 0.14], [14, 2, 0.45, 0.14], [16, 2, 0.45, 0.15], [18, 7, 0.45, 0.14], [20, 11, 0.9, 0.16], [24, 7, 0.45, 0.14], [26, 2, 0.45, 0.14], [28, 4, 0.45, 0.14], [30, 2, 0.45, 0.14], [32, 2, 0.45, 0.15], [34, 5, 0.45, 0.14], [36, 9, 0.9, 0.16], [40, 5, 0.45, 0.14], [42, 4, 0.45, 0.14], [44, 2, 0.9, 0.15], [48, 0, 0.45, 0.15], [50, 5, 0.45, 0.14], [52, 9, 0.45, 0.14], [54, 12, 0.45, 0.15], [56, 9, 0.9, 0.16], [60, 7, 0.45, 0.14], [62, 4, 0.45, 0.14]] },
+          comp: { sf: 'acoustic_guitar_steel', lo: 52, strum: true, hits: [0, 2, 4, 6, 8, 10, 12, 14].map(x => [x, 0.4, x % 4 ? 0.09 : 0.13]) },
+          comp2: { sf: 'syn:stab', lo: 60, rootless: true, hits: [[6, 0.15, 0.08], [14, 0.15, 0.08]] },
+          pad: { sf: 'syn:pad', lo: 55, vol: 0.08 },
           scales: [['major', T("מז'ור")], ['pmaj', T("פנטטוני מז'ור")], ['mixo', T('מיקסולידי')]] },
-        // ska new wave from the British 2-tone scene: piano and organ on every offbeat, a walking bass, the hi-hat on the "and"
+        // ska new wave from the British 2-tone scene: a brass hook bouncing over the chords, piano and organ on every
+        // offbeat, a walking bass, the hi-hat on the "and"
         { id: 'skawave', he: T("ניו וייב סקה"), bpm: 140, bass: 'walk', bassSf: 'electric_bass_finger',
           prog: [['1', 'maj'], ['6', 'min'], ['4', 'maj'], ['5', 'dom7']],
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.75], ['hatC', [2, 6, 10, 14], 0.42], ['hatC', [0, 4, 8, 12], 0.15]],
-          comp: { sf: 'acoustic_grand_piano', lo: 57, hits: [[2, 0.15, 0.3], [6, 0.15, 0.27], [10, 0.15, 0.3], [14, 0.15, 0.27]] },
-          comp2: { sf: 'drawbar_organ', lo: 60, rootless: true, hits: [[2, 0.2, 0.16], [6, 0.2, 0.14], [10, 0.2, 0.16], [14, 0.2, 0.14]] },
+          riff: { sf: 'brass_section', lo: 60, key: true, hits: [[0, 0, 0.3, 0.2], [3, 0, 0.15, 0.16], [4, 4, 0.3, 0.18], [6, 7, 0.3, 0.18], [8, 9, 0.3, 0.19], [10, 7, 0.3, 0.18], [12, 4, 0.6, 0.19], [16, 9, 0.3, 0.2], [19, 9, 0.15, 0.16], [20, 12, 0.3, 0.18], [22, 9, 0.3, 0.18], [24, 7, 0.3, 0.19], [26, 4, 0.3, 0.18], [28, 0, 0.6, 0.19], [32, 5, 0.3, 0.2], [35, 5, 0.15, 0.16], [36, 9, 0.3, 0.18], [38, 12, 0.3, 0.18], [40, 9, 0.3, 0.19], [42, 5, 0.3, 0.18], [44, 4, 0.6, 0.19], [48, 7, 0.3, 0.2], [50, 11, 0.3, 0.18], [52, 14, 0.3, 0.18], [54, 11, 0.3, 0.18], [56, 7, 0.3, 0.19], [58, 5, 0.3, 0.18], [60, 2, 0.3, 0.18], [62, -1, 0.3, 0.18]] },
+          comp: { sf: 'acoustic_grand_piano', lo: 57, hits: [[2, 0.15, 0.26], [6, 0.15, 0.23], [10, 0.15, 0.26], [14, 0.15, 0.23]] },
+          comp2: { sf: 'drawbar_organ', lo: 60, rootless: true, hits: [[2, 0.2, 0.14], [6, 0.2, 0.12], [10, 0.2, 0.14], [14, 0.2, 0.12]] },
           pad: null,
           scales: [['major', T("מז'ור")], ['pmaj', T("פנטטוני מז'ור")], ['mixo', T('מיקסולידי')], ['blues', T('בלוז')]] }
       ] },
@@ -5026,13 +5036,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           comp: { sf: 'electric_piano_1', lo: 55, rootless: true, hits: [[0, 1.4, 0.2], [6, 0.3, 0.14], [10, 0.9, 0.17]] },
           pad: { sf: 'drawbar_organ', lo: 55, vol: 0.12 },
           scales: [['major', T("מז'ור")], ['pmaj', T("פנטטוני מז'ור")], ['majblues', T("בלוז מז'ורי")], ['lydian', T("לידי")]] },
-        // the shout (praise break) behind the preacher: fast and in minor, organ stabs on the syncopations, the piano on
-        // the offbeats, a bass running root-octave eighths, the snare hard with ghost notes and a tom fill every second bar
-        { id: 'shout', he: T("שאוט מהיר, רגעי דרשה"), bpm: 150, swing: 0, bass: 'shout',
+        // the shout (praise break) behind the preacher: the fast "skank" beat it shares with punk, the kick on every beat
+        // and the snare on every "and", a crash-ride on the beat and a snare roll into every second bar; fast and in minor,
+        // the organ chopping the offbeats with the snare, the piano on the beat, the bass running root-octave eighths
+        { id: 'shout', he: T("שאוט מהיר, רגעי דרשה"), bpm: 160, swing: 0, bass: 'shout',
           prog: [['1', 'm7'], ['b7', 'maj'], ['b6', 'maj'], ['5', 'dom7']],
-          kit: [['kick', [0, 6, 8, 14], 0.9], ['snare', [4, 12], 0.95], ['snare', [2, 7, 10, 15], 0.14], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.3], ['hatC', [1, 3, 5, 7, 9, 11, 13, 15], 0.14], ['clap', [4, 12], 0.35], ['tom', [29, 30, 31], 0.4]],
-          comp: { sf: 'drawbar_organ', lo: 55, hits: [[0, 0.2, 0.2], [3, 0.15, 0.16], [6, 0.15, 0.17], [8, 0.2, 0.2], [11, 0.15, 0.16], [14, 0.15, 0.17]] },
-          comp2: { sf: 'acoustic_grand_piano', lo: 60, rootless: true, hits: [[2, 0.12, 0.16], [6, 0.12, 0.14], [10, 0.12, 0.16], [14, 0.12, 0.14]] },
+          kit: [['kick', [0, 4, 8, 12], 0.95], ['snare', [2, 6, 10, 14], 0.9], ['snare', [27, 29, 30, 31], 0.45], ['ride', [0, 4, 8, 12], 0.3], ['hatO', [0], 0.3], ['hatC', [1, 3, 5, 7, 9, 11, 13, 15], 0.12], ['clap', [2, 6, 10, 14], 0.22]],
+          comp: { sf: 'drawbar_organ', lo: 55, hits: [[2, 0.15, 0.2], [6, 0.15, 0.18], [10, 0.15, 0.2], [14, 0.15, 0.18]] },
+          comp2: { sf: 'acoustic_grand_piano', lo: 60, rootless: true, hits: [[0, 0.15, 0.16], [4, 0.15, 0.14], [8, 0.15, 0.16], [12, 0.15, 0.14]] },
           pad: null,
           scales: [['minor', T('מינור טבעי')], ['pmin', T('פנטטוני מינור')], ['blues', T('בלוז')], ['harm', T('מינור הרמוני')]] }
       ] },
@@ -5324,6 +5335,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     let degs = ch.def.voice || ch.def.deg; if (comp.rootless) degs = degs.filter(d => d !== '1');
     return degs.map(d => r + degInfo(d).semis);
   }
+  const riffPos = (s, bar, step) => { const R = s.riff, cyc = Math.max(1, Math.ceil((Math.max(...R.hits.map(x => x[0])) + 1) / s.steps)); return (bar % cyc) * s.steps + step; };
+  const riffBase = (R, ch) => inRange(R.key ? spell(J.root, '1').pc : ch.pc, R.lo);
   function bassEvents(s, ch, nextCh, step, bar) {
     const lo = s.bass === 'vocal' || s.bass === 'doowop' ? 38 : s.bass === 'rootfifth' ? 33 : 28, r = inRange(ch.bassPc != null ? ch.bassPc : ch.pc, lo), third = degInfo(ch.def.deg[1]).semis, b7 = ch.def.deg[3] ? degInfo(ch.def.deg[3]).semis : 12;
     const beat = s.spb, at = (n, dur) => [[n, dur]];
@@ -5395,17 +5408,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       case 'techno': return step % 4 === 2 ? at(r, 0.2) : step % 4 === 3 ? at(r, 0.1) : [];
       // math rock 5/4: the bass jumps between root, fifth, octave and third with the off-kilter kick
       case 'math5': { const m = { 0: [0, 0.5], 3: [7, 0.3], 8: [12, 0.4], 11: [7, 0.3], 14: [0, 0.4], 18: [third, 0.3] }[step]; return m ? at(r + m[0], m[1]) : []; }
-      // stoner: on the home chord a bluesy riff (root, minor third, fourth, flat fifth, fourth, third), elsewhere root and fifth
-      case 'stoner': {
-        if (bar % s.prog.length < 2) { const m = { 0: [0, 0.7], 3: [3, 0.25], 6: [5, 0.25], 8: [6, 0.2], 10: [5, 0.25], 12: [3, 0.3], 14: [0, 0.4] }[step]; return m ? at(r + m[0], m[1]) : []; }
-        const m = { 0: [0, 0.9], 3: [0, 0.3], 6: [7, 0.5], 8: [0, 0.9], 11: [0, 0.3], 14: [7, 0.4] }[step]; return m ? at(r + m[0], m[1]) : [];
-      }
-      // sludge: with the guitar, a long ringing root, two short stabs, and the root again on the "and" of 3
-      case 'sludge': { const m = { 0: [0, 1.4], 6: [0, 0.25], 7: [0, 0.25], 10: [0, 1.4] }[step]; return m ? at(r + m[0], m[1]) : []; }
       // post-punk: the bass plays the tune up high in eighths, root, fifth and third an octave up
       case 'postpunk': { if (step % 2) return []; const seq = bar % 2 ? [12, 19, 24, 19, 12 + third, 19, 12, 7] : [12, 12, 19, 12, 12 + third, 12, 19, 12 + third]; return at(r + seq[step / 2], 0.4); }
-      // groove metal: locked to the kick and the guitar chug, short and tight
-      case 'groovem': { const m = { 0: [0, 0.2], 3: [0, 0.2], 6: [0, 0.4], 10: [0, 0.2], 11: [0, 0.2], 14: [0, 0.5] }[step]; return m ? at(r + m[0], m[1]) : []; }
       // modern gospel: a long root, an octave pop, the fifth, and a chromatic step into the next chord
       case 'gospel': {
         const nr = inRange(nextCh.bassPc != null ? nextCh.bassPc : nextCh.pc, lo);
@@ -5416,6 +5420,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         if (step % 2) return []; if (step === s.steps - 2) { const nr = inRange(nextCh.pc, lo); return at(nr + (nr - 1 >= lo ? -1 : 1), 0.2); }
         return at(r + ((step / 2) % 2 ? 12 : 0), 0.2);
       }
+      // the bass doubles the riff an octave or two down, the heavy-music way
+      case 'riff': { if (!s.riff) return []; const pos = riffPos(s, bar, step), hit = s.riff.hits.find(x => x[0] === pos); if (!hit) return [];
+        const base = inRange(s.riff.key ? spell(J.root, '1').pc : ch.pc, lo); return at(base + hit[1], Math.max(0.2, hit[2])); }
       case 'walk': {
         if (step % beat) return []; const b = step / beat, last = s.steps / beat - 1;
         if (b === 0) return at(r, 0.9); if (b < last) return at(r + (b === 1 ? third : 7), 0.9);
@@ -5427,7 +5434,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // collect every sampled note a loop of this groove needs, so they are decoded before playback
   function neededNotes(s) {
     const bass = [], comp = [], comp2 = [];
-    const pad = [];
+    const pad = [], riff = [];
     for (let bar = 0; bar < s.prog.length; bar++) {
       for (let st = 0; st < s.steps; st++) {
         const ch = chordAt(bar, st), nx = chordAt(bar + 1, 0);
@@ -5435,14 +5442,15 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         voicing(ch, s.comp).forEach(m => { comp.push(m); comp.push(m + 12); });
         if (s.comp2) voicing(ch, s.comp2).forEach(m => { comp2.push(m); comp2.push(m + 12); });
         if (s.pad) voicing(ch, s.pad).forEach(m => pad.push(m));
+        if (s.riff && st === 0) s.riff.hits.forEach(x => riff.push(riffBase(s.riff, ch) + x[1]));
       }
     }
-    return { bass, comp, comp2, pad };
+    return { bass, comp, comp2, pad, riff };
   }
   async function prepareStyle() {
     const s = styleOf(); loadHits(); await decodeHits(); if (s.fam !== 'west') return true;
     const n = neededNotes(s);
-    const r = await Promise.all([s.bass === 'none' ? true : prepare(s.bassSf, n.bass), s.comp.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.comp) : prepare(s.comp.sf, n.comp)].concat(s.pad ? [prepare(s.pad.sf, n.pad)] : []).concat(s.comp2 ? [prepare(s.comp2.sf, n.comp2)] : []));
+    const r = await Promise.all([s.bass === 'none' ? true : prepare(s.bassSf, n.bass), s.comp.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.comp) : prepare(s.comp.sf, n.comp)].concat(s.pad ? [prepare(s.pad.sf, n.pad)] : []).concat(s.comp2 ? [prepare(s.comp2.sf, n.comp2)] : []).concat(s.riff ? [s.riff.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.riff) : prepare(s.riff.sf, n.riff)] : []));
     return r.every(Boolean);
   }
   function stepTime(s) { return 60 / J.bpm / (s.spb || 2); }
@@ -5485,6 +5493,16 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           const tc = t + (c.push || 0); hit(tc, vol); echo(c.echo, (te, g) => hit(te + (c.push || 0), vol * g));
         });
       });
+      // a riff: single notes, one by one, against the chord root (or the key, with key: true); may span several bars
+      if (s.riff && !muted('riff')) { const R = s.riff, pos = riffPos(s, J.bar, J.step);
+        R.hits.forEach(([st, semis, dur, vol]) => {
+          if (st !== pos) return; const m = riffBase(R, ch) + semis;
+          if (R.amp && SET.rockGtr === 'amp') { ampChord([m], t, dur * beatLen, vol * 1.6, B.comp, 'riff'); return; }
+          const out = R.spring ? springBus(B.comp) : B.comp;
+          const one = (tt, v) => { if (!sampleAt(R.sf, m, tt, v, dur * beatLen, out)) synthNote(m, 'piano', tt, v * 0.5); };
+          one(t, vol); echo(R.echo, (te, g) => one(te, vol * g));
+        });
+      }
     }
     J.queue.push({ t, step: J.step, bar: J.bar });
   }
