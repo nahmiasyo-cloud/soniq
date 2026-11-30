@@ -4484,10 +4484,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     { id: 'ankara', fam: 'world', he: T('אויון האוואסי'), origin: T('טורקי, ריקוד 2/4'), meter: '2/4', pat: 'D . T k D . T . D . T k D k T k', groups: [2, 2, 2, 2, 2, 2, 2, 2], spb: 4, bpm: 118, inst: 'darbuka', scales: SC_TURK },
     // Yonatan's recorded Ankara-style darbuka, rhythm only (Klivox loops; the dots only show where the strokes fall)
     { id: 'ankarayk', fam: 'world', he: T('אנקרה'), origin: T('טורקי, גרוב'), meter: '4/4', pat: 'T T T T T T T T T T T T T T T .', groups: [4, 4, 4, 4], spb: 4, bpm: 85, inst: 'darbuka', yloop: ['ankara', 'ankara2'],
-      kit: [['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.32]], scales: SC_TURK },
+      kit: [['hatC', [0, 4, 8, 12], 0.32]], scales: SC_TURK },
     // Ankara with the drum kit around both recorded takes, a soft ride bell on the quarter notes
     { id: 'ankarakit', fam: 'world', he: T('אנקרה עם תופים'), origin: T('טורקי, גרוב'), meter: '4/4', pat: 'T T T T T T T T T T T T T T T .', groups: [4, 4, 4, 4], spb: 4, bpm: 85, inst: 'darbuka', yloop: ['ankara', 'ankara2'], yloopVol: 0.75,
-      kit: [['kick', [0, 6, 12], 0.8], ['snare', [8], 0.65], ['tom', [14], 0.32], ['hatC', [2, 4, 6, 10, 12, 14], 0.17], ['bell', [0, 2, 4, 6, 8, 10, 12, 14], 0.12]], scales: SC_TURK },
+      kit: [['kick', [0, 6, 12], 0.8], ['snare', [8], 0.65], ['tom', [14], 0.32], ['hatC', [0, 4, 8, 12], 0.2], ['bell', [0, 4, 8, 12], 0.12]], scales: SC_TURK },
     // Roman havası: 9/8 counted 2+2+2+3, the dums on 1 and 5, the last group a run of teks
     { id: 'roman', fam: 'world', he: T('רומן האוואסי'), origin: T('טורקי, 9/8'), meter: '9/8', pat: 'D . T k D . T k T', groups: [2, 2, 2, 3], spb: 2, bpm: 120, inst: 'darbuka', scales: SC_TURK },
     { id: 'kars', fam: 'world', he: T('קרשילמה'), origin: T('טורקי'), meter: '9/8', pat: 'D k T k D k T T k', groups: [2, 2, 2, 3], spb: 2, bpm: 112, inst: 'darbuka', scales: SC_TURK },
@@ -4762,7 +4762,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         // the Ankara groove with the drums and a soft ride bell, only a minimal bass on the first degree (no chords)
         { id: 'ankarai', he: T("אנקרה עם תופים, I"), bpm: 85, yloop: ['ankara', 'ankara2'], yloopVol: 0.75,
           prog: [['1', 'min']], bass: 'ankara',
-          kit: [['kick', [0, 6, 12], 0.8], ['snare', [8], 0.65], ['tom', [14], 0.32], ['hatC', [2, 4, 6, 10, 12, 14], 0.17], ['bell', [0, 2, 4, 6, 8, 10, 12, 14], 0.12]],
+          kit: [['kick', [0, 6, 12], 0.8], ['snare', [8], 0.65], ['tom', [14], 0.32], ['hatC', [0, 4, 8, 12], 0.2], ['bell', [0, 4, 8, 12], 0.12]],
           comp: { sf: 'electric_guitar_clean', lo: 52, hits: [] }, comp2: null },
         { id: 'mydarba', he: T("רוק עם דרבוקה"), bpm: 115, yloop: 'darbA',
           kit: [['kick', [0, 8, 10], 0.85], ['snare', [4, 12], 0.75], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.25]] }
