@@ -2282,7 +2282,13 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     }
     return AC;
   }
-  function wake() { const ac = audio(); if (ac && ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } return ac; }
+  // iOS can leave the context "interrupted" (after a call, the tuner's recording session, another app); a plain resume
+  // then does nothing, a short suspend first brings it back
+  function wake() {
+    const ac = audio(); if (!ac || ac.state === 'running') return ac;
+    try { const p = ac.state === 'interrupted' ? ac.suspend().then(() => ac.resume()) : ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ }
+    return ac;
+  }
   /* iPhone: Web Audio plays on the "ambient" channel, which the ring/silent switch mutes, so on a phone in silent mode
      the app seemed broken. The page declares itself a player (navigator.audioSession "playback", Safari 16.4+), and on
      iPhone a looping clip of silence, started from a finished touch, moves older iOS (and iOS 18, which ignores the
@@ -5751,9 +5757,15 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   async function restart() {
     J.step = 0; J.bar = 0; J.queue = []; J.shown.step = -1; J.shown.chordKey = '';
     clearTimeout(J.timer);
+    // a newer start (a quick stop and play, or a style change while loading) wins; an older one that finishes
+    // loading later must not start a second scheduler on top of it
+    const gen = J.gen = (J.gen || 0) + 1;
     jamStatus.textContent = T('מכין צלילים…');
-    const ok = await prepareStyle();
-    if (!J.playing) return;
+    // a slow or stuck sample download must not keep the jam silent: after 6 seconds it starts anyway, the parts that
+    // are not loaded yet play their synthesized voices and switch to samples once they arrive
+    const ok = await Promise.race([prepareStyle().catch(() => false), new Promise(r => setTimeout(() => r(false), 6000))]);
+    if (!J.playing || gen !== J.gen) return;
+    clearTimeout(J.timer); wake();
     jamStatus.textContent = ok ? T('מתנגן.') : T('מתנגן (חלק מהצלילים מסונתזים).');
     startDrone(J.droneType, rootPc(), busses().drone);
     if (drone) drone.next = AC.currentTime + 0.05;
@@ -6628,7 +6640,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; return navigator.mediaDevices.getUserMedia({ audio: true }); }  // some phones refuse the detailed request
   }
   async function startMic(again) {
-    if (TU.starting || TU.mic) return;
+    // a start that never finished (the permission prompt left open, a stream that never came) must not block every
+    // later tap on "Listen"
+    if (TU.mic || (TU.starting && performance.now() - (TU.startedAt || 0) < 8000)) return;
+    TU.startedAt = performance.now();
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return micUnavailable();
     TU.starting = true;
@@ -6640,6 +6655,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     try { if (!ac) ac = new C(); const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ }
     try {
       const stream = await openStream();
+      if (TU.mic) { stream.getTracks().forEach(t => t.stop()); if (ac !== TU.mic.ac) { try { ac.close(); } catch (e) { /* gone */ } } return; }  // a later start already won
       if (!/tools/.test(location.hash) || !$('tool-inst').hidden || !$('tool-voice').hidden) { stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) { /* gone */ } setSession(idleSession()); return; }
       ac.onstatechange = () => { if (TU.mic && TU.mic.ac === ac && ac.state !== 'running' && !document.hidden) { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } } };
       const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(), sink = ac.createGain();
