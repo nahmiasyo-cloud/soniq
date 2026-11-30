@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p ../logs
           {
-            npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest @capacitor/assets@latest
+            npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/assets@latest
             npx cap add android
             npx @capacitor/assets generate --android --iconBackgroundColor '#0E0912' --iconBackgroundColorDark '#0E0912' --splashBackgroundColor '#0E0912' --splashBackgroundColorDark '#0E0912'
             npx cap sync android
@@ -100,7 +100,7 @@ jobs:
         run: |
           mkdir -p ../logs
           {
-            npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/ios@latest @capacitor/assets@latest
+            npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/assets@latest
             npx cap add ios
             npx @capacitor/assets generate --ios --iconBackgroundColor '#0E0912' --splashBackgroundColor '#0E0912' --splashBackgroundColorDark '#0E0912'
             npx cap sync ios
