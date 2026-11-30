@@ -4176,8 +4176,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
   function loadHits() {
     if (HITS.state !== 'idle') return; HITS.state = 'loading';
-    let left = 5;
-    [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP']].forEach(([src, key]) => {
+    let left = 4;
+    [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT']].forEach(([src, key]) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
       const done = () => { Object.assign(HITS.data, window[key] || {}); if (--left === 0) { HITS.state = 'ready'; decodeHits(); } };
       s.onload = done; s.onerror = done;
@@ -4470,8 +4470,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     { id: 'cift', fam: 'world', he: T("צ'יפטטלי"), origin: T('טורקי'), meter: '8/4', pat: 'D k k T k k T k D k D k T k k k', groups: [3, 3, 2, 2, 2, 2, 2], spb: 2, bpm: 92, inst: 'darbuka', scales: SC_TURK },
     // Ankara oyun havası: a quick, bouncy 2/4 dance (dum, tek-ka tek), written here over two bars
     { id: 'ankara', fam: 'world', he: T('אנקרה'), origin: T('טורקי, ריקוד 2/4'), meter: '2/4', pat: 'D . T k D . T . D . T k D k T k', groups: [2, 2, 2, 2, 2, 2, 2, 2], spb: 4, bpm: 118, inst: 'darbuka', scales: SC_TURK },
-    // Yonatan's recorded Ankara-style darbuka, rhythm only (Klivox loops; the dots only show where the strokes fall)
-    { id: 'ankarayk', fam: 'world', he: T('אנקרה, דרבוקה מוקלטת'), origin: T('טורקי, הקלטה'), meter: '4/4', pat: 'T T T T T T T T T T T T T T T .', groups: [4, 4, 4, 4], spb: 4, bpm: 85, inst: 'darbuka', yloop: 'ankara', scales: SC_TURK },
     // Roman havası: 9/8 counted 2+2+2+3, the dums on 1 and 5, the last group a run of teks
     { id: 'roman', fam: 'world', he: T('רומן האוואסי'), origin: T('טורקי, 9/8'), meter: '9/8', pat: 'D . T k D . T k T', groups: [2, 2, 2, 3], spb: 2, bpm: 120, inst: 'darbuka', scales: SC_TURK },
     { id: 'kars', fam: 'world', he: T('קרשילמה'), origin: T('טורקי'), meter: '9/8', pat: 'D k T k D k T T k', groups: [2, 2, 2, 3], spb: 2, bpm: 112, inst: 'darbuka', scales: SC_TURK },
@@ -4745,11 +4743,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           prog: [['1', 'min'], ['1', 'min'], ['b2', 'maj'], ['1', 'min']],
           kit: [['kick', [0, 6, 8, 14], 0.9], ['snare', [4, 12], 0.7], ['cross', [3, 7, 11, 15], 0.25], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.3]],
           comp: { sf: 'electric_guitar_clean', lo: 52, spring: true, hits: [[2, 0.2, 0.22], [6, 0.2, 0.22], [10, 0.2, 0.22], [14, 0.2, 0.22]] }, comp2: { sf: 'drawbar_organ', lo: 52, hits: [[0, 3.9, 0.12]] } },
-        // recorded darbuka (Klivox loops) under the band, with a light kit around it
-        { id: 'myankara', he: T("אנקרה, דרבוקה מוקלטת"), bpm: 85, yloop: 'ankara',
-          kit: [['kick', [0, 6, 12], 0.85], ['snare', [8], 0.7], ['tom', [14], 0.35], ['hatC', [2, 4, 6, 10, 12, 14], 0.18]] },
-        { id: 'mydarba', he: T("רוק עם דרבוקה מוקלטת"), bpm: 115, yloop: 'darbA',
-          kit: [['kick', [0, 8, 10], 0.85], ['snare', [4, 12], 0.75], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.25]] }
       ] },
     { id: 'greek', fam: 'west', he: T("יווני-מזרחי"), origin: T("ישראל ויוון, שנות ה-60"), meter: '4/4', steps: 16, spb: 4, bpm: 100,
       // up to the third degree and back: i bII bIII bII
@@ -4781,11 +4774,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.65], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.3], ['tom', [29, 30, 31], 0.45]],
           comp: { sf: 'electric_guitar_clean', lo: 64, arp: true, order: [0, 0, 1, 1], spring: true, hits: [...Array(16).keys()].map(i => [i, 0.15, i % 4 ? 0.1 : 0.15]) },
           comp2: { sf: 'electric_guitar_clean', lo: 52, spring: true, hits: [[4, 0.2, 0.16], [12, 0.2, 0.16]] } },
-        // recorded darbuka (Klivox loops) under the band, with a light kit around it
-        { id: 'mygreek', he: T("יווני, דרבוקה מוקלטת"), bpm: 85, yloop: 'greek',
-          kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.7], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] },
-        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה מוקלטת"), bpm: 130, yloop: 'darbC',
-          kit: [['kick', [0, 3, 10], 0.85], ['snare', [4, 12], 0.75], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] }
       ] },
     // electronic: synthesized drum machines, a synth bass and pads; straight sixteenths
     { id: 'house', fam: 'west', he: T("האוס"), origin: T("שיקגו"), meter: '4/4', steps: 16, spb: 4, bpm: 124,
@@ -5840,7 +5828,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     ['west', T("עוד"), ["acappella", "classical", "rbox"]],
     ['world', T("מזרח פוגש מערב"), ["anadolu", "greek"]],
     ['world', T("ערבי ומצרי"), ["maqsum", "baladi", "saidi", "malfuf", "ayyub", "fallahi", "khaleegi", "zaffa", "masmoudi", "samai", "sixeight"]],
-    ['world', T("טורקיה ופרס"), ["cift", "ankara", "ankarayk", "roman", "kars", "persian"]],
+    ['world', T("טורקיה ופרס"), ["cift", "ankara", "roman", "kars", "persian"]],
     ['world', T("הודו"), ["drone", "keherwa", "dadra", "rupak", "teental"]],
     ['world', T("אתיופיה"), ["chik"]]
   ];
