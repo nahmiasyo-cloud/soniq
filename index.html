@@ -6658,7 +6658,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   async function startMic(again) {
     // a start that never finished (the permission prompt left open, a stream that never came) must not block every
     // later tap on "Listen"
-    if (TU.mic || (TU.starting && performance.now() - (TU.startedAt || 0) < 8000)) return;
+    if (TU.mic || (TU.starting && performance.now() - (TU.startedAt || 0) < 2500)) return;
     TU.startedAt = performance.now();
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return micUnavailable();
@@ -6708,21 +6708,21 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // a fresh start, at most every few seconds, so a broken stream is replaced without the user noticing
   // fresh: also a new sound engine, only when the old one is stuck "interrupted"
   function restartMic(fresh) {
-    const t = performance.now(); if (t - (TU.restarted || 0) < 4000) return;
+    const t = performance.now(); if (t - (TU.restarted || 0) < 2500) return;
     TU.restarted = t; TU.restarts = (TU.restarts || 0) + 1; stopMic(!fresh); startMic(true);
   }
   // the phone may pause sound (a call, the lock screen, another app): wake it, and replace a stream that went silent
   function micWatch(M) {
     if (M.ac.state !== 'running') {
-      // iOS can leave a context "interrupted" for good (WebKit 273511): after about 2 seconds on screen, start afresh
+      // iOS can leave a context "interrupted" for good (WebKit 273511): after about a second on screen, start afresh
       M.stuck = document.hidden ? 0 : (M.stuck || 0) + 1;
-      if (M.stuck > 50 && M.ac.state === 'interrupted') { M.stuck = 0; restartMic(true); }
+      if (M.stuck > 25 && M.ac.state === 'interrupted') { M.stuck = 0; restartMic(true); }
       return;
     }
     M.stuck = 0;
     M.zero = TU.rms === 0 || (M.track && M.track.muted) ? M.zero + 1 : 0;
     // only a few tries, so a microphone muted by its own switch is not restarted forever
-    if (M.zero > 40 && (TU.zeroTries || 0) < 3) { M.zero = 0; TU.zeroTries = (TU.zeroTries || 0) + 1; restartMic(); }
+    if (M.zero > 30 && (TU.zeroTries || 0) < 3) { M.zero = 0; TU.zeroTries = (TU.zeroTries || 0) + 1; restartMic(); }
     if (TU.rms > 0.0005) TU.zeroTries = 0;
   }
   // inside Claude the microphone is blocked; point to the standalone site where it works
@@ -6732,10 +6732,23 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (!/github\.io$/.test(location.hostname)) { $('mic-site').hidden = false; say(T('כאן המיקרופון חסום. באתר Klivox הוא עובד: הקישור מתחת לכפתורים.'), true); return; }
     say(T('המיקרופון לא זמין בדף הזה. מכוונים לפי האוזן: לוחצים על יתד ומשווים לצליל. כדאי להפעיל "צליל רציף".'), true);
   }
+  // a sleeping tuner is first woken inside the touch (instant); the microphone is reopened (about a second on iPhone)
+  // only when it is still asleep a moment later
+  function wakeOrRestart() {
+    const M = TU.mic; if (!M) return startMic();
+    try { const p = M.ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ }
+    // a spare sound engine is made inside this touch too: iOS wakes only engines started in a touch
+    const C = window.AudioContext || window.webkitAudioContext; let spare = null;
+    try { spare = new C(); const p = spare.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { spare = null; }
+    setTimeout(() => {
+      if (TU.mic === M && M.ac.state !== 'running') { stopMic(); TU.keep = spare; startMic(); }
+      else if (spare) { try { spare.close(); } catch (e) { /* gone */ } }
+    }, 350);
+  }
   function setAuto(v) { TU.auto = v; $('tg-auto').setAttribute('aria-pressed', String(v)); }
   $('tg-mic').addEventListener('click', () => {
     // listening but asleep (started before any touch): this tap wakes it with a fresh start instead of turning it off
-    if (TU.mic && TU.mic.ac.state !== 'running') { stopMic(); startMic(); return; }
+    if (TU.mic && TU.mic.ac.state !== 'running') { wakeOrRestart(); return; }
     if (TU.mic) { stopMic(); SET.mic = false; saveSettings(); say(T('ההאזנה הופסקה.'), true); } else startMic(); });
   // once the microphone has been allowed, the tuner listens by itself whenever it is open, like any tuner app
   async function autoListen() {
@@ -6751,7 +6764,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (!TU.waitTouch) return; TU.waitTouch = false;
     ['touchend', 'click', 'keydown'].forEach(n => document.removeEventListener(n, firstTouch, true));
     if (ev.target && ev.target.closest && ev.target.closest('#tg-mic')) return;
-    if (TU.mic && TU.mic.ac.state !== 'running') { stopMic(); startMic(); }
+    if (TU.mic && TU.mic.ac.state !== 'running') wakeOrRestart();
   };
   ['touchend', 'click', 'keydown'].forEach(n => document.addEventListener(n, firstTouch, { capture: true, passive: true }));
   // a phone keeps sound asleep until the first touch: wake it then
