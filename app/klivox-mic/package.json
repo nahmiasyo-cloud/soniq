@@ -1,0 +1,13 @@
+{
+  "name": "klivox-mic",
+  "version": "1.0.0",
+  "description": "Klivox native microphone: streams raw microphone samples to the web tuner (iOS AVAudioEngine, Android AudioRecord)",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "capacitor": {
+    "ios": { "src": "ios" },
+    "android": { "src": "android" }
+  },
+  "peerDependencies": { "@capacitor/core": "^8.0.0" }
+}
