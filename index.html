@@ -12,7 +12,39 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klivox">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>body{margin:0}[hidden]{display:none!important}
+/* v81: map redesign: instrument up top, compact head */
+#view-map .view-head { margin-bottom: var(--s3); }
+#view-map .head-picks { margin: var(--s2) 0 var(--s2); }
+#view-map .head-picks { align-items: flex-end; }
+#view-map .head-picks .actions { margin-inline-start: auto; }
+#view-map .map-notes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); }
+#view-map .map-notes .facts { margin: 0; }
+
+#view-map .play-round { width: 48px; height: 48px; }
+#view-map .facts { margin-top: var(--s2); }
+#view-map .stage { gap: var(--s2); }
+#view-map .map-desc { margin-top: var(--s3); }
+#view-map .first-hint { margin-top: var(--s3); }
+#view-map .stage + .map-desc + .first-hint + .sr-only + .toolbar { margin-top: var(--s3); }
+@media (max-width: 700px) {
+  #view-map .eyebrow { display: none; }
+  #view-map .head-picks { margin-top: 0; }
+  #view-map .head-picks .seg-label { font-size: var(--fs-xs); }
+  #view-map .view-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #view-map .facts { margin-top: 0; }
+  #view-map #inst-switch button { flex: none; padding-inline: 14px; } #view-map #view-seg button { flex: none; }
+  #view-map .stage-head { gap: var(--s2); }
+  #view-map .fbox { min-width: 44px; min-height: 48px; padding: 2px 6px; }
+  #view-map .shape-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); align-items: center; }
+  #view-map .shape-bar > #shape-nav, #view-map .shape-bar > #shape-empty { grid-column: 1 / -1; }
+  #view-map #view-seg button, #view-map .arp-toggle { padding-inline: 12px; font-size: var(--fs-s); }
+  #view-map .actions .btn-quiet { padding-inline: 14px; }
+  #view-map .fbox b { font-size: var(--fs-b); }
+  #view-map .inst h3 { margin-bottom: var(--s1); }
+  #view-map .map-notes #play-chord { margin-inline-start: auto; }
+}
+</style>
 <title>Klivox – תיאוריה שרואים על הכלי ושומעים באוזן</title>
 <link rel="canonical" href="https://nahmiasyo-cloud.github.io/soniq/">
 <meta property="og:type" content="website">
@@ -1560,29 +1592,17 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
                   <p class="lib-empty" id="item-empty" role="status"></p>
                 </div>
               </div>
-            </div>
-            <h2 class="view-title" id="r-title"></h2>
-            <dl class="facts" id="r-facts"></dl>
-            <p class="desc" id="r-desc"></p>
-          </div>
-          <div class="actions">
+            <div class="actions">
             <button type="button" class="play-round" id="play-seq" aria-label="השמעה ברצף">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>
             </button>
-            <button type="button" class="btn-quiet" id="play-chord">השמעה יחד</button>
           </div>
+            </div>
+            <h2 class="view-title" id="r-title"></h2><div class="map-notes"><dl class="facts" id="r-facts"></dl><button type="button" class="btn-quiet" id="play-chord">השמעה יחד</button></div>
+            
+          </div>
+          
         </div>
-        <div class="first-hint" id="first-hint" role="note" hidden><p>נסו: הקישו על נקודה כלשהי על הכלי כדי לשמוע אותה, או על "השמעה יחד" לשמוע את האקורד כולו.</p><button type="button" id="first-hint-x" aria-label="סגירה">×</button></div>
-        <p class="sr-only" role="status" id="map-status"></p>
-
-        <div class="toolbar">
-          <div class="push share-wrap"><p class="share-msg" id="map-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="map-share" aria-label="שיתוף המפה הזו בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg><span class="sr-only-sm">שיתוף</span></button><button type="button" class="btn-quiet btn-ico" id="map-opts-btn" aria-expanded="false" aria-controls="map-opts"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="17" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/></svg>תצוגה</button></div>
-        </div>
-        <div class="toolbar panel" id="map-opts" hidden>
-          <div><span class="seg-label" id="l-labels">מה כתוב על הנקודות</span><div class="seg" id="labels" role="group" aria-labelledby="l-labels"></div></div>
-          <div><span class="seg-label" id="l-sound">צליל ההשמעה</span><div class="seg" id="sound" role="group" aria-labelledby="l-sound"></div></div>
-        </div>
-
         <div class="stage">
           <div class="stage-head">
             <div class="seg" id="inst-switch" role="group" aria-label="כלי מוצג"></div>
@@ -1603,6 +1623,18 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           <section class="inst" id="inst-bass" aria-labelledby="h-bass"><h3 id="h-bass">בס · <span lang="en" dir="ltr">E A D G</span></h3><div class="scroll" id="host-bass"></div></section>
           <section class="inst" id="inst-piano" aria-labelledby="h-piano"><h3 id="h-piano">פסנתר · <span lang="en" dir="ltr">C3–B4</span></h3><div class="scroll" id="host-piano"></div></section>
         </div>
+        <p class="desc map-desc" id="r-desc"></p>
+        <div class="first-hint" id="first-hint" role="note" hidden><p>נסו: הקישו על נקודה כלשהי על הכלי כדי לשמוע אותה, או על "השמעה יחד" לשמוע את האקורד כולו.</p><button type="button" id="first-hint-x" aria-label="סגירה">×</button></div>
+        <p class="sr-only" role="status" id="map-status"></p>
+
+        <div class="toolbar">
+          <div class="push share-wrap"><p class="share-msg" id="map-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="map-share" aria-label="שיתוף המפה הזו בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg><span class="sr-only-sm">שיתוף</span></button><button type="button" class="btn-quiet btn-ico" id="map-opts-btn" aria-expanded="false" aria-controls="map-opts"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="17" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/></svg>תצוגה</button></div>
+        </div>
+        <div class="toolbar panel" id="map-opts" hidden>
+          <div><span class="seg-label" id="l-labels">מה כתוב על הנקודות</span><div class="seg" id="labels" role="group" aria-labelledby="l-labels"></div></div>
+          <div><span class="seg-label" id="l-sound">צליל ההשמעה</span><div class="seg" id="sound" role="group" aria-labelledby="l-sound"></div></div>
+        </div>
+
       </section>
 
       <section class="view" id="view-practice" aria-labelledby="h-practice" hidden>
