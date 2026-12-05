@@ -1674,6 +1674,26 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .p-cats.cat-shelf > button .cat-ph { width: 70px; height: 60px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
 .p-cats.cat-shelf > button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 55%, transparent); }
 @media (forced-colors: active) { .p-cats.cat-shelf > button .cat-ph, .p-cats.cat-shelf::after { display: none; } .p-cats.cat-shelf > button { min-height: 44px; } }
+
+/* v87: jam direction 2 (Higgsfield "amp panel"): groove + tempo on a vintage amp panel, chords as cream bone cards */
+.amp-panel { position: relative; flex: 1 1 100%; display: grid; gap: var(--s3); padding: var(--s4) calc(var(--s3) + 8px); border-radius: 14px; background:
+  radial-gradient(circle at 16px 16px, #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  radial-gradient(circle at calc(100% - 16px) 16px, #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  radial-gradient(circle at 16px calc(100% - 16px), #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  linear-gradient(#1C1520, #120D16);
+  box-shadow: inset 0 0 0 1px rgba(246,231,212,.10), inset 0 2px 10px rgba(0,0,0,.7), 0 0 0 7px #3A190B, 0 0 0 8px #C9763A, 0 14px 24px -10px rgba(0,0,0,.9); margin: 8px 8px var(--s2); }
+.amp-panel > div { min-width: 0; }
+.amp-panel .jam-tempo { flex-wrap: nowrap; gap: 6px; }
+.amp-panel .jam-tempo .tap-btn { white-space: nowrap; }
+.amp-panel #row-variants { padding-bottom: var(--s3); border-bottom: 1px solid rgba(201,118,58,.35); }
+.amp-panel .seg-label { color: var(--text); font-weight: 600; }
+.amp-panel #jtempo-out { direction: ltr; unicode-bidi: isolate; min-width: 0; padding: 6px 10px; border-radius: 8px; background: linear-gradient(#F6EEDC, #E3D5B8); color: #24150B; font-weight: 700; text-align: center; box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 0 0 2px #3A190B; }
+.steps.chart { gap: 8px; border: 0; }
+.steps.chart .step { border: 0 !important; border-radius: 10px !important; min-height: 56px; background: linear-gradient(#F6EEDC, #E1D2B3); color: #24150B; font-weight: 700; box-shadow: inset 0 -2px 0 rgba(90,60,30,.25), 0 4px 8px -4px rgba(0,0,0,.7); }
+.steps.chart .step .bn { color: #6B5540; }
+.steps.chart .step.now { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+@media (forced-colors: active) { .amp-panel { box-shadow: none; border: 2px solid CanvasText; } .steps.chart .step { border: 1px solid CanvasText !important; } }
 </style>
 <script>
   (function () {
@@ -1996,6 +2016,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
               <div class="style-list" id="jam-world" hidden></div>
             </div>
           </div>
+          <div class="amp-panel" id="amp-panel">
           <div id="row-variants"><span class="seg-label" id="l-variants">גרוב</span><div class="seg" id="jam-variants" role="group" aria-labelledby="l-variants"></div></div>
           <div><span class="seg-label" id="l-jtempo">טמפו</span>
             <div class="tempo jam-tempo" role="group" aria-labelledby="l-jtempo">
@@ -2006,6 +2027,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             </div>
             <p class="sr-only" id="jam-tap-hint">הקישו בקצב כדי לקבוע טמפו</p>
             <p class="sr-only" role="status" id="jam-tap-status"></p>
+          </div>
           </div>
           <div class="push share-wrap"><p class="share-msg" id="jam-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="jam-share" aria-label="שיתוף האלתור הזה בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>שיתוף</button></div>
         </div>
