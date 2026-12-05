@@ -1,0 +1,61 @@
+# Klivox style-tile artwork, generated in Higgsfield (GPT Image 2.6, medium, 1k, 21:9) on 5.12.2026.
+# Direction v4 (see STATUS.md). One line per style: <style id> <Higgsfield result URL>.
+# To bring into the app: download each, then
+#   convert in.png -resize 360x -gravity center -crop 360x150+0+0 +repage -quality 60 <id>.webp
+# and save as brand/styles/<id>.webp (~2.5KB each, ~142KB for all 56).
+drone https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032340_4bc46986-0599-4329-84a5-510a7082e81f.png
+maqsum https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032339_5b0cbc94-3250-4b44-90da-1f0983a63024.png
+baladi https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032340_0c3d1316-beaa-4cf3-8cb6-841d5de50584.png
+saidi https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032445_34baede2-c683-44d8-a6c6-45c698e6fdb4.png
+malfuf https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032342_b7011140-45a8-4ce3-b687-1f7c6c8e2218.png
+ayyub https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032445_7a3b6d49-adbd-4138-be58-55775b932087.png
+fallahi https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032339_526ab891-cee4-4e78-b70b-49ee13937c63.png
+khaleegi https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032342_f7daa00c-057b-460e-ac11-6052cb6575f3.png
+zaffa https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032446_e02a3be8-549c-4b9b-8039-95b0117170cc.png
+masmoudi https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032340_2c167645-6524-438c-9f4f-23b747f5a547.png
+samai https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032444_b2ca2b59-0636-4396-af9a-5192f639a016.png
+cift https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032342_4fd60643-8864-4262-b62f-de4ac79ce602.png
+ankara https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032445_8e8e70ba-6cb1-4573-a5d0-ebddcd213933.png
+ankarayk https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032444_8c6969f1-d8ba-4240-99a6-864e50180349.png
+ankarakit https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032444_f13f2674-efbd-421a-a90f-c95998d65e87.png
+roman https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032445_01f2d7c8-52ae-4c5f-9c30-5d1ff6631f59.png
+kars https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032513_5317151c-9c55-4167-a3ad-1101614deff5.png
+keherwa https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032514_a0872eac-1690-40e4-ab89-ba46bb5838db.png
+dadra https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032515_cf44b21c-6ea1-4bd8-a368-31a516738c90.png
+rupak https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032512_4547cbdf-f630-48d9-b31a-9ae926eb7908.png
+teental https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032512_ed12476e-e16d-4f45-8069-cd173e91cd80.png
+chik https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032514_0b1c26d4-b4e6-4b49-873e-cf27f10497e7.png
+persian https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032512_83293c61-c1a3-4d84-898c-f935c3b46c5c.png
+sixeight https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032513_ca963216-d451-48fd-adb8-9fef4d76ce06.png
+blues https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032542_b667e2fc-1281-483b-9037-0dda9e72ae2d.png
+rock https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032357_d55c1ad7-4cec-482f-bd14-6e7d40ca23fd.png
+metal https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032545_68df8178-a158-486e-8a49-e1a177cc5d37.png
+surf https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032358_0c69d6b2-c125-4e11-b088-8f8311588758.png
+punk https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032544_733e3866-079d-4320-b5d7-6e224d6a1526.png
+newwave https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032358_3f24107c-442c-4b77-987c-72a31614d549.png
+pop https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032356_44e235dc-6713-4321-8b16-477a6b58b75b.png
+flamenco https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032542_bd6b7a7e-755d-4bd9-80d3-ffcf451aefa1.png
+anadolu https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032358_9eec3903-35c0-4c84-92e4-363059f0808a.png
+greek https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032543_779f9ccb-a1e0-487a-8270-a8eef31d0d04.png
+house https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032542_352a628b-678d-4e59-a265-ecc9a8c58996.png
+techno https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032357_fa71cdf8-f6a9-4316-b55d-a8f3677af0a4.png
+psytrance https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032543_09f9d970-f46e-4113-91c1-3532b45e7822.png
+rave https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032543_52537326-4cd9-4f35-b82a-a0315301cdc3.png
+funk https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032404_470836c4-91a5-4ff7-ab5d-681ee31f0a45.png
+reggae https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032610_e9c131fe-d64b-4c47-a2cf-3d205c06dcba.png
+jazz https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032403_f41120d2-cb1c-42d8-8b62-2a4faef1555a.png
+country https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032611_a842470d-3bc5-49b7-9e72-48183c9feb7f.png
+latin https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032610_28af8e7a-da25-4554-9944-f461498a9509.png
+soul https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032612_ba8e4a05-78af-4aae-9df9-6b37a557a242.png
+gospel https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032611_00e498d5-c5b2-40bb-b651-03375ded6a73.png
+hiphop https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032611_e0bb7d99-49db-436c-8827-f83b9938b2b2.png
+ska https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032610_87b8788d-048a-4bf4-ad98-0efb7c6c3168.png
+dub https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032611_8f35c83e-828e-4743-87a1-e0a6612b17bf.png
+dancehall https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032637_fff49393-ef11-42ee-b219-0952e9cd75de.png
+afrobeat https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032637_72ad061e-e0e8-4119-b4c7-f0940f7cc997.png
+ethiojazz https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032638_91fcccc5-2101-4f93-b2ad-7defd4a08ecd.png
+bluegrass https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032638_594ea6bb-3c27-4097-b19c-eb005d7ae773.png
+classical https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032637_6a2039c4-8571-4125-9526-1ac8dfdc7f11.png
+acappella https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032638_ba1839d8-290d-4c1e-bdee-cf663130b708.png
+rbox https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032637_d2b6c77e-1361-4d47-8a5a-48455b65c0af.png
+custom https://d8j0ntlcm91z4.cloudfront.net/user_3Mo3iqlhmObHiJSp89RejhTfs5A/hf_20261205_032636_756aae50-f0d0-4830-a1af-a9cdadc4ce28.png
