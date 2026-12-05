@@ -1595,7 +1595,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 /* v82c: tuner faithful to Higgsfield direction 6 */
 #tool-tuner .card { background: radial-gradient(120% 60% at 50% 0%, rgba(155, 108, 255, .16), transparent 60%), var(--surface); border-color: rgba(155, 108, 255, .22); }
 .head.photo { align-items: flex-start; gap: 4px; }
-.head.photo .pegs { padding-top: 59px; gap: 12px; }
+.head.photo .pegs { padding-top: 51px; gap: 12px; }
 .head.photo .peg { width: 52px; height: 52px; }
 .hs-photo { position: relative; width: 198px; height: 323px; flex: none; }
 .hs-photo img { display: block; width: 198px; height: 323px; }
@@ -6670,11 +6670,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const photo = n === 6 && L === 3;
     $('tuner-head').classList.toggle('photo', photo);
     if (photo) {
-      // Higgsfield headstock (../brand/wood/headstock-6.webp); posts at x 58/139, rows 85/149/213, nut 272 (198x323 box)
-      const PX = [58, 139], PY = [85, 149, 213], NUT = 272;
+      // Higgsfield headstock v2 (../brand/wood/headstock-6.webp): string posts at x 59/138, rows 77/141/205, nut 272 (198x323 box).
+      // The string ends at the inner side of its post, so it wraps the post instead of crossing it.
+      const PX = [59, 138], PY = [77, 141, 205], NUT = 272, WRAP = 4;
       let ov = `<div id="head-svg" class="hs-photo" aria-hidden="true"><img src="../brand/wood/headstock-6.webp" alt="" width="198" height="323" decoding="async"><svg viewBox="0 0 198 323" focusable="false">`;
       tuning[2].forEach((m, i) => {
-        const onLeft = i < L, row = onLeft ? (L - 1 - i) : (i - L), px = PX[onLeft ? 0 : 1], py = PY[row], nx = 72 + i * 11;
+        const onLeft = i < L, row = onLeft ? (L - 1 - i) : (i - L), px = PX[onLeft ? 0 : 1] + (onLeft ? WRAP : -WRAP), py = PY[row], nx = 72 + i * 11;
         ov += `<path class="hs-str" data-i="${i}" d="M${px} ${py} L${nx} ${NUT} L${nx} 323" fill="none"/>`;
       });
       svg = ov + '</svg></div>';
