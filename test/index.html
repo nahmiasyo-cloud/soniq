@@ -1466,6 +1466,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .nav .nav-ico-solid { transform: scale(.86); }
 
 /* style picker: large tiles, search, and a visible "selected" mark (not colour alone) */
+.st-art { display: none; }
+.pop-styles .st-art, .style-own .st-art { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover; border-radius: calc(var(--r2) - 4px); margin-bottom: var(--s1); background: #0B0711; }
+@media (forced-colors: active) { .pop-styles .st-art, .style-own .st-art { display: none; } }
 .pop-styles .chips.wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
 .pop-styles .chips button[data-id] { display: grid; align-content: start; gap: 2px; min-height: 64px; padding: var(--s2) var(--s3); border: 2px solid transparent; border-radius: var(--r2); text-align: start; position: relative; }
 .pop-styles .chips button[data-id] small { margin: 0; line-height: 1.3; }
@@ -1489,7 +1492,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       l = /^(ar|ru|fr|es|de|it)$/.test(first) ? first : first === 'en' && langs.indexOf('he') < 0 && langs.indexOf('iw') < 0 ? 'en' : 'he';
       window.SONIQ_FIRST_LANG = l;
     }
-    if (/^(ar|ru|fr|es|de|it)$/.test(l)) document.write('<script src="../lang/' + l + '.js"><\/script>');
+    if (/^(ar|ru|fr|es|de|it)$/.test(l)) document.write('<script src="lang/' + l + '.js"><\/script>');
   })();
 </script>
 </head>
@@ -2283,7 +2286,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 
   /* ---------- audio ---------- */
   // Real recorded notes come from the FluidR3 GM soundfont (Frank Wen, MIT licence), as the MIDI.js files
-  // rendered by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts, CC BY 3.0). They ship in sounds/fluidr3/,
+  // rendered by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts, CC BY 3.0). They ship in ../sounds/fluidr3/,
   // so no sound is fetched from another site. Each file defines MIDI.Soundfont[name] = { "A0": "data:audio/mp3;base64,...", ... }.
   // If a file cannot load, every sound falls back to the browser synth below.
   const SF_BASE = '../sounds/fluidr3/';
@@ -5917,13 +5920,16 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     ['world', T("הודו"), ["drone", "keherwa", "dadra", "rupak", "teental"]],
     ['world', T("אתיופיה"), ["chik"]]
   ];
+  // one illustration per style (Higgsfield, ../brand/styles/). Decorative: the name is written under it, so alt is empty.
+  const STYLE_ART = new Set(["acappella", "afrobeat", "anadolu", "ankara", "ankarakit", "ankarayk", "ayyub", "baladi", "bluegrass", "blues", "chik", "cift", "classical", "country", "custom", "dadra", "dancehall", "drone", "dub", "ethiojazz", "fallahi", "flamenco", "funk", "gospel", "greek", "hiphop", "house", "jazz", "kars", "keherwa", "khaleegi", "latin", "malfuf", "maqsum", "masmoudi", "metal", "newwave", "persian", "pop", "psytrance", "punk", "rave", "rbox", "reggae", "rock", "roman", "rupak", "saidi", "samai", "sixeight", "ska", "soul", "surf", "techno", "teental", "zaffa"]);
+  const artImg = id => STYLE_ART.has(id) ? `<img class="st-art" src="../brand/styles/${id}.webp" alt="" width="360" height="150" loading="lazy" decoding="async">` : '';
   // styles are shown in families, each with a small heading, so a long list stays easy to scan
   function styleChips(hostId, fam) {
     const host = $(hostId), listed = new Set();
     host.textContent = '';
     const chip = st => {
       const b = h('button', { type: 'button', 'aria-pressed': String(st.id === J.style), 'data-id': st.id });
-      b.innerHTML = `<span class="st-name">${st.he}</span><small>${[st.origin, st.meter].filter(Boolean).join(' · ')}</small><span class="st-on" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${T('נבחר')}</span>`;
+      b.innerHTML = artImg(st.id) + `<span class="st-name">${st.he}</span><small>${[st.origin, st.meter].filter(Boolean).join(' · ')}</small><span class="st-on" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${T('נבחר')}</span>`;
       if (locked('style', st.id)) markLocked(b);
       b.addEventListener('click', () => locked('style', st.id) ? showPro() : chooseStyle(st.id)); listed.add(st.id); return b;
     };
@@ -6117,7 +6123,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // show the editor only when the custom track is chosen
   const chooseStyleBase = chooseStyle;
   chooseStyle = id => { $('custom-card').hidden = id !== 'custom'; chooseStyleBase(id); if (id === 'custom') applyCustom(); jStylePop.sync(); };
-  const customChip = h('button', { type: 'button', 'aria-pressed': 'false', 'data-id': 'custom' }); customChip.innerHTML = T('בקינג טראק משלי<small>האקורדים שלך</small>');
+  const customChip = h('button', { type: 'button', 'aria-pressed': 'false', 'data-id': 'custom' }); customChip.innerHTML = artImg('custom') + T('בקינג טראק משלי<small>האקורדים שלך</small>');
   if (locked('style', 'custom')) markLocked(customChip);
   customChip.addEventListener('click', () => locked('style', 'custom') ? showPro() : chooseStyle('custom'));
   customOwn = h('div', { class: 'chips wrap style-own' }, customChip);
