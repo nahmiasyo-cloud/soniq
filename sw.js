@@ -37,6 +37,7 @@ const PRECACHE = [
  "brand/wood/fretboard.webp",
  "brand/wood/headstock.webp",
  "brand/wood/headstock-6.webp",
+ "brand/wood/metronome.webp",
  "brand/styles/acappella.webp",
  "brand/styles/afrobeat.webp",
  "brand/styles/anadolu.webp",
