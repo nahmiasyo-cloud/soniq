@@ -19,6 +19,11 @@
   10. ✓ אושר ועלה לאתר כ-v79 (5.12). גיבוי: backup-v78-main / -gh-pages / -app. עותק הבדיקה /test/ הוסר.
   11. ✓ 5.12: v80 מוזג לענף app (מילונים אוחדו: מחרוזות מיקרופון + חדשות). בנייה עברה: iOS הועלה ל-TestFlight; אנדרואיד לא חתום ב-Release android-build. **הבא:** לשייך את הבילד החדש לקבוצת Students ב-TestFlight; לחתימת אנדרואיד צריך את ANDROID_KEY_PASS. (היה: יונתן בודק בטלפון את עותק הבדיקה: https://nahmiasyo-cloud.github.io/soniq/test/ (ג'אם ← סגנון). אחרי אישור: מיזוג redesign-nav ל-main ול-gh-pages כ-v79 (גיבוי backup-v78-* לפני).
 
+## 5.12 – מפתח אנדרואיד (חשוב)
+- הסיסמה שיש ליונתן פותחת את המפתח מ-27.11 (alias upload). לכן הוא עכשיו מפתח ההעלאה של Klivox: app/upload.jks.enc בענף app. מפתח #2 (29.11, בלי סיסמה) נשמר כ-app/upload-klivox2-no-pass.jks.enc. שום דבר לא הועלה לגוגל פליי לפני זה, אז מותר.
+- נחתם: Klivox-1.0.22.aab (בנייה #22 = v80) ונשלח ליונתן בצ'אט. זה הקובץ להעלאה ראשונה לבדיקה סגורה.
+- כדי שכל בנייה תיחתם לבד: יונתן מדביק את הסיסמה כסוד ANDROID_KEY_PASS ב-GitHub (Settings ← Secrets and variables ← Actions). הסיסמה לא נכתבת כאן.
+
 ## 5.12 – v80: כפתור הכלים במרכז בסגול כהה (--brand-purple) עם אייקון קרם במקום כתום (אפשרות B). גיבוי backup-v79-*.
 
 ## 5.12 – ענף redesign-nav (באתר מ-v79)
