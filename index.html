@@ -1694,6 +1694,18 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .steps.chart .step .bn { color: #6B5540; }
 .steps.chart .step.now { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
 @media (forced-colors: active) { .amp-panel { box-shadow: none; border: 2px solid CanvasText; } .steps.chart .step { border: 1px solid CanvasText !important; } }
+
+/* v83: settings direction 2 (Higgsfield "my setup"): my instrument first, as photo tiles */
+.set-main .seg.inst-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); width: 100%; }
+.set-main .seg.inst-tiles > button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 92px; padding: 6px 2px 8px; border-radius: var(--r2, 14px); background: var(--surface); border: 2px solid transparent; }
+.set-main .seg.inst-tiles .inst-ph { width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.set-main .seg.inst-tiles > button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (forced-colors: active) { .set-main .seg.inst-tiles .inst-ph { display: none; } .set-main .seg.inst-tiles > button { min-height: 44px; } }
+.set-row > .seg:not(.inst-tiles) { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; padding: 4px; border-radius: 24px; background: color-mix(in srgb, var(--surface) 70%, black); }
+.set-row > .seg:not(.inst-tiles) > button { flex: 1 1 auto; min-height: 44px; padding: 6px 12px; border-radius: 999px; background: transparent; line-height: 1.15; white-space: nowrap; }
+.set-row > .seg:not(.inst-tiles) > button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+@media (forced-colors: active) { .set-row > .seg:not(.inst-tiles) { border: 1px solid CanvasText; } }
+.set-main .seg.inst-tiles > button, #inst-pick > button { font-size: clamp(12px, 3.5vw, 15px); overflow-wrap: anywhere; }
 </style>
 <script>
   (function () {
@@ -6409,7 +6421,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   }
   function setSeg(opts, val, on) { const g = h('div', { class: 'seg' }); seg(g, opts, val, on); return g; }
   setList.appendChild(h('h3', { class: 'set-head' }, T('תצוגה ונגינה')));
-  setRow(T('שפה'), SET.lang === 'en' ? '' : 'Language', langSelect(h('select', { class: 'select lang-select', 'aria-label': LANG_LABEL() })), 'lang');
   const MAIN_OPTS = [['guitar', T('גיטרה')], ['bass', T('בס')], ['piano', T('פסנתר')], ['other', T('אחר')]];
   // "other" (wind, bowed and the rest): the map and practice show the piano, and the tuner starts chromatic
   function LEVEL_OPTS() {
@@ -6424,7 +6435,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (v === 'other') { SET.main = 'piano'; SET.plays = 'other'; SET.tuning = 'chromatic'; }
     else { if (SET.plays === 'other') delete SET.tuning; SET.main = v; delete SET.plays; }
     SET.onboarded = true; saveSettings(); try { location.reload(); } catch (e) { /* ignore */ } }
-  setRow(T('הכלי שלי'), T('קובע מה מוצג קודם במפה, בתרגול ובאלתור'), setSeg(MAIN_OPTS, SET.plays === 'other' ? 'other' : SET.main || 'guitar', setMain), 'inst');
+  // v83: Higgsfield direction 2 ("my setup"): my instrument comes first, as photo tiles (brand/inst)
+  const mainRow = setRow(T('הכלי שלי'), T('קובע מה מוצג קודם במפה, בתרגול ובאלתור'), setSeg(MAIN_OPTS, SET.plays === 'other' ? 'other' : SET.main || 'guitar', setMain), 'inst');
+  mainRow.classList.add('set-main');
+  mainRow.querySelector('.seg').classList.add('inst-tiles');
+  mainRow.querySelectorAll('.seg > button[data-v]').forEach(b => b.insertAdjacentHTML('afterbegin', '<img class="inst-ph" src="brand/inst/' + ({ guitar: 'gtr', piano: 'keys' }[b.dataset.v] || b.dataset.v) + '.webp" alt="" width="56" height="56" decoding="async">'));
+  setRow(T('שפה'), SET.lang === 'en' ? '' : 'Language', langSelect(h('select', { class: 'select lang-select', 'aria-label': LANG_LABEL() })), 'lang');
   setRow(T('רמה'), locksOn() ? T('מה מוצג במפה, בתרגול ובאלתור. ברמה מקצועית הכל פתוח במנוי Pro') : T('מה מוצג במפה, בתרגול ובאלתור'),
     setSeg(LEVEL_OPTS().map(([v, l]) => [v, l]), level(), v => { SET.level = v; saveSettings(); try { location.reload(); } catch (e) { /* ignore */ } }), 'names');
   setRow(T('שמות תווים'), T('אותיות או דו-רה-מי, על הכלים וברשימות התווים'), setSeg([['letters', '<span lang="en" dir="ltr">C D E</span>'], ['solfege', T('דו רה מי')]], SET.names, v => { SET.names = v; saveSettings(); renderMap(); paintJamNeck(J.playing ? J.curChord : null); newQuestion(); }), 'names');

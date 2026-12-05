@@ -44,6 +44,7 @@ const PRECACHE = [
  "brand/inst/bass.webp",
  "brand/inst/keys.webp",
  "brand/inst/gtr.webp",
+ "brand/inst/other.webp",
  "brand/practice/ear.webp",
  "brand/practice/neck.webp",
  "brand/practice/theory.webp",
