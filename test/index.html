@@ -45,6 +45,20 @@
   #view-map .inst h3 { margin-bottom: var(--s1); }
   #view-map .map-notes #play-chord { margin-inline-start: auto; }
 }
+
+/* v82: tuner redesign: Listen right under the gauge, compact head */
+.tuner-stage > .tuner-listen { margin: 0; }
+@media (min-width: 760px) { .tuner-stage > .tuner-listen { grid-column: 1 / -1; order: 3; } }
+@media (max-width: 700px) {
+  #view-tools .tools-tabs { margin-bottom: var(--s3); }
+  #tool-tuner > .card { padding-top: var(--s3); }
+  #tool-tuner #h-tuner { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #tool-tuner .card > .desc { margin: 0; font-size: var(--fs-s); }
+  #tool-tuner .tuner-pick { margin-top: var(--s2); }
+  #tool-tuner .tuner-stage { gap: var(--s3); margin: var(--s2) 0 var(--s3); }
+  #tool-tuner .gauge-wrap { width: min(280px, 100%); }
+  #tool-tuner #tg-mic { min-width: 180px; min-height: 52px; justify-content: center; font-size: var(--fs-b); }
+}
 </style>
 <title>Klivox – תיאוריה שרואים על הכלי ושומעים באוזן</title>
 <link rel="canonical" href="https://nahmiasyo-cloud.github.io/soniq/">
@@ -1723,10 +1737,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
                 </div>
                 <p class="g-dir" id="tg-dir" aria-hidden="true"></p>
               </div>
-              <div class="head" id="tuner-head"><div class="pegs" id="pegs-l"></div><svg id="head-svg" aria-hidden="true" focusable="false"></svg><div class="pegs" id="pegs-r"></div></div>
-            </div>
-            <div class="tuner-ctl">
+              <div class="tuner-ctl tuner-listen" dir="auto">
               <button type="button" class="btn-quiet btn-ico" id="tg-mic" aria-pressed="false"><img class="ico" src="../icons/icon-microphone.svg" alt="" width="24" height="24"><span>האזנה</span></button>
+            </div>
+              <div class="head" id="tuner-head"><div class="pegs" id="pegs-l"></div><svg id="head-svg" aria-hidden="true" focusable="false"></svg><div class="pegs" id="pegs-r"></div></div>
             </div>
             <p class="tu-debug" id="tu-debug" dir="ltr" lang="en" hidden></p>
             <details class="more tuner-more"><summary>אפשרויות טיונר</summary>
