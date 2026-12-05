@@ -1478,6 +1478,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .pop-styles .chips button[data-id][aria-pressed="true"] .st-on { display: inline-flex; color: var(--accent-soft); }
 .pop-styles .chips button[data-id]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pop-styles .lib-empty:empty { display: none; }
+/* centre Tools button: deep brand purple with a cream icon instead of orange (v80) */
+.nav .fab { background: var(--brand-purple); color: var(--text); }
+.nav a.center .fab svg, .nav a[aria-current="page"] .fab svg, .nav a[aria-current="page"] .fab .nav-ico { color: var(--text); }
+@media (forced-colors: active) { .nav .fab { border: 2px solid ButtonText; } }
 @media (prefers-contrast: more) { .nav a { color: var(--text); } }
 </style>
 <script>
