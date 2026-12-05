@@ -1575,6 +1575,59 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   .head { gap: 0; }
 }
 #tg-mic .ico { filter: brightness(0); }
+
+/* v82b: map polish toward the Higgsfield mockup: bigger title, taller neck, bigger dots, nickel frets, bone nut */
+#view-map .head-picks .view-title { font: 700 var(--fs-xl)/1.1 var(--font-display); }
+#view-map .neck-guitar { --rh: 38px; }
+#view-map .neck-bass { --rh: 42px; }
+#view-map .dot { min-width: 30px; height: 30px; border-radius: 15px; font-size: 13px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+#view-map .cell { border-right: 3px solid #CFCBC2; box-shadow: 1px 0 0 rgba(0,0,0,.35); }
+#view-map .cell.open { border-right: 0; box-shadow: none; }
+#view-map .wood { border-left-width: 9px; border-left-color: #EFE6D2; border-radius: 4px 10px 10px 4px; }
+#view-map .inst h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#view-map .sname { font-size: 13px; color: var(--text); }
+#view-map .fnum { font-size: 13px; }
+#view-map .shape-nav #shape-label { font-size: var(--fs-s); }
+@media (max-width: 700px) {
+  #view-map .head-picks .view-title { font-size: var(--fs-l); }
+}
+
+/* v82c: tuner faithful to Higgsfield direction 6 */
+#tool-tuner .card { background: radial-gradient(120% 60% at 50% 0%, rgba(155, 108, 255, .16), transparent 60%), var(--surface); border-color: rgba(155, 108, 255, .22); }
+.head.photo { align-items: flex-start; gap: 4px; }
+.head.photo .pegs { padding-top: 59px; gap: 12px; }
+.head.photo .peg { width: 52px; height: 52px; }
+.hs-photo { position: relative; width: 198px; height: 323px; flex: none; }
+.hs-photo img { display: block; width: 198px; height: 323px; }
+.hs-photo svg { position: absolute; inset: 0; width: 198px; height: 323px; }
+.hs-photo .hs-str { stroke: #E7DCC6; stroke-width: 1.3; opacity: .9; }
+.hs-photo .hs-str.sel { stroke: var(--accent); stroke-width: 2.6; opacity: 1; }
+.hs-photo .hs-str.tuned { stroke: var(--ok); }
+.peg { grid-auto-flow: column; align-items: baseline; gap: 1px; border-width: 2px; border-color: color-mix(in srgb, var(--ok) 70%, transparent); }
+.peg b { font-size: 17px; font-weight: 700; }
+.peg small { font-size: 15px; font-weight: 700; color: inherit; }
+.peg[aria-pressed="true"] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+#tool-tuner #tg-note, #tool-tuner .g-note { font-weight: 700; }
+@media (max-width: 700px) {
+  .seg.tools-tabs > button { font-size: var(--fs-s); padding: 0 4px; }
+  #tool-tuner .gauge-wrap { width: min(250px, 100%); }
+}
+
+/* v82d: fit gauge + headstock + Listen on one phone screen */
+.hs-photo { height: 292px; overflow: hidden; }
+@media (max-width: 700px) {
+  #tool-tuner > .card { padding-top: var(--s2); padding-bottom: var(--s3); }
+  #tool-tuner .tuner-pick { margin-top: 0; }
+  #tool-tuner .tuner-stage { margin-top: 0; gap: 0; }
+  #tool-tuner .gauge-wrap { width: min(230px, 100%); }
+  #tool-tuner .g-dir { min-height: 0; margin: 2px 0 0; font-size: var(--fs-s); }
+  #tool-tuner .tuner-listen { margin-top: var(--s2); }
+  #view-tools .tools-tabs { margin-bottom: var(--s2); }
+}
+
+#view-map .head-picks .view-title .sym { font: inherit; }
+#view-map .stage { margin-top: calc(-1 * var(--s2)); }
+#view-map .wood { box-shadow: 0 8px 22px -10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.05); }
 </style>
 <script>
   (function () {
@@ -6614,6 +6667,18 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     });
     posts.forEach(([x, y]) => { const kx = x < 50 ? -6 : 106, sx = x < 50 ? -2 : 86; svg += `<rect class="hs-shaft" x="${Math.min(sx, sx + 16)}" y="${y - 2.5}" width="16" height="5" rx="2"/><ellipse class="hs-knob" cx="${kx}" cy="${y}" rx="7" ry="10"/><circle class="hs-bush" cx="${x}" cy="${y}" r="7"/><circle class="hs-post" cx="${x}" cy="${y}" r="4"/>`; });
     svg += `<rect class="hs-nut" x="18" y="${nutY}" width="64" height="7" rx="2"/></svg>`;
+    const photo = n === 6 && L === 3;
+    $('tuner-head').classList.toggle('photo', photo);
+    if (photo) {
+      // Higgsfield headstock (../brand/wood/headstock-6.webp); posts at x 58/139, rows 85/149/213, nut 272 (198x323 box)
+      const PX = [58, 139], PY = [85, 149, 213], NUT = 272;
+      let ov = `<div id="head-svg" class="hs-photo" aria-hidden="true"><img src="../brand/wood/headstock-6.webp" alt="" width="198" height="323" decoding="async"><svg viewBox="0 0 198 323" focusable="false">`;
+      tuning[2].forEach((m, i) => {
+        const onLeft = i < L, row = onLeft ? (L - 1 - i) : (i - L), px = PX[onLeft ? 0 : 1], py = PY[row], nx = 72 + i * 11;
+        ov += `<path class="hs-str" data-i="${i}" d="M${px} ${py} L${nx} ${NUT} L${nx} 323" fill="none"/>`;
+      });
+      svg = ov + '</svg></div>';
+    }
     $('head-svg').outerHTML = svg;
     tuning[2].forEach((m, i) => {
       const name = midiName(m), b = h('button', { type: 'button', class: 'peg', 'data-i': i, 'aria-pressed': 'false' });
