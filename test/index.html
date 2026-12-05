@@ -1667,6 +1667,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 #inst-pick > button .inst-ph { width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
 #inst-pick > button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 55%, transparent); }
 @media (forced-colors: active) { #inst-pick > button .inst-ph { display: none; } #inst-pick > button .ico { display: block; } }
+
+/* v86: practice direction 4 (Higgsfield "subject shelf") */
+.p-cats.cat-shelf { position: relative; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--s2); padding-bottom: 14px; }
+.p-cats.cat-shelf::after { content: ""; position: absolute; inset: auto -6px 0; height: 14px; border-radius: 4px; background: linear-gradient(#7A3B1E, #4A1F0E 55%, #2A1007); box-shadow: inset 0 1px 0 #D98A45, 0 8px 14px -6px rgba(0,0,0,.8); pointer-events: none; }
+.p-cats.cat-shelf > button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 96px; padding: 6px 4px 8px; border-radius: var(--r2, 14px) var(--r2, 14px) 4px 4px; background: var(--surface); border: 2px solid transparent; font-weight: 600; }
+.p-cats.cat-shelf > button .cat-ph { width: 70px; height: 60px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.p-cats.cat-shelf > button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (forced-colors: active) { .p-cats.cat-shelf > button .cat-ph, .p-cats.cat-shelf::after { display: none; } .p-cats.cat-shelf > button { min-height: 44px; } }
 </style>
 <script>
   (function () {
@@ -3582,12 +3590,17 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const pathList = dom => PATH[dom].flatMap((lv, li) => lv.map(u => Object.assign({ lv: li }, u)));
   const nextUnit = dom => pathList(dom).find(u => (pathDone[unitKey(u)] || 0) < PASS) || null;
   try { Q.view = localStorage.getItem('soniq-pview') === 'free' ? 'free' : 'path'; } catch (e) { Q.view = 'path'; }
+  // v86: Higgsfield direction 4 ("subject shelf"): a small object on each subject tile (../brand/practice), on a wooden shelf
+  function catTiles(tabs) {
+    tabs.classList.add('cat-shelf'); tabs.style.setProperty('--n', tabs.querySelectorAll('button[data-v]').length || 3);
+    tabs.querySelectorAll('button[data-v]').forEach(b => b.insertAdjacentHTML('afterbegin', '<img class="cat-ph" src="../brand/practice/' + b.dataset.v + '.webp" alt="" width="70" height="60" decoding="async">'));
+  }
   function renderPath() {
     const host = $('p-path'); host.textContent = '';
     const doms = [['ear', T('שמיעה')], ['neck', T('צוואר')], ['theory', T('תיאוריה')]];
     if (!doms.some(([d]) => d === Q.pdom)) Q.pdom = 'ear';
     const tabs = $('p-cats'); tabs.hidden = false;
-    seg(tabs, doms, Q.pdom, v => { Q.pdom = v; renderPath(); });
+    seg(tabs, doms, Q.pdom, v => { Q.pdom = v; renderPath(); }); catTiles(tabs);
     const list = pathList(Q.pdom), done = list.filter(u => (pathDone[unitKey(u)] || 0) >= PASS).length, nx = nextUnit(Q.pdom);
     const head = h('div', { class: 'path-head' },
       h('p', { class: 'path-count' }, T`${done} מתוך ${list.length} יחידות הושלמו`),
@@ -3633,7 +3646,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const doms = [['neck', T('צוואר')], ['ear', T('שמיעה')], ['theory', T('תיאוריה')]].filter(([d]) => all.some(m => DOM[m.id] === d));
     if (!doms.some(([d]) => d === Q.dom)) Q.dom = doms[0][0];
     const tabs = $('p-cats'); tabs.hidden = doms.length < 2;
-    seg(tabs, doms, Q.dom, v => { Q.dom = v; renderModes(); });
+    seg(tabs, doms, Q.dom, v => { Q.dom = v; renderModes(); }); catTiles(tabs);
     const order = doms.length < 2 ? all : all.filter(m => DOM[m.id] === Q.dom);
     order.forEach(m => {
       const nWeak = Object.keys(weak[m.id] || {}).length;
