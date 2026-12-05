@@ -17,7 +17,7 @@
   8. ✓ licenses.html: "איורים ואייקונים" (Higgsfield, GPT Image ו-Recraft), עברית ואנגלית.
   9. ✓ check.py ALL OK ב-8 שפות; צילום 390px בעברית ובאנגלית: האריחים נראים טוב, בלי שגיאות.
   10. ✓ אושר ועלה לאתר כ-v79 (5.12). גיבוי: backup-v78-main / -gh-pages / -app. עותק הבדיקה /test/ הוסר.
-  11. **הבא:** בניית חנויות חדשה (1.0.7) עם v79 — צריך מיונתן את סיסמת מפתח האנדרואיד. (היה: יונתן בודק בטלפון את עותק הבדיקה: https://nahmiasyo-cloud.github.io/soniq/test/ (ג'אם ← סגנון). אחרי אישור: מיזוג redesign-nav ל-main ול-gh-pages כ-v79 (גיבוי backup-v78-* לפני).
+  11. ✓ 5.12: v80 מוזג לענף app (מילונים אוחדו: מחרוזות מיקרופון + חדשות). בנייה עברה: iOS הועלה ל-TestFlight; אנדרואיד לא חתום ב-Release android-build. **הבא:** לשייך את הבילד החדש לקבוצת Students ב-TestFlight; לחתימת אנדרואיד צריך את ANDROID_KEY_PASS. (היה: יונתן בודק בטלפון את עותק הבדיקה: https://nahmiasyo-cloud.github.io/soniq/test/ (ג'אם ← סגנון). אחרי אישור: מיזוג redesign-nav ל-main ול-gh-pages כ-v79 (גיבוי backup-v78-* לפני).
 
 ## 5.12 – v80: כפתור הכלים במרכז בסגול כהה (--brand-purple) עם אייקון קרם במקום כתום (אפשרות B). גיבוי backup-v79-*.
 
