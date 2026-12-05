@@ -28,10 +28,8 @@
 #view-map .first-hint { margin-top: var(--s3); }
 #view-map .stage + .map-desc + .first-hint + .sr-only + .toolbar { margin-top: var(--s3); }
 @media (max-width: 700px) {
-  #view-map .eyebrow { display: none; }
   #view-map .head-picks { margin-top: 0; }
   #view-map .head-picks .seg-label { font-size: var(--fs-xs); }
-  #view-map .view-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #view-map .facts { margin-top: 0; }
   #view-map #inst-switch button { flex: none; padding-inline: 14px; } #view-map #view-seg button { flex: none; }
   #view-map .stage-head { gap: var(--s2); }
@@ -57,6 +55,32 @@
   #tool-tuner .tuner-stage { gap: var(--s3); margin: var(--s2) 0 var(--s3); }
   #tool-tuner .gauge-wrap { width: min(280px, 100%); }
   #tool-tuner #tg-mic { min-width: 180px; min-height: 52px; justify-content: center; font-size: var(--fs-b); }
+}
+
+/* v82: map direction 1 (Higgsfield "pro tool"): title + picks + play in one row, segmented instruments, rosewood board */
+#view-map .head-picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+#view-map .head-picks .view-title { flex: 1 1 auto; margin: 0; position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-l); }
+#view-map .head-picks .seg-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#view-map .head-picks .actions { margin-inline-start: 0; }
+#view-map .eyebrow { display: block; }
+#view-map .map-desc { margin: var(--s2) 0 0; font-size: var(--fs-s); }
+#view-map #inst-switch { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); position: static; }
+#view-map #inst-switch button { flex: 1 1 auto; border: 0; border-radius: 999px; background: transparent; padding-inline: 18px; }
+#view-map #inst-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+#view-map #view-seg button, #view-map .arp-toggle { min-height: 40px; }
+#view-map .stage > .legend { order: 9; margin-top: var(--s1); }
+#view-map .wood { background: #22161A url(brand/wood/fretboard.webp) center / cover; border-radius: 0 8px 8px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 10px 18px -12px rgba(0,0,0,.8), inset 0 -10px 18px -12px rgba(0,0,0,.8); }
+#view-map .cell { border-right-color: #B9B6AE; }
+#view-map .inlay i { background: #EDE6D6; opacity: .55; }
+@media (max-width: 700px) {
+  #view-map .head-picks .view-title { font-size: var(--fs-m); }
+  #view-map .head-picks .pick-btn { padding: 0 var(--s2) 0 var(--s3); gap: 4px; }
+  #view-map .head-picks { gap: var(--s2); }
+  #view-map .view-head { margin-bottom: var(--s2); }
+  #view-map .stage { margin-top: 0; }
+  #view-map .head-picks .actions { margin-inline-start: auto; }
+  #view-map #inst-switch { display: flex; width: 100%; }
+  #view-map #view-seg button, #view-map .arp-toggle { min-height: 44px; }
 }
 </style>
 <title>Klivox – תיאוריה שרואים על הכלי ושומעים באוזן</title>
@@ -1529,6 +1553,27 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .nav a.center .fab svg, .nav a[aria-current="page"] .fab svg, .nav a[aria-current="page"] .fab .nav-ico { color: var(--text); }
 @media (forced-colors: active) { .nav .fab { border: 2px solid ButtonText; } }
 @media (prefers-contrast: more) { .nav a { color: var(--text); } }
+
+/* v82: tuner direction 6 (Higgsfield "headstock hero"): wood headstock with metal tuners, ring pegs, Listen under the headstock */
+.hs-body { fill: url(#hs-wood) #2A1C22; stroke: rgba(246, 231, 212, .14); stroke-width: 1.2; }
+.hs-shaft { fill: url(#hs-metal) #B9B1A2; }
+.hs-knob { fill: url(#hs-metal) #B9B1A2; stroke: rgba(0, 0, 0, .45); stroke-width: .8; }
+.hs-bush { fill: #2B2622; stroke: url(#hs-metal) #B9B1A2; stroke-width: 1.4; }
+.hs-post { fill: url(#hs-chrome) #C9C3B4; }
+.hs-nut { fill: #EFE6D2; }
+.hs-str { stroke: #CFC8BA; stroke-width: 1.4; }
+.head svg { width: 128px; }
+.peg { background: transparent; border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.peg.tuned:not([aria-pressed="true"]) { border-color: var(--ok); }
+.tuner-stage > .tuner-listen { width: 100%; }
+@media (max-width: 700px) {
+  #tool-tuner .card > .desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #tool-tuner .gauge-wrap { width: min(240px, 100%); }
+  #tool-tuner .tuner-stage { gap: var(--s2); }
+  #tool-tuner #tg-mic { width: min(320px, 100%); }
+  .head { gap: 0; }
+}
+#tg-mic .ico { filter: brightness(0); }
 </style>
 <script>
   (function () {
@@ -1589,7 +1634,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         <div class="view-head">
           <div>
             <p class="eyebrow" id="r-eyebrow"></p>
-            <div class="toolbar head-picks">
+            <div class="toolbar head-picks"><h2 class="view-title" id="r-title"></h2>
               <div class="pop-wrap">
                 <span class="seg-label" id="l-roots">טוניקה</span>
                 <button type="button" class="pick-btn" id="roots-btn" aria-expanded="false" aria-controls="roots-pop" aria-labelledby="l-roots roots-val"><span id="roots-val"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1612,7 +1657,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             </button>
           </div>
             </div>
-            <h2 class="view-title" id="r-title"></h2><div class="map-notes"><dl class="facts" id="r-facts"></dl><button type="button" class="btn-quiet" id="play-chord">השמעה יחד</button></div>
+            <div class="map-notes"><dl class="facts" id="r-facts"></dl><button type="button" class="btn-quiet" id="play-chord">השמעה יחד</button></div>
+            <p class="desc map-desc" id="r-desc"></p>
             
           </div>
           
@@ -1620,7 +1666,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         <div class="stage">
           <div class="stage-head">
             <div class="seg" id="inst-switch" role="group" aria-label="כלי מוצג"></div>
-            <div class="legend" aria-hidden="true"><span><i class="lr"></i>טוניקה</span><span><i class="lt"></i>שאר הצלילים</span><span id="lg-ext" hidden><i class="le"></i>מחוץ לצורת האקורד</span><span id="lg-ghost" hidden><i class="lg"></i>מחוץ לפוזיציה</span></div>
+            
           </div>
           <div class="shape-bar" id="shape-bar">
             <div class="seg" id="view-seg" role="group" aria-label="תצוגה על הכלי"></div>
@@ -1636,8 +1682,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           <section class="inst" id="inst-guitar" aria-labelledby="h-guitar"><h3 id="h-guitar">גיטרה · <span lang="en" dir="ltr">E A D G B E</span></h3><div class="scroll" id="host-guitar"></div></section>
           <section class="inst" id="inst-bass" aria-labelledby="h-bass"><h3 id="h-bass">בס · <span lang="en" dir="ltr">E A D G</span></h3><div class="scroll" id="host-bass"></div></section>
           <section class="inst" id="inst-piano" aria-labelledby="h-piano"><h3 id="h-piano">פסנתר · <span lang="en" dir="ltr">C3–B4</span></h3><div class="scroll" id="host-piano"></div></section>
+          <div class="legend" aria-hidden="true"><span><i class="lr"></i>טוניקה</span><span><i class="lt"></i>שאר הצלילים</span><span id="lg-ext" hidden><i class="le"></i>מחוץ לצורת האקורד</span><span id="lg-ghost" hidden><i class="lg"></i>מחוץ לפוזיציה</span></div>
         </div>
-        <p class="desc map-desc" id="r-desc"></p>
         <div class="first-hint" id="first-hint" role="note" hidden><p>נסו: הקישו על נקודה כלשהי על הכלי כדי לשמוע אותה, או על "השמעה יחד" לשמוע את האקורד כולו.</p><button type="button" id="first-hint-x" aria-label="סגירה">×</button></div>
         <p class="sr-only" role="status" id="map-status"></p>
 
@@ -1736,10 +1782,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
                 </div>
                 <p class="g-dir" id="tg-dir" aria-hidden="true"></p>
               </div>
+              <div class="head" id="tuner-head"><div class="pegs" id="pegs-l"></div><svg id="head-svg" aria-hidden="true" focusable="false"></svg><div class="pegs" id="pegs-r"></div></div>
               <div class="tuner-ctl tuner-listen" dir="auto">
               <button type="button" class="btn-quiet btn-ico" id="tg-mic" aria-pressed="false"><img class="ico" src="icons/icon-microphone.svg" alt="" width="24" height="24"><span>האזנה</span></button>
             </div>
-              <div class="head" id="tuner-head"><div class="pegs" id="pegs-l"></div><svg id="head-svg" aria-hidden="true" focusable="false"></svg><div class="pegs" id="pegs-r"></div></div>
             </div>
             <p class="tu-debug" id="tu-debug" dir="ltr" lang="en" hidden></p>
             <details class="more tuner-more"><summary>אפשרויות טיונר</summary>
@@ -6553,7 +6599,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const n = tuning[2].length, L = Math.ceil(n / 2), rows = Math.max(L, n - L), H = rows * 56 + 44, nutY = H - 22;
     const left = $('pegs-l'), right = $('pegs-r'); left.textContent = ''; right.textContent = '';
     const postY = r => 30 + r * 56;
-    let svg = `<svg viewBox="0 0 100 ${H}" id="head-svg" aria-hidden="true" focusable="false" style="height:${H}px"><path class="hs-body" d="M12 8 Q50 -4 88 8 L80 ${nutY} L20 ${nutY} Z"/>`;
+    let svg = `<svg viewBox="-14 0 128 ${H}" id="head-svg" aria-hidden="true" focusable="false" style="height:${H}px"><defs><pattern id="hs-wood" patternUnits="userSpaceOnUse" width="128" height="226"><image href="brand/wood/headstock.webp" width="128" height="226" preserveAspectRatio="xMidYMid slice"/></pattern><linearGradient id="hs-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EEE4"/><stop offset=".45" stop-color="#B9B1A2"/><stop offset="1" stop-color="#6E675C"/></linearGradient><radialGradient id="hs-chrome" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C9C3B4"/><stop offset="1" stop-color="#5E584F"/></radialGradient></defs>`;
+    const KNOBS = [];
+    svg += `<path class="hs-body" d="M14 10 Q50 -6 86 10 L84 ${nutY - 30} Q82 ${nutY - 8} 78 ${nutY} L22 ${nutY} Q18 ${nutY - 8} 16 ${nutY - 30} Z"/>`;
     const posts = [];
     tuning[2].forEach((m, i) => {
       const onLeft = i < L, row = onLeft ? (L - 1 - i) : (i - L);
@@ -6563,7 +6611,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const nx = 30 + (n === 1 ? 20 : i * (40 / (n - 1))), [px, py] = posts[i];
       svg += `<path class="hs-str" data-i="${i}" d="M${px} ${py} L${nx} ${nutY} L${nx} ${H}" fill="none"/>`;
     });
-    posts.forEach(([x, y]) => { svg += `<circle class="hs-post" cx="${x}" cy="${y}" r="4.5"/>`; });
+    posts.forEach(([x, y]) => { const kx = x < 50 ? -6 : 106, sx = x < 50 ? -2 : 86; svg += `<rect class="hs-shaft" x="${Math.min(sx, sx + 16)}" y="${y - 2.5}" width="16" height="5" rx="2"/><ellipse class="hs-knob" cx="${kx}" cy="${y}" rx="7" ry="10"/><circle class="hs-bush" cx="${x}" cy="${y}" r="7"/><circle class="hs-post" cx="${x}" cy="${y}" r="4"/>`; });
     svg += `<rect class="hs-nut" x="18" y="${nutY}" width="64" height="7" rx="2"/></svg>`;
     $('head-svg').outerHTML = svg;
     tuning[2].forEach((m, i) => {

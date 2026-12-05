@@ -34,6 +34,8 @@ const PRECACHE = [
  "icons/icon-settings-gear.svg",
  "icons/icon-stop.svg",
  "icons/icon-tuner.svg",
+ "brand/wood/fretboard.webp",
+ "brand/wood/headstock.webp",
  "brand/styles/acappella.webp",
  "brand/styles/afrobeat.webp",
  "brand/styles/anadolu.webp",
