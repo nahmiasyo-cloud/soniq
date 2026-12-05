@@ -12,7 +12,77 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klivox">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>body{margin:0}[hidden]{display:none!important}
+/* v81: map redesign: instrument up top, compact head */
+#view-map .view-head { margin-bottom: var(--s3); }
+#view-map .head-picks { margin: var(--s2) 0 var(--s2); }
+#view-map .head-picks { align-items: flex-end; }
+#view-map .head-picks .actions { margin-inline-start: auto; }
+#view-map .map-notes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); }
+#view-map .map-notes .facts { margin: 0; }
+
+#view-map .play-round { width: 48px; height: 48px; }
+#view-map .facts { margin-top: var(--s2); }
+#view-map .stage { gap: var(--s2); }
+#view-map .map-desc { margin-top: var(--s3); }
+#view-map .first-hint { margin-top: var(--s3); }
+#view-map .stage + .map-desc + .first-hint + .sr-only + .toolbar { margin-top: var(--s3); }
+@media (max-width: 700px) {
+  #view-map .head-picks { margin-top: 0; }
+  #view-map .head-picks .seg-label { font-size: var(--fs-xs); }
+  #view-map .facts { margin-top: 0; }
+  #view-map #inst-switch button { flex: none; padding-inline: 14px; } #view-map #view-seg button { flex: none; }
+  #view-map .stage-head { gap: var(--s2); }
+  #view-map .fbox { min-width: 44px; min-height: 48px; padding: 2px 6px; }
+  #view-map .shape-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); align-items: center; }
+  #view-map .shape-bar > #shape-nav, #view-map .shape-bar > #shape-empty { grid-column: 1 / -1; }
+  #view-map #view-seg button, #view-map .arp-toggle { padding-inline: 12px; font-size: var(--fs-s); }
+  #view-map .actions .btn-quiet { padding-inline: 14px; }
+  #view-map .fbox b { font-size: var(--fs-b); }
+  #view-map .inst h3 { margin-bottom: var(--s1); }
+  #view-map .map-notes #play-chord { margin-inline-start: auto; }
+}
+
+/* v82: tuner redesign: Listen right under the gauge, compact head */
+.tuner-stage > .tuner-listen { margin: 0; }
+@media (min-width: 760px) { .tuner-stage > .tuner-listen { grid-column: 1 / -1; order: 3; } }
+@media (max-width: 700px) {
+  #view-tools .tools-tabs { margin-bottom: var(--s3); }
+  #tool-tuner > .card { padding-top: var(--s3); }
+  #tool-tuner #h-tuner { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #tool-tuner .card > .desc { margin: 0; font-size: var(--fs-s); }
+  #tool-tuner .tuner-pick { margin-top: var(--s2); }
+  #tool-tuner .tuner-stage { gap: var(--s3); margin: var(--s2) 0 var(--s3); }
+  #tool-tuner .gauge-wrap { width: min(280px, 100%); }
+  #tool-tuner #tg-mic { min-width: 180px; min-height: 52px; justify-content: center; font-size: var(--fs-b); }
+}
+
+/* v82: map direction 1 (Higgsfield "pro tool"): title + picks + play in one row, segmented instruments, rosewood board */
+#view-map .head-picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+#view-map .head-picks .view-title { flex: 1 1 auto; margin: 0; position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: var(--fs-l); }
+#view-map .head-picks .seg-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#view-map .head-picks .actions { margin-inline-start: 0; }
+#view-map .eyebrow { display: block; }
+#view-map .map-desc { margin: var(--s2) 0 0; font-size: var(--fs-s); }
+#view-map #inst-switch { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); position: static; }
+#view-map #inst-switch button { flex: 1 1 auto; border: 0; border-radius: 999px; background: transparent; padding-inline: 18px; }
+#view-map #inst-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+#view-map #view-seg button, #view-map .arp-toggle { min-height: 40px; }
+#view-map .stage > .legend { order: 9; margin-top: var(--s1); }
+#view-map .wood { background: #22161A url(brand/wood/fretboard.webp) center / cover; border-radius: 0 8px 8px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 10px 18px -12px rgba(0,0,0,.8), inset 0 -10px 18px -12px rgba(0,0,0,.8); }
+#view-map .cell { border-right-color: #B9B6AE; }
+#view-map .inlay i { background: #EDE6D6; opacity: .55; }
+@media (max-width: 700px) {
+  #view-map .head-picks .view-title { font-size: var(--fs-m); }
+  #view-map .head-picks .pick-btn { padding: 0 var(--s2) 0 var(--s3); gap: 4px; }
+  #view-map .head-picks { gap: var(--s2); }
+  #view-map .view-head { margin-bottom: var(--s2); }
+  #view-map .stage { margin-top: 0; }
+  #view-map .head-picks .actions { margin-inline-start: auto; }
+  #view-map #inst-switch { display: flex; width: 100%; }
+  #view-map #view-seg button, #view-map .arp-toggle { min-height: 44px; }
+}
+</style>
 <title>Klivox – תיאוריה שרואים על הכלי ושומעים באוזן</title>
 <link rel="canonical" href="https://nahmiasyo-cloud.github.io/soniq/">
 <meta property="og:type" content="website">
@@ -1483,6 +1553,147 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .nav a.center .fab svg, .nav a[aria-current="page"] .fab svg, .nav a[aria-current="page"] .fab .nav-ico { color: var(--text); }
 @media (forced-colors: active) { .nav .fab { border: 2px solid ButtonText; } }
 @media (prefers-contrast: more) { .nav a { color: var(--text); } }
+
+/* v82: tuner direction 6 (Higgsfield "headstock hero"): wood headstock with metal tuners, ring pegs, Listen under the headstock */
+.hs-body { fill: url(#hs-wood) #2A1C22; stroke: rgba(246, 231, 212, .14); stroke-width: 1.2; }
+.hs-shaft { fill: url(#hs-metal) #B9B1A2; }
+.hs-knob { fill: url(#hs-metal) #B9B1A2; stroke: rgba(0, 0, 0, .45); stroke-width: .8; }
+.hs-bush { fill: #2B2622; stroke: url(#hs-metal) #B9B1A2; stroke-width: 1.4; }
+.hs-post { fill: url(#hs-chrome) #C9C3B4; }
+.hs-nut { fill: #EFE6D2; }
+.hs-str { stroke: #CFC8BA; stroke-width: 1.4; }
+.head svg { width: 128px; }
+.peg { background: transparent; border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.peg.tuned:not([aria-pressed="true"]) { border-color: var(--ok); }
+.tuner-stage > .tuner-listen { width: 100%; }
+@media (max-width: 700px) {
+  #tool-tuner .card > .desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #tool-tuner .gauge-wrap { width: min(240px, 100%); }
+  #tool-tuner .tuner-stage { gap: var(--s2); }
+  #tool-tuner #tg-mic { width: min(320px, 100%); }
+  .head { gap: 0; }
+}
+#tg-mic .ico { filter: brightness(0); }
+
+/* v82b: map polish toward the Higgsfield mockup: bigger title, taller neck, bigger dots, nickel frets, bone nut */
+#view-map .head-picks .view-title { font: 700 var(--fs-xl)/1.1 var(--font-display); }
+#view-map .neck-guitar { --rh: 38px; }
+#view-map .neck-bass { --rh: 42px; }
+#view-map .dot { min-width: 30px; height: 30px; border-radius: 15px; font-size: 13px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+#view-map .cell { border-right: 3px solid #CFCBC2; box-shadow: 1px 0 0 rgba(0,0,0,.35); }
+#view-map .cell.open { border-right: 0; box-shadow: none; }
+#view-map .wood { border-left-width: 9px; border-left-color: #EFE6D2; border-radius: 4px 10px 10px 4px; }
+#view-map .inst h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#view-map .sname { font-size: 13px; color: var(--text); }
+#view-map .fnum { font-size: 13px; }
+#view-map .shape-nav #shape-label { font-size: var(--fs-s); }
+@media (max-width: 700px) {
+  #view-map .head-picks .view-title { font-size: var(--fs-l); }
+}
+
+/* v82c: tuner faithful to Higgsfield direction 6 */
+#tool-tuner .card { background: radial-gradient(120% 60% at 50% 0%, rgba(155, 108, 255, .16), transparent 60%), var(--surface); border-color: rgba(155, 108, 255, .22); }
+.head.photo { align-items: flex-start; gap: 4px; }
+.head.photo .pegs { padding-top: 51px; gap: 12px; }
+.head.photo .peg { width: 52px; height: 52px; }
+.hs-photo { position: relative; width: 198px; height: 323px; flex: none; }
+.hs-photo img { display: block; width: 198px; height: 323px; }
+.hs-photo svg { position: absolute; inset: 0; width: 198px; height: 323px; }
+.hs-photo .hs-str { stroke: #E7DCC6; stroke-width: 1.3; opacity: .9; }
+.hs-photo .hs-str.sel { stroke: var(--accent); stroke-width: 2.6; opacity: 1; }
+.hs-photo .hs-str.tuned { stroke: var(--ok); }
+.peg { grid-auto-flow: column; align-items: baseline; gap: 1px; border-width: 2px; border-color: color-mix(in srgb, var(--ok) 70%, transparent); }
+.peg b { font-size: 17px; font-weight: 700; }
+.peg small { font-size: 15px; font-weight: 700; color: inherit; }
+.peg[aria-pressed="true"] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+#tool-tuner #tg-note, #tool-tuner .g-note { font-weight: 700; }
+@media (max-width: 700px) {
+  .seg.tools-tabs > button { font-size: var(--fs-s); padding: 0 4px; }
+  #tool-tuner .gauge-wrap { width: min(250px, 100%); }
+}
+
+/* v82d: fit gauge + headstock + Listen on one phone screen */
+.hs-photo { height: 292px; overflow: hidden; }
+@media (max-width: 700px) {
+  #tool-tuner > .card { padding-top: var(--s2); padding-bottom: var(--s3); }
+  #tool-tuner .tuner-pick { margin-top: 0; }
+  #tool-tuner .tuner-stage { margin-top: 0; gap: 0; }
+  #tool-tuner .gauge-wrap { width: min(230px, 100%); }
+  #tool-tuner .g-dir { min-height: 0; margin: 2px 0 0; font-size: var(--fs-s); }
+  #tool-tuner .tuner-listen { margin-top: var(--s2); }
+  #view-tools .tools-tabs { margin-bottom: var(--s2); }
+}
+
+#view-map .head-picks .view-title .sym { font: inherit; }
+#view-map .stage { margin-top: calc(-1 * var(--s2)); }
+#view-map .wood { box-shadow: 0 8px 22px -10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.05); }
+
+/* v83: metronome direction 1 (Higgsfield "pendulum hero"): BPM row with -/+, wooden metronome with a swinging arm, labels beside the chips */
+.metro-top { display: grid; grid-template-columns: auto auto auto; align-items: center; justify-content: center; gap: clamp(16px, 7vw, 40px); width: 100%; }
+.metro-top .md-read { gap: 0; }
+.metro-top .md-bpm { font-family: var(--font-display); font-size: clamp(56px, 17vw, 72px); font-weight: 700; letter-spacing: -1px; }
+.md-unit { font-family: var(--font-display); font-size: var(--fs-s); font-weight: 700; letter-spacing: .5px; color: var(--text); margin-top: 2px; }
+.metro-top .md-term { margin-top: 0; font-size: var(--fs-b); }
+.metro-hero { position: relative; width: 132px; height: 191px; margin-top: calc(-1 * var(--s1)); }
+.metro-hero::before { content: ""; position: absolute; inset: -30px -60px -10px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent); opacity: .55; transition: opacity var(--t-fast) var(--ease); pointer-events: none; }
+.metro-hero.beat::before { opacity: .8; }
+.metro-hero img, .metro-hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.metro-hero img { filter: drop-shadow(0 14px 18px rgba(0,0,0,.55)); }
+.metro .metro-ctl { grid-template-columns: 1fr auto 1fr; }
+.metro .toolbar { display: grid; grid-template-columns: max-content 1fr; gap: var(--s3) var(--s2); align-items: start; width: min(100%, 420px); justify-content: stretch; }
+.metro .toolbar > div { display: contents; }
+.metro .toolbar > div[hidden] { display: none; }
+.metro .toolbar .seg { gap: 6px; }
+.metro .toolbar .seg > button { padding-inline: 14px; }
+.metro .toolbar .seg-label { margin: 0; min-height: 44px; display: flex; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .metro-hero::before { transition: none; } }
+@media (forced-colors: active) { .metro-hero { display: none; } }
+@media (max-width: 700px) {
+  #tool-metro > .card { padding-top: var(--s2); }
+  .metro { gap: var(--s3); }
+}
+
+/* v84: voice direction 1 (Higgsfield "vintage mic hero") */
+.vx-hero { position: relative; justify-self: center; width: 94px; height: 160px; margin-block: var(--s1) calc(-1 * var(--s1)); }
+.vx-hero[hidden] { display: none; }
+.vx-hero::before { content: ""; position: absolute; inset: -20px -70px -6px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent); opacity: .55; pointer-events: none; }
+.vx-hero img { position: relative; display: block; width: 100%; height: 100%; filter: drop-shadow(0 12px 16px rgba(0,0,0,.55)); }
+@media (forced-colors: active) { .vx-hero { display: none; } }
+
+/* v85: instruments direction 1 (Higgsfield "instrument shelf"): a photo tile per instrument */
+#inst-pick > button { min-height: 92px; gap: 2px; padding: 6px 2px 8px; background: var(--surface); border: 2px solid transparent; }
+#inst-pick > button .ico { display: none; }
+#inst-pick > button .inst-ph { width: 56px; height: 56px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+#inst-pick > button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (forced-colors: active) { #inst-pick > button .inst-ph { display: none; } #inst-pick > button .ico { display: block; } }
+
+/* v86: practice direction 4 (Higgsfield "subject shelf") */
+.p-cats.cat-shelf { position: relative; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--s2); padding-bottom: 14px; }
+.p-cats.cat-shelf::after { content: ""; position: absolute; inset: auto -6px 0; height: 14px; border-radius: 4px; background: linear-gradient(#7A3B1E, #4A1F0E 55%, #2A1007); box-shadow: inset 0 1px 0 #D98A45, 0 8px 14px -6px rgba(0,0,0,.8); pointer-events: none; }
+.p-cats.cat-shelf > button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 96px; padding: 6px 4px 8px; border-radius: var(--r2, 14px) var(--r2, 14px) 4px 4px; background: var(--surface); border: 2px solid transparent; font-weight: 600; }
+.p-cats.cat-shelf > button .cat-ph { width: 70px; height: 60px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.p-cats.cat-shelf > button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (forced-colors: active) { .p-cats.cat-shelf > button .cat-ph, .p-cats.cat-shelf::after { display: none; } .p-cats.cat-shelf > button { min-height: 44px; } }
+
+/* v87: jam direction 2 (Higgsfield "amp panel"): groove + tempo on a vintage amp panel, chords as cream bone cards */
+.amp-panel { position: relative; flex: 1 1 100%; display: grid; gap: var(--s3); padding: var(--s4) calc(var(--s3) + 8px); border-radius: 14px; background:
+  radial-gradient(circle at 16px 16px, #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  radial-gradient(circle at calc(100% - 16px) 16px, #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  radial-gradient(circle at 16px calc(100% - 16px), #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #E9E3D6 0 2.5px, #6E675C 3.5px, transparent 4.5px),
+  linear-gradient(#1C1520, #120D16);
+  box-shadow: inset 0 0 0 1px rgba(246,231,212,.10), inset 0 2px 10px rgba(0,0,0,.7), 0 0 0 7px #3A190B, 0 0 0 8px #C9763A, 0 14px 24px -10px rgba(0,0,0,.9); margin: 8px 8px var(--s2); }
+.amp-panel > div { min-width: 0; }
+.amp-panel .jam-tempo { flex-wrap: nowrap; gap: 6px; }
+.amp-panel .jam-tempo .tap-btn { white-space: nowrap; }
+.amp-panel #row-variants { padding-bottom: var(--s3); border-bottom: 1px solid rgba(201,118,58,.35); }
+.amp-panel .seg-label { color: var(--text); font-weight: 600; }
+.amp-panel #jtempo-out { direction: ltr; unicode-bidi: isolate; min-width: 0; padding: 6px 10px; border-radius: 8px; background: linear-gradient(#F6EEDC, #E3D5B8); color: #24150B; font-weight: 700; text-align: center; box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 0 0 2px #3A190B; }
+.steps.chart { gap: 8px; border: 0; }
+.steps.chart .step { border: 0 !important; border-radius: 10px !important; min-height: 56px; background: linear-gradient(#F6EEDC, #E1D2B3); color: #24150B; font-weight: 700; box-shadow: inset 0 -2px 0 rgba(90,60,30,.25), 0 4px 8px -4px rgba(0,0,0,.7); }
+.steps.chart .step .bn { color: #6B5540; }
+.steps.chart .step.now { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+@media (forced-colors: active) { .amp-panel { box-shadow: none; border: 2px solid CanvasText; } .steps.chart .step { border: 1px solid CanvasText !important; } }
 </style>
 <script>
   (function () {
@@ -1543,7 +1754,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         <div class="view-head">
           <div>
             <p class="eyebrow" id="r-eyebrow"></p>
-            <div class="toolbar head-picks">
+            <div class="toolbar head-picks"><h2 class="view-title" id="r-title"></h2>
               <div class="pop-wrap">
                 <span class="seg-label" id="l-roots">טוניקה</span>
                 <button type="button" class="pick-btn" id="roots-btn" aria-expanded="false" aria-controls="roots-pop" aria-labelledby="l-roots roots-val"><span id="roots-val"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1560,33 +1771,22 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
                   <p class="lib-empty" id="item-empty" role="status"></p>
                 </div>
               </div>
-            </div>
-            <h2 class="view-title" id="r-title"></h2>
-            <dl class="facts" id="r-facts"></dl>
-            <p class="desc" id="r-desc"></p>
-          </div>
-          <div class="actions">
+            <div class="actions">
             <button type="button" class="play-round" id="play-seq" aria-label="השמעה ברצף">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>
             </button>
-            <button type="button" class="btn-quiet" id="play-chord">השמעה יחד</button>
           </div>
+            </div>
+            <div class="map-notes"><dl class="facts" id="r-facts"></dl><button type="button" class="btn-quiet" id="play-chord">השמעה יחד</button></div>
+            <p class="desc map-desc" id="r-desc"></p>
+            
+          </div>
+          
         </div>
-        <div class="first-hint" id="first-hint" role="note" hidden><p>נסו: הקישו על נקודה כלשהי על הכלי כדי לשמוע אותה, או על "השמעה יחד" לשמוע את האקורד כולו.</p><button type="button" id="first-hint-x" aria-label="סגירה">×</button></div>
-        <p class="sr-only" role="status" id="map-status"></p>
-
-        <div class="toolbar">
-          <div class="push share-wrap"><p class="share-msg" id="map-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="map-share" aria-label="שיתוף המפה הזו בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg><span class="sr-only-sm">שיתוף</span></button><button type="button" class="btn-quiet btn-ico" id="map-opts-btn" aria-expanded="false" aria-controls="map-opts"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="17" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/></svg>תצוגה</button></div>
-        </div>
-        <div class="toolbar panel" id="map-opts" hidden>
-          <div><span class="seg-label" id="l-labels">מה כתוב על הנקודות</span><div class="seg" id="labels" role="group" aria-labelledby="l-labels"></div></div>
-          <div><span class="seg-label" id="l-sound">צליל ההשמעה</span><div class="seg" id="sound" role="group" aria-labelledby="l-sound"></div></div>
-        </div>
-
         <div class="stage">
           <div class="stage-head">
             <div class="seg" id="inst-switch" role="group" aria-label="כלי מוצג"></div>
-            <div class="legend" aria-hidden="true"><span><i class="lr"></i>טוניקה</span><span><i class="lt"></i>שאר הצלילים</span><span id="lg-ext" hidden><i class="le"></i>מחוץ לצורת האקורד</span><span id="lg-ghost" hidden><i class="lg"></i>מחוץ לפוזיציה</span></div>
+            
           </div>
           <div class="shape-bar" id="shape-bar">
             <div class="seg" id="view-seg" role="group" aria-label="תצוגה על הכלי"></div>
@@ -1602,7 +1802,19 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           <section class="inst" id="inst-guitar" aria-labelledby="h-guitar"><h3 id="h-guitar">גיטרה · <span lang="en" dir="ltr">E A D G B E</span></h3><div class="scroll" id="host-guitar"></div></section>
           <section class="inst" id="inst-bass" aria-labelledby="h-bass"><h3 id="h-bass">בס · <span lang="en" dir="ltr">E A D G</span></h3><div class="scroll" id="host-bass"></div></section>
           <section class="inst" id="inst-piano" aria-labelledby="h-piano"><h3 id="h-piano">פסנתר · <span lang="en" dir="ltr">C3–B4</span></h3><div class="scroll" id="host-piano"></div></section>
+          <div class="legend" aria-hidden="true"><span><i class="lr"></i>טוניקה</span><span><i class="lt"></i>שאר הצלילים</span><span id="lg-ext" hidden><i class="le"></i>מחוץ לצורת האקורד</span><span id="lg-ghost" hidden><i class="lg"></i>מחוץ לפוזיציה</span></div>
         </div>
+        <div class="first-hint" id="first-hint" role="note" hidden><p>נסו: הקישו על נקודה כלשהי על הכלי כדי לשמוע אותה, או על "השמעה יחד" לשמוע את האקורד כולו.</p><button type="button" id="first-hint-x" aria-label="סגירה">×</button></div>
+        <p class="sr-only" role="status" id="map-status"></p>
+
+        <div class="toolbar">
+          <div class="push share-wrap"><p class="share-msg" id="map-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="map-share" aria-label="שיתוף המפה הזו בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg><span class="sr-only-sm">שיתוף</span></button><button type="button" class="btn-quiet btn-ico" id="map-opts-btn" aria-expanded="false" aria-controls="map-opts"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="17" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/></svg>תצוגה</button></div>
+        </div>
+        <div class="toolbar panel" id="map-opts" hidden>
+          <div><span class="seg-label" id="l-labels">מה כתוב על הנקודות</span><div class="seg" id="labels" role="group" aria-labelledby="l-labels"></div></div>
+          <div><span class="seg-label" id="l-sound">צליל ההשמעה</span><div class="seg" id="sound" role="group" aria-labelledby="l-sound"></div></div>
+        </div>
+
       </section>
 
       <section class="view" id="view-practice" aria-labelledby="h-practice" hidden>
@@ -1691,9 +1903,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
                 <p class="g-dir" id="tg-dir" aria-hidden="true"></p>
               </div>
               <div class="head" id="tuner-head"><div class="pegs" id="pegs-l"></div><svg id="head-svg" aria-hidden="true" focusable="false"></svg><div class="pegs" id="pegs-r"></div></div>
-            </div>
-            <div class="tuner-ctl">
+              <div class="tuner-ctl tuner-listen" dir="auto">
               <button type="button" class="btn-quiet btn-ico" id="tg-mic" aria-pressed="false"><img class="ico" src="icons/icon-microphone.svg" alt="" width="24" height="24"><span>האזנה</span></button>
+            </div>
             </div>
             <p class="tu-debug" id="tu-debug" dir="ltr" lang="en" hidden></p>
             <details class="more tuner-more"><summary>אפשרויות טיונר</summary>
@@ -1714,13 +1926,16 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         <div id="tool-metro">
           <section class="card metro" aria-labelledby="h-metro">
             <h3 id="h-metro" class="ico-title"><img class="ico" src="icons/icon-metronome.svg" alt="" width="24" height="24">מטרונום</h3>
-            <div class="metro-stage" dir="ltr">
+            <div class="metro-top" dir="ltr">
               <button type="button" class="metro-step" id="metro-down" aria-label="האטה"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-              <div class="metro-dial" id="metro-dial">
-                <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path class="md-track" d="M39.2 160.8 A86 86 0 1 1 160.8 160.8"/><path class="md-fill" id="metro-arc" d="M39.2 160.8 A86 86 0 1 1 160.8 160.8" pathLength="100"/></svg>
-                <div class="md-read"><span class="mono md-bpm" id="metro-bpm" aria-live="polite"></span><span class="unit" id="metro-unit"></span><span class="md-term" id="metro-term" lang="it" dir="ltr"></span></div>
-              </div>
+              <div class="md-read"><span class="mono md-bpm" id="metro-bpm" aria-live="polite"></span><span class="md-unit" aria-hidden="true" lang="en"><span id="metro-unit-sym" hidden>♪ </span>BPM</span><span class="sr-only" id="metro-unit"></span><span class="md-term" id="metro-term" lang="it" dir="ltr"></span></div>
               <button type="button" class="metro-step" id="metro-up" aria-label="האצה"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="metro-hero" id="metro-dial" aria-hidden="true">
+              <img src="brand/wood/metronome.webp" alt="" width="276" height="400" decoding="async">
+              <svg viewBox="0 0 276 400" focusable="false"><defs><linearGradient id="mp-rod" x1="0" x2="1"><stop offset="0" stop-color="#7C756A"/><stop offset=".45" stop-color="#F1ECE2"/><stop offset="1" stop-color="#8A8377"/></linearGradient><linearGradient id="mp-wt" x1="0" x2="1"><stop offset="0" stop-color="#B8AC94"/><stop offset=".4" stop-color="#F6EEDC"/><stop offset="1" stop-color="#A2967E"/></linearGradient></defs>
+                <g id="metro-arm" transform="rotate(14 138 266)"><rect x="135.5" y="18" width="5" height="250" rx="2.5" fill="url(#mp-rod)"/><g id="metro-wt"><path d="M124 0 H152 L157 22 H119 Z" fill="url(#mp-wt)" stroke="#5E5242" stroke-width="1"/><rect x="134" y="9" width="8" height="4" rx="1.5" fill="#7C756A"/></g></g>
+              </svg>
             </div>
             <label class="sr-only" for="metro-range">טמפו</label>
             <input type="range" id="metro-range" min="30" max="300" dir="ltr">
@@ -1801,6 +2016,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
               <div class="style-list" id="jam-world" hidden></div>
             </div>
           </div>
+          <div class="amp-panel" id="amp-panel">
           <div id="row-variants"><span class="seg-label" id="l-variants">גרוב</span><div class="seg" id="jam-variants" role="group" aria-labelledby="l-variants"></div></div>
           <div><span class="seg-label" id="l-jtempo">טמפו</span>
             <div class="tempo jam-tempo" role="group" aria-labelledby="l-jtempo">
@@ -1811,6 +2027,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             </div>
             <p class="sr-only" id="jam-tap-hint">הקישו בקצב כדי לקבוע טמפו</p>
             <p class="sr-only" role="status" id="jam-tap-status"></p>
+          </div>
           </div>
           <div class="push share-wrap"><p class="share-msg" id="jam-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="jam-share" aria-label="שיתוף האלתור הזה בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>שיתוף</button></div>
         </div>
@@ -3394,12 +3611,17 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const pathList = dom => PATH[dom].flatMap((lv, li) => lv.map(u => Object.assign({ lv: li }, u)));
   const nextUnit = dom => pathList(dom).find(u => (pathDone[unitKey(u)] || 0) < PASS) || null;
   try { Q.view = localStorage.getItem('soniq-pview') === 'free' ? 'free' : 'path'; } catch (e) { Q.view = 'path'; }
+  // v86: Higgsfield direction 4 ("subject shelf"): a small object on each subject tile (brand/practice), on a wooden shelf
+  function catTiles(tabs) {
+    tabs.classList.add('cat-shelf'); tabs.style.setProperty('--n', tabs.querySelectorAll('button[data-v]').length || 3);
+    tabs.querySelectorAll('button[data-v]').forEach(b => b.insertAdjacentHTML('afterbegin', '<img class="cat-ph" src="brand/practice/' + b.dataset.v + '.webp" alt="" width="70" height="60" decoding="async">'));
+  }
   function renderPath() {
     const host = $('p-path'); host.textContent = '';
     const doms = [['ear', T('שמיעה')], ['neck', T('צוואר')], ['theory', T('תיאוריה')]];
     if (!doms.some(([d]) => d === Q.pdom)) Q.pdom = 'ear';
     const tabs = $('p-cats'); tabs.hidden = false;
-    seg(tabs, doms, Q.pdom, v => { Q.pdom = v; renderPath(); });
+    seg(tabs, doms, Q.pdom, v => { Q.pdom = v; renderPath(); }); catTiles(tabs);
     const list = pathList(Q.pdom), done = list.filter(u => (pathDone[unitKey(u)] || 0) >= PASS).length, nx = nextUnit(Q.pdom);
     const head = h('div', { class: 'path-head' },
       h('p', { class: 'path-count' }, T`${done} מתוך ${list.length} יחידות הושלמו`),
@@ -3445,7 +3667,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const doms = [['neck', T('צוואר')], ['ear', T('שמיעה')], ['theory', T('תיאוריה')]].filter(([d]) => all.some(m => DOM[m.id] === d));
     if (!doms.some(([d]) => d === Q.dom)) Q.dom = doms[0][0];
     const tabs = $('p-cats'); tabs.hidden = doms.length < 2;
-    seg(tabs, doms, Q.dom, v => { Q.dom = v; renderModes(); });
+    seg(tabs, doms, Q.dom, v => { Q.dom = v; renderModes(); }); catTiles(tabs);
     const order = doms.length < 2 ? all : all.filter(m => DOM[m.id] === Q.dom);
     order.forEach(m => {
       const nWeak = Object.keys(weak[m.id] || {}).length;
@@ -6507,7 +6729,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const n = tuning[2].length, L = Math.ceil(n / 2), rows = Math.max(L, n - L), H = rows * 56 + 44, nutY = H - 22;
     const left = $('pegs-l'), right = $('pegs-r'); left.textContent = ''; right.textContent = '';
     const postY = r => 30 + r * 56;
-    let svg = `<svg viewBox="0 0 100 ${H}" id="head-svg" aria-hidden="true" focusable="false" style="height:${H}px"><path class="hs-body" d="M12 8 Q50 -4 88 8 L80 ${nutY} L20 ${nutY} Z"/>`;
+    let svg = `<svg viewBox="-14 0 128 ${H}" id="head-svg" aria-hidden="true" focusable="false" style="height:${H}px"><defs><pattern id="hs-wood" patternUnits="userSpaceOnUse" width="128" height="226"><image href="brand/wood/headstock.webp" width="128" height="226" preserveAspectRatio="xMidYMid slice"/></pattern><linearGradient id="hs-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EEE4"/><stop offset=".45" stop-color="#B9B1A2"/><stop offset="1" stop-color="#6E675C"/></linearGradient><radialGradient id="hs-chrome" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C9C3B4"/><stop offset="1" stop-color="#5E584F"/></radialGradient></defs>`;
+    const KNOBS = [];
+    svg += `<path class="hs-body" d="M14 10 Q50 -6 86 10 L84 ${nutY - 30} Q82 ${nutY - 8} 78 ${nutY} L22 ${nutY} Q18 ${nutY - 8} 16 ${nutY - 30} Z"/>`;
     const posts = [];
     tuning[2].forEach((m, i) => {
       const onLeft = i < L, row = onLeft ? (L - 1 - i) : (i - L);
@@ -6517,8 +6741,21 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const nx = 30 + (n === 1 ? 20 : i * (40 / (n - 1))), [px, py] = posts[i];
       svg += `<path class="hs-str" data-i="${i}" d="M${px} ${py} L${nx} ${nutY} L${nx} ${H}" fill="none"/>`;
     });
-    posts.forEach(([x, y]) => { svg += `<circle class="hs-post" cx="${x}" cy="${y}" r="4.5"/>`; });
+    posts.forEach(([x, y]) => { const kx = x < 50 ? -6 : 106, sx = x < 50 ? -2 : 86; svg += `<rect class="hs-shaft" x="${Math.min(sx, sx + 16)}" y="${y - 2.5}" width="16" height="5" rx="2"/><ellipse class="hs-knob" cx="${kx}" cy="${y}" rx="7" ry="10"/><circle class="hs-bush" cx="${x}" cy="${y}" r="7"/><circle class="hs-post" cx="${x}" cy="${y}" r="4"/>`; });
     svg += `<rect class="hs-nut" x="18" y="${nutY}" width="64" height="7" rx="2"/></svg>`;
+    const photo = n === 6 && L === 3;
+    $('tuner-head').classList.toggle('photo', photo);
+    if (photo) {
+      // Higgsfield headstock v2 (brand/wood/headstock-6.webp): string posts at x 59/138, rows 77/141/205, nut 272 (198x323 box).
+      // The string ends at the inner side of its post, so it wraps the post instead of crossing it.
+      const PX = [59, 138], PY = [77, 141, 205], NUT = 272, WRAP = 4;
+      let ov = `<div id="head-svg" class="hs-photo" aria-hidden="true"><img src="brand/wood/headstock-6.webp" alt="" width="198" height="323" decoding="async"><svg viewBox="0 0 198 323" focusable="false">`;
+      tuning[2].forEach((m, i) => {
+        const onLeft = i < L, row = onLeft ? (L - 1 - i) : (i - L), px = PX[onLeft ? 0 : 1] + (onLeft ? WRAP : -WRAP), py = PY[row], nx = 72 + i * 11;
+        ov += `<path class="hs-str" data-i="${i}" d="M${px} ${py} L${nx} ${NUT} L${nx} 323" fill="none"/>`;
+      });
+      svg = ov + '</svg></div>';
+    }
     $('head-svg').outerHTML = svg;
     tuning[2].forEach((m, i) => {
       const name = midiName(m), b = h('button', { type: 'button', class: 'peg', 'data-i': i, 'aria-pressed': 'false' });
@@ -7032,9 +7269,19 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const e = M.queue.shift(); $('metro-beats').querySelectorAll('.beat-dot').forEach((d, i) => d.classList.toggle('now', i === e.beat));
       const dial = $('metro-dial'), a = M.acc[e.beat] != null ? M.acc[e.beat] : (e.beat === 0 ? 0 : 1);
       if (a === 0) { dial.classList.add('beat'); clearTimeout(dial._t); dial._t = setTimeout(() => dial.classList.remove('beat'), 120); }
+      M.swingT = e.t; M.side = -(M.side || 1);
+    }
+    // the arm is at the far side on each click and crosses the middle half-way between clicks
+    if (M.swingT != null && !REDUCED()) {
+      const next = M.queue.length ? M.queue[0].t : M.swingT + (eighthMeter() ? 60 / M.bpm * mGroups()[M.beat] : 60 / M.bpm);
+      const k = Math.min(1, Math.max(0, (AC.currentTime - M.swingT) / Math.max(0.05, next - M.swingT)));
+      armAngle(M.side * 22 * Math.cos(Math.PI * k));
     }
     requestAnimationFrame(mDraw);
   }
+  const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ARM_REST = 14;
+  function armAngle(d) { const a = $('metro-arm'); if (a) a.setAttribute('transform', `rotate(${d.toFixed(2)} 138 266)`); }
   function renderBeats() {
     const host = $('metro-beats'); host.textContent = '';
     M.acc = mGroups().map((g, i) => i === 0 ? 0 : 1);
@@ -7048,10 +7295,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     });
     $('metro-sub-field').hidden = eighthMeter();
     $('metro-unit').textContent = eighthMeter() ? T('שמיניות לדקה') : T('פעמות לדקה');
+    $('metro-unit-sym').hidden = !eighthMeter();
   }
   function setBpm(v) {
     M.bpm = Math.max(30, Math.min(300, Math.round(v))); $('metro-bpm').textContent = M.bpm; $('metro-range').value = M.bpm; metroChip();
-    const arc = $('metro-arc'); if (arc) arc.style.strokeDasharray = ((M.bpm - 30) / 270 * 100).toFixed(1) + ' 100';
+    // like a real metronome: the weight sits high for slow tempos and low for fast ones
+    const wt = $('metro-wt'); if (wt) wt.setAttribute('transform', `translate(0 ${(34 + (M.bpm - 30) / 270 * 166).toFixed(1)})`);
     const tm = $('metro-term'); if (tm) tm.textContent = TERMS.find(x => M.bpm < x[0])[1];
   }
   // while the metronome runs and you are on another screen, a small floating button shows the tempo and stops it in one tap
@@ -7069,8 +7318,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     M.playing = on; const b = $('metro-play'); b.setAttribute('aria-pressed', String(on));
     bgPlay('metro', on, T('מטרונום'), metroPlay);
     b.setAttribute('aria-label', on ? T('עצירת המטרונום') : T('הפעלת המטרונום')); $('metro-icon').setAttribute('d', on ? ICON_STOP : ICON_PLAY);
-    if (on) { wake(); busses(); M.beat = 0; M.subIdx = 0; M.queue = []; M.next = AC.currentTime + 0.06; mTick(); requestAnimationFrame(mDraw); }
-    else { clearTimeout(M.timer); $('metro-beats').querySelectorAll('.beat-dot').forEach(d => d.classList.remove('now')); }
+    if (on) { wake(); busses(); M.beat = 0; M.subIdx = 0; M.queue = []; M.swingT = null; M.side = -1; M.next = AC.currentTime + 0.06; mTick(); requestAnimationFrame(mDraw); }
+    else { clearTimeout(M.timer); M.swingT = null; armAngle(ARM_REST); $('metro-beats').querySelectorAll('.beat-dot').forEach(d => d.classList.remove('now')); }
     metroChip();
   }
   $('metro-play').addEventListener('click', () => metroPlay(!M.playing));
@@ -7128,7 +7377,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       voice.prepare();
     };
     if (window.SoniqVoice) return go();
-    const sc = document.createElement('script'); sc.src = 'voice.js?v=64'; sc.onload = go;  // the version in the name: a saved older copy is never mixed with new styles
+    const sc = document.createElement('script'); sc.src = 'voice.js?v=82'; sc.onload = go;  // the version in the name: a saved older copy is never mixed with new styles
     document.head.appendChild(sc);
   }
   /* ---------- playable bass: a real neck, played on touch-down, one voice per string ---------- */
@@ -7549,7 +7798,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     keys: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 19v-5M12 19v-5M16 19v-5"/><rect x="6.6" y="5" width="2.6" height="9" fill="currentColor"/><rect x="14.8" y="5" width="2.6" height="9" fill="currentColor"/>',
     gtr: '<path d="M13.5 10.5l6-6M18 3l3 3"/><path d="M11 9.5c-1.6-1.4-4.4-1.2-5.6.9-.8 1.4-.3 2.4-1.6 3.3-2 1.5-.4 5.9 3.5 5.9 1.9 0 2.8-1.2 3.8-2 1.3-1 3.3-.9 4-2.6.6-1.5-.3-3-1.6-3.6"/><circle cx="9.6" cy="14.4" r="1.6"/>'
   };
-  $('inst-pick').querySelectorAll('button[data-v]').forEach(b => { const ic = INST_ICO[b.dataset.v]; if (ic) b.insertAdjacentHTML('afterbegin', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg>'); });
+  // v85: Higgsfield direction 1 ("instrument shelf"): a small photo of each instrument (brand/inst); the line icon stays for forced-colors mode
+  $('inst-pick').querySelectorAll('button[data-v]').forEach(b => { const ic = INST_ICO[b.dataset.v]; if (ic) b.insertAdjacentHTML('afterbegin', '<img class="inst-ph" src="brand/inst/' + b.dataset.v + '.webp" alt="" width="56" height="56" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg>'); });
   seg($('tools-tabs'), [['tuner', T('טיונר')], ['metro', T('מטרונום')], ['voice', T('שירה')], ['inst', T('כלים')]], 'tuner', v => {
     $('tool-tuner').hidden = v !== 'tuner'; $('tool-metro').hidden = v !== 'metro'; $('tool-inst').hidden = v !== 'inst'; $('tool-voice').hidden = v !== 'voice';
     if (v !== 'inst') stopInst();
