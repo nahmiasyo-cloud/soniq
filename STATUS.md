@@ -7,7 +7,7 @@
 - יונתן: "עשיתי אפדייט בטסטפלייט ולא התעדכן". הסיבה: ענף app היה על v80, ובילדים 22/23 = v80 בלי העיצוב החדש; קבוצת Students קיבלה רק את בילד 22.
 - main (v82) מוזג ל-app, check.py ALL OK.
 - בנייה ל-iOS: מכונות macOS arm64 של GitHub היו בעומס (job not acquired) → עברנו ל-macos-15-intel + בחירת Xcode 26.3 (אפל דורשת iOS 26 SDK) + ניסיון חוזר להעלאה. **בילד 27 = v82 הועלה ל-TestFlight ומעובד (VALID).**
-- ship: נשלח לבדיקת בטא של אפל (WAITING_FOR_REVIEW), אבל השיוך לקבוצת Students החזיר 404 (הבילד עוד לא זמין ל-API). להריץ שוב action=ship.
+- ✓ בילד 27 אושר בבדיקת הבטא של אפל ושויך ל-Klivox Team ול-Students (19:40). קישור לתלמידים: https://testflight.apple.com/join/Ekt2FeYw (אחרי העלאה טרייה, השיוך ל-Students יכול להחזיר 404/500 בהתחלה — פשוט להריץ ship שוב).
 - תקלה שלי: ענף app נדחף בטעות גם ל-main; תוקן מיד בקומיט שמחזיר את main בדיוק למצב 2a6e297. האתר (gh-pages) לא נגע.
 - חזרה: backup-v80-app-pre82.
 
