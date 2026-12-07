@@ -3,11 +3,6 @@
 עודכן: 5 בדצמבר 2026 · גרסה באתר: soniq-v82
 אתר: https://nahmiasyo-cloud.github.io/soniq/
 
-## 7.12 (17:10) – ענף app עודכן ל-v82 (כל העיצוב החדש) לחנויות
-- יונתן: "עשיתי אפדייט בטסטפלייט ולא התעדכן". הסיבה: ענף app היה על v80, ובילדים 22/23 = v80 בלי העיצוב החדש; קבוצת Students קיבלה רק את בילד 22.
-- main (v82) מוזג ל-app, check.py ALL OK. בנייה חדשה (בילד 24) ← ship ל-Students.
-- חזרה: backup-v80-app-pre82.
-
 ## 7.12 – TestFlight לתלמידים דרך API (בלי התחברות)
 - workflow חדש בענף app: TestFlight students (tools/asc_testflight.py). action=status מציג מצב, action=ship מוסיף את הבילד התקין האחרון לקבוצה Students ושולח לבדיקת בטא.
 - בילד 22 נוסף ל-Students ונשלח לבדיקת אפל (WAITING_FOR_REVIEW). קישור: https://testflight.apple.com/join/Ekt2FeYw
