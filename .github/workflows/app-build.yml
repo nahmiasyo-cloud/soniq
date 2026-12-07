@@ -81,7 +81,7 @@ jobs:
           echo "${{ job.status }}" > status-android.txt; gh release upload $TAG status-android.txt --clobber
 
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
