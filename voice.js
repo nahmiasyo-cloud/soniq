@@ -133,7 +133,9 @@
     }
 
     const tip = h('p', { class: 'vx-tip' }, T('מומלץ עם אוזניות. הקול לא מוקלט ולא נשלח.'));
-    const root = h('div', { class: 'vx' }, bar, notice, tablist, panels.warm, panels.pitch, panels.match, tip, status);
+    // v84: Higgsfield direction 1, a vintage microphone above the warm-up (decorative)
+    const hero = h('div', { class: 'vx-hero', 'aria-hidden': 'true' }, h('img', { src: 'brand/wood/microphone.webp', alt: '', width: '189', height: '320', decoding: 'async' }));
+    const root = h('div', { class: 'vx' }, bar, notice, tablist, hero, panels.warm, panels.pitch, panels.match, tip, status);
     host.textContent = ''; host.appendChild(root);
 
     // ---------- my voice: a dialog ----------
@@ -604,6 +606,7 @@
     function placeMeter() { ({ warm: wStage, pitch: pStage, match: qStage })[tab].appendChild(meter); }
     function showTab() {
       TABS.forEach(([k]) => { panels[k].hidden = k !== tab; });
+      hero.hidden = tab !== 'warm';
       target = tab === 'pitch' && pSel.value ? +pSel.value : null;
       placeMeter(); if (mic) resize();
     }
