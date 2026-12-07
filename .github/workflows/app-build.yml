@@ -156,7 +156,11 @@ jobs:
           </dict></plist>
           EOF
           sed -i '' 's/^          //' ExportOptions.plist
-          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export $AUTH 2>&1 | tee ../../../logs/ios-upload.txt | tail -40
+          date -u; sudo sntp -sS time.apple.com || true; date -u
+          for i in 1 2 3; do
+            if xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export $AUTH 2>&1 | tee ../../../logs/ios-upload.txt | tail -40; then break; fi
+            [ $i = 3 ] && exit 1; echo "upload try $i failed, retrying"; sleep 30
+          done
           rm -f "$KEY"
 
       - name: Publish to release
