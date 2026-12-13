@@ -56,6 +56,10 @@ jobs:
         working-directory: app/android
         run: |
           chmod +x gradlew
+          # Maven Central sometimes answers GitHub's runners with 429 (too many requests); try Google's mirror of it first
+          for f in $(grep -rl "mavenCentral()" --include=*.gradle . ../node_modules/@capacitor 2>/dev/null); do
+            grep -q maven-central.storage-download "$f" || sed -i 's#mavenCentral()#maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }\n        mavenCentral()#' "$f"
+          done
           ./gradlew --no-daemon assembleDebug bundleRelease 2>&1 | tee -a ../../logs/android-build.txt
           mkdir -p ../../out
           cp app/build/outputs/apk/debug/app-debug.apk ../../out/Klivox-test.apk
