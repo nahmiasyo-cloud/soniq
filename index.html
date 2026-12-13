@@ -169,6 +169,7 @@ html, body { -webkit-hyphens: manual; hyphens: manual; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; inset-inline-start: 16px; top: -80px; z-index: 80; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: var(--r2); font-weight: 600; text-decoration: none; }
 .skip-link:focus { top: calc(12px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 820px) { body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 1500; pointer-events: none; } }
 .nt, .mono { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
 
 /* shell */
@@ -995,7 +996,7 @@ input[type="range"] { width: 100%; min-height: 28px; accent-color: var(--accent)
   .nav a.center .nav-lbl { text-align: center; line-height: 1.05; font-size: 11px; letter-spacing: -0.01em; white-space: normal; hyphens: none; }
   @media (max-width: 340px) { .nav a.center .nav-lbl { font-size: 10px; } }
   .shell { grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; padding-block: 0 calc(var(--bar) + var(--nav) + 16px); }
-  .sidebar { position: static; height: auto; border-radius: 0; padding: var(--s4) max(16px, env(safe-area-inset-right, 0px)) var(--s2) max(16px, env(safe-area-inset-left, 0px)); background: var(--bg); }
+  .sidebar { position: static; height: auto; border-radius: 0; padding: calc(var(--s4) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) var(--s2) max(16px, env(safe-area-inset-left, 0px)); background: var(--bg); }
   .brand p, .side-note { display: none; }
   .nav { position: fixed; z-index: 41; inset: auto 0 0 0; grid-template-columns: repeat(5, 1fr); gap: 0; height: calc(var(--nav) + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); background: var(--bg); box-sizing: border-box; }
@@ -1604,12 +1605,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 
 /* v82c: tuner faithful to Higgsfield direction 6 */
 #tool-tuner .card { background: radial-gradient(120% 60% at 50% 0%, rgba(155, 108, 255, .16), transparent 60%), var(--surface); border-color: rgba(155, 108, 255, .22); }
-.head.photo { align-items: flex-start; gap: 4px; }
-.head.photo .pegs { padding-top: 51px; gap: 12px; }
-.head.photo .peg { width: 52px; height: 52px; }
-.hs-photo { position: relative; width: 198px; height: 323px; flex: none; }
-.hs-photo img { display: block; width: 198px; height: 323px; }
-.hs-photo svg { position: absolute; inset: 0; width: 198px; height: 323px; }
+.head.photo { --k: 1; align-items: flex-start; gap: calc(4px * var(--k)); }
+/* --k shrinks the whole headstock, posts and string buttons together on narrow screens (zoomed iPhone, 320 px),
+   so the buttons stay level with their tuning keys and nothing runs off the screen */
+.head.photo .pegs { padding-top: calc(51px * var(--k)); gap: calc(12px * var(--k)); }
+.head.photo .peg { width: calc(52px * var(--k)); height: calc(52px * var(--k)); }
+.hs-photo { position: relative; width: calc(198px * var(--k)); height: calc(323px * var(--k)); flex: none; }
+.hs-photo img { display: block; width: 100%; height: 100%; }
+.hs-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hs-photo .hs-str { stroke: #E7DCC6; stroke-width: 1.3; opacity: .9; }
 .hs-photo .hs-str.sel { stroke: var(--accent); stroke-width: 2.6; opacity: 1; }
 .hs-photo .hs-str.tuned { stroke: var(--ok); }
@@ -1695,11 +1698,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   linear-gradient(#1C1520, #120D16);
   box-shadow: inset 0 0 0 1px rgba(246,231,212,.10), inset 0 2px 10px rgba(0,0,0,.7), 0 0 0 7px #3A190B, 0 0 0 8px #C9763A, 0 14px 24px -10px rgba(0,0,0,.9); margin: 8px 8px var(--s2); }
 .amp-panel > div { min-width: 0; }
-/* the chosen style's picture stays in sight, small, in the panel's top corner (right in Hebrew) */
-.amp-art { justify-self: start; width: 108px; height: auto; aspect-ratio: 12 / 5; object-fit: cover; border-radius: 8px; margin: 12px 0 -6px; background: #0B0711;
-  box-shadow: 0 0 0 1px rgba(246,231,212,.22), 0 0 0 3px #3A190B, 0 6px 14px -6px rgba(0,0,0,.9); }
-.amp-art[hidden] { display: none; }
-@media (forced-colors: active) { .amp-art { display: none; } }
+/* the chosen style's picture beside the jam title, at the end of the row (right in English, left in Hebrew) */
+#view-jam .view-head { flex-wrap: nowrap; align-items: center; }
+#view-jam .view-head > div:first-child { flex: 1 1 0; }
+.jam-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); max-width: 44%; }
+.jam-art { display: block; width: clamp(128px, 40vw, 200px); height: auto; aspect-ratio: 12 / 5; object-fit: cover; border-radius: 10px; background: #0B0711;
+  box-shadow: 0 0 0 1px rgba(246,231,212,.22), 0 8px 18px -8px rgba(0,0,0,.9); }
+.jam-art[hidden] { display: none; }
+@media (forced-colors: active) { .jam-art { display: none; } }
 .amp-panel .jam-tempo { flex-wrap: nowrap; gap: 6px; }
 .amp-panel .jam-tempo .tap-btn { white-space: nowrap; }
 .amp-panel #row-variants { padding-bottom: var(--s3); border-bottom: 1px solid rgba(201,118,58,.35); }
@@ -2024,7 +2030,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             <h2 class="view-title" id="jam-title"></h2>
             <p class="desc" id="jam-meta"></p>
           </div>
-          <p class="now-chord" id="jam-chord"></p>
+          <div class="jam-side"><img class="jam-art" id="jam-art" alt="" width="360" height="150" decoding="async" hidden><p class="now-chord" id="jam-chord"></p></div>
         </div>
         <div class="toolbar">
           <div class="pop-wrap">
@@ -2045,7 +2051,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             </div>
           </div>
           <div class="amp-panel" id="amp-panel">
-          <img class="amp-art" id="amp-art" alt="" width="360" height="150" decoding="async" hidden>
           <div id="row-variants"><span class="seg-label" id="l-variants">גרוב</span><div class="seg" id="jam-variants" role="group" aria-labelledby="l-variants"></div></div>
           <div><span class="seg-label" id="l-jtempo">טמפו</span>
             <div class="tempo jam-tempo" role="group" aria-labelledby="l-jtempo">
@@ -6080,7 +6085,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const s = styleOf();
     $('jam-title').innerHTML = (s.id === 'custom' ? '' : en(J.root, 'nt') + ' · ') + s.he;
     $('pb-title').innerHTML = (s.id === 'custom' ? '' : en(J.root) + ' · ') + s.he;
-    try { const art = $('amp-art'), id = STYLE_ART.has(s.id) ? s.id : null; art.hidden = !id; if (id && !art.src.endsWith('/' + id + '.webp')) art.src = 'brand/styles/' + id + '.webp'; } catch (e) { /* the picture is decoration */ }
+    try { const art = $('jam-art'), id = STYLE_ART.has(s.id) ? s.id : null; art.hidden = !id; if (id && !art.src.endsWith('/' + id + '.webp')) art.src = 'brand/styles/' + id + '.webp'; } catch (e) { /* the picture is decoration */ }
     if (!J.playing) jamStatus.textContent = T('מוכן. לחצו על הפעלה.');
     updateYT();
     $('jam-meta').textContent = [s.variantHe || s.origin, s.meter, s.fam === 'world' && s.tokens ? T('כלי: ') + { darbuka: T('דרבוקה'), daf: T('דאף'), tabla: T('טבלה') }[J.inst] : null].filter(Boolean).join(' · ');
@@ -6906,6 +6911,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       svg = ov + '</svg></div>';
     }
     $('head-svg').outerHTML = svg;
+    fitHead();
     tuning[2].forEach((m, i) => {
       const name = midiName(m), b = h('button', { type: 'button', class: 'peg', 'data-i': i, 'aria-pressed': 'false' });
       b.innerHTML = `<b lang="en">${name.replace(/\d+$/, '')}</b><small lang="en">${name.match(/\d+$/)[0]}</small><span class="tick" aria-hidden="true">✓</span>`;
@@ -6921,6 +6927,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     [...left.children].sort((a, b) => b.dataset.i - a.dataset.i).forEach(x => left.appendChild(x));
     TU.tuned.clear(); selectString(Math.min(TU.sel, n - 1));
   }
+  // the photo headstock with its two columns of buttons needs 310 px; scale it down to the room there is
+  function fitHead() {
+    const hd = $('tuner-head'); if (!hd) return;
+    if (!hd.classList.contains('photo')) { hd.style.removeProperty('--k'); return; }
+    const box = hd.parentElement, cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const k = room > 0 ? Math.max(0.8, Math.min(1, (room - 2) / 310)) : 1; hd.style.setProperty('--k', k.toFixed(3));
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => fitHead()).observe(document.documentElement); else addEventListener('resize', fitHead);
   function pegLabel(i) {
     const name = midiName(tuning[2][i]);
     return T`מיתר ${strNo(i)}, ${name}` + (TU.tuned.has(i) ? T(', מכוון') : '');
