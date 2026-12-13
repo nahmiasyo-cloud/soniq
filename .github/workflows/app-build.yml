@@ -81,6 +81,8 @@ jobs:
           echo "${{ job.status }}" > status-android.txt; gh release upload $TAG status-android.txt --clobber
 
   ios:
+    # a commit message with [android-only] rebuilds just Android (e.g. after a download hiccup)
+    if: ${{ !contains(github.event.head_commit.message, '[android-only]') }}
     runs-on: macos-15-intel
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
