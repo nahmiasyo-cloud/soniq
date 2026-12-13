@@ -15,6 +15,18 @@ def req(m, path, body=None, ok=(200, 201, 204)):
         return None
     return r.json() if r.text else {}
 app = req("GET", f"/v1/apps?filter[bundleId]={BUNDLE}")["data"][0]
+# after a fresh upload: wait (up to 60 min) until Apple has processed build WAIT_BUILD, then ship that one
+WAIT = os.environ.get("WAIT_BUILD")
+if WAIT:
+    for i in range(60):
+        bs = req("GET", f"/v1/builds?filter[app]={app['id']}&filter[version]={WAIT}&limit=1")
+        st = bs["data"][0]["attributes"]["processingState"] if bs and bs["data"] else "NOT YET UPLOADED"
+        print(f"build {WAIT}: {st}", flush=True)
+        if st == "VALID": break
+        if st in ("FAILED", "INVALID"): sys.exit(1)
+        time.sleep(60)
+    else:
+        sys.exit(1)
 AID = app["id"]; print("App:", app["attributes"]["name"])
 builds = req("GET", f"/v1/builds?filter[app]={AID}&sort=-uploadedDate&limit=8&include=preReleaseVersion")
 ver = {i["id"]: i["attributes"]["version"] for i in builds.get("included", []) if i["type"] == "preReleaseVersions"}

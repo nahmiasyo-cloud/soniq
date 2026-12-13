@@ -172,3 +172,18 @@ jobs:
           FILES=$(ls logs/* 2>/dev/null || true)
           [ -n "$FILES" ] && gh release upload $TAG $FILES --clobber
           echo "${{ job.status }}" > status-ios.txt; gh release upload $TAG status-ios.txt --clobber
+
+  # when the iOS build is uploaded: wait for Apple to process it, then give it to the Students group (TestFlight link)
+  ship:
+    needs: ios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - run: python tools/asc_testflight.py
+        env:
+          ACTION: ship
+          WAIT_BUILD: ${{ github.run_number }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
