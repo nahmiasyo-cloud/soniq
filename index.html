@@ -995,7 +995,7 @@ input[type="range"] { width: 100%; min-height: 28px; accent-color: var(--accent)
   .nav a.center .nav-ico { width: 20px; height: 20px; }
   .nav a.center .nav-lbl { text-align: center; line-height: 1.05; font-size: 11px; letter-spacing: -0.01em; white-space: normal; hyphens: none; }
   @media (max-width: 340px) { .nav a.center .nav-lbl { font-size: 10px; } }
-  .shell { grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; padding-block: 0 calc(var(--bar) + var(--nav) + 16px); }
+  .shell { align-content: start; grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; padding-block: 0 calc(var(--bar) + var(--nav) + 16px); }
   .sidebar { position: static; height: auto; border-radius: 0; padding: calc(var(--s4) + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) var(--s2) max(16px, env(safe-area-inset-left, 0px)); background: var(--bg); }
   .brand p, .side-note { display: none; }
   .nav { position: fixed; z-index: 41; inset: auto 0 0 0; grid-template-columns: repeat(5, 1fr); gap: 0; height: calc(var(--nav) + env(safe-area-inset-bottom, 0px));
@@ -7161,6 +7161,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const AS = navigator.audioSession;
   // inside the store app the microphone comes straight from the phone (app/klivox-mic): there the web view's
   // microphone often reaches Web Audio as silence. The website keeps the browser's microphone.
+  // the site and the store app both have a working microphone; only previews elsewhere need the link to the site
+  const MIC_OK = /github\.io$/.test(location.hostname) || (() => { try { return !!window.Capacitor.isNativePlatform(); } catch (e) { return false; } })();
   const NM = (() => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('KlivoxMic') && C.Plugins ? C.Plugins.KlivoxMic : null; } catch (e) { return null; } })();
   async function startNativeMic(again) {
     TU.starting = true; TU.keep = null; tlog('start native' + (again ? ' again' : ''));
@@ -7240,7 +7242,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       setSession(idleSession());
       const name = e && e.name;
       if (again) { $('tg-mic').setAttribute('aria-pressed', 'false'); say(T('המיקרופון תפוס כרגע. חזרו לכאן כדי להאזין שוב.'), true); }
-      else if (name === 'NotAllowedError' || name === 'SecurityError') { SET.mic = false; saveSettings(); $('tg-mic').setAttribute('aria-pressed', 'false'); say(/github\.io$/.test(location.hostname) ? T('אין הרשאה למיקרופון. באייפון: הגדרות ← אפליקציות ← Safari ← מיקרופון ← "לשאול" או "לאפשר", ואז לחצו שוב על "האזנה".') : T('כאן המיקרופון חסום. באתר Klivox הוא עובד: הקישור מתחת לכפתורים.'), true); if (!/github\.io$/.test(location.hostname)) $('mic-site').hidden = false; }
+      else if (name === 'NotAllowedError' || name === 'SecurityError') { SET.mic = false; saveSettings(); $('tg-mic').setAttribute('aria-pressed', 'false'); say(MIC_OK ? T('אין הרשאה למיקרופון. באייפון: הגדרות ← אפליקציות ← Safari ← מיקרופון ← "לשאול" או "לאפשר", ואז לחצו שוב על "האזנה".') : T('כאן המיקרופון חסום. באתר Klivox הוא עובד: הקישור מתחת לכפתורים.'), true); if (!MIC_OK) $('mic-site').hidden = false; }
       else if (name === 'NotReadableError' || name === 'AbortError') { $('tg-mic').setAttribute('aria-pressed', 'false'); say(T('המיקרופון תפוס באפליקציה אחרת (שיחה, הקלטה או וידאו). סגרו אותה ולחצו שוב על "האזנה".'), true); }
       else { SET.mic = false; saveSettings(); micUnavailable(); }
     }
@@ -7281,10 +7283,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (TU.rms > 0.0005) TU.zeroTries = 0;
   }
   // inside Claude the microphone is blocked; point to the standalone site where it works
-  if (!/github\.io$/.test(location.hostname)) $('mic-site').hidden = false;
+  if (!MIC_OK) $('mic-site').hidden = false;
   function micUnavailable() {
     $('tg-mic').setAttribute('aria-pressed', 'false');
-    if (!/github\.io$/.test(location.hostname)) { $('mic-site').hidden = false; say(T('כאן המיקרופון חסום. באתר Klivox הוא עובד: הקישור מתחת לכפתורים.'), true); return; }
+    if (!MIC_OK) { $('mic-site').hidden = false; say(T('כאן המיקרופון חסום. באתר Klivox הוא עובד: הקישור מתחת לכפתורים.'), true); return; }
     say(T('המיקרופון לא זמין בדף הזה. מכוונים לפי האוזן: לוחצים על יתד ומשווים לצליל. כדאי להפעיל "צליל רציף".'), true);
   }
   // a sleeping tuner is first woken inside the touch (instant); the microphone is reopened (about a second on iPhone)
@@ -7535,7 +7537,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         detect: (buf, sr) => detectPitch(buf, sr), detectReset: () => { TU.floor = 0.0008; },
         session: setSession, idleSession,
         name: m => disp(NAME_SHARP[((m % 12) + 12) % 12]) + (Math.floor(m / 12) - 1),
-        micBlocked: () => !/github\.io$/.test(location.hostname) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol !== 'capacitor:' && !/^https?:\/\/localhost/.test(location.origin)
+        micBlocked: () => !MIC_OK && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol !== 'capacitor:' && !/^https?:\/\/localhost/.test(location.origin)
       });
       voice.prepare();
     };
