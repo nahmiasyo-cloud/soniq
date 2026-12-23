@@ -7319,8 +7319,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (M.native) {
       // a busy phone or Bluetooth headphones can be slow to send the first sound: be patient, and more so after each try
       if (gap > 300) M.lastData = Math.max(M.lastData, now - 400);
-      if (!M.got) return now - M.lastData > 2500 + (TU.tries || 0) * 700 ? 'silent' : 'waiting';
-      if (now - M.lastData > 1200 + (TU.tries || 0) * 400) return 'silent';
+      if (!M.got) return now - M.lastData > 2500 + (TU.tries || 0) * 700 ? 'stopped' : 'waiting';
+      if (now - M.lastData > 1200 + (TU.tries || 0) * 400) return 'stopped';
     }
     else {
       if (M.ac.state !== 'running') return 'asleep';
@@ -7338,7 +7338,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function micWatch(M) {
     const h = micHealth(M);
     if (h === 'waiting') return;
-    if (!h) { M.sick = 0; M.bad = ''; if (++M.fine > 50) TU.tries = 0; return; }
+    if (!h) { M.sick = 0; M.bad = ''; if ((M.fine = (M.fine || 0) + 1) > 50) TU.tries = 0; return; }
     M.fine = 0; if (document.hidden) { M.sick = 0; return; }
     if (h === 'asleep') {
       // iOS can leave a context "interrupted" for good (WebKit 273511): after about a second on screen, start afresh
