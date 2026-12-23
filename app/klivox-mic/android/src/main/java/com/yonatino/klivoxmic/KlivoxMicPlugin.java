@@ -51,12 +51,15 @@ public class KlivoxMicPlugin extends Plugin {
 
     private synchronized void begin(PluginCall call) {
         stopRecording();
-        // the plain signal: no automatic gain or noise suppression where the phone allows it
-        int source = MediaRecorder.AudioSource.VOICE_RECOGNITION;
+        // the plain signal first (no automatic gain or noise suppression). Some phones offer it but deliver silence,
+        // so each new attempt after a silent one uses a more ordinary source
+        int attempt = call.getInt("attempt", 0);
         AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-        if (am != null && "true".equals(am.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED))) {
-            source = MediaRecorder.AudioSource.UNPROCESSED;
-        }
+        boolean plain = am != null && "true".equals(am.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED));
+        int[] sources = plain
+            ? new int[] { MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC }
+            : new int[] { MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC };
+        int source = sources[Math.max(0, attempt) % sources.length];
         int rate = 48000;
         int min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT);
         if (min <= 0) {

@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import AVFoundation
+import UIKit
 
 /// The tuner's microphone, taken straight from iOS (AVAudioEngine) instead of through the web view.
 /// Inside the app, the web view's microphone often reaches Web Audio as silence (a known WebKit problem),
@@ -17,11 +18,13 @@ public class KlivoxMicPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var engine: AVAudioEngine?
     private var wanted = false
+    private var restartPending = false
     private let queue = DispatchQueue(label: "com.yonatino.klivox.mic")
 
     public override func load() {
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(onInterruption(_:)), name: AVAudioSession.interruptionNotification, object: nil)
+        nc.addObserver(self, selector: #selector(onActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
         nc.addObserver(self, selector: #selector(onReset(_:)), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
     }
 
@@ -41,13 +44,15 @@ public class KlivoxMicPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func begin(_ call: CAPPluginCall) {
+        let attempt = call.getInt("attempt") ?? 0
         queue.async {
             self.wanted = true
             do {
-                let rate = try self.startEngine()
+                let rate = try self.startEngine(reset: attempt > 0)
                 call.resolve(["sampleRate": rate])
             } catch {
                 self.wanted = false
+                self.stopEngine(restoreSession: true)
                 call.reject("Microphone could not start: \(error.localizedDescription)", "NotReadableError")
             }
         }
@@ -62,25 +67,37 @@ public class KlivoxMicPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     // runs on `queue`
-    private func startEngine() throws -> Double {
+    // reset: the microphone gave only silence, so the audio session itself is let go and taken again
+    private func startEngine(reset: Bool = false) throws -> Double {
         stopEngine(restoreSession: false)
         let session = AVAudioSession.sharedInstance()
+        if reset { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
         // measurement mode: no automatic gain or voice processing, the plain signal a tuner needs
         try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .mixWithOthers, .allowBluetoothA2DP])
         try session.setActive(true)
-        let e = AVAudioEngine()
-        let input = e.inputNode
-        let format = input.outputFormat(forBus: 0)
+        // right after the permission is given, or while headphones connect, iOS can report an input of 0 Hz for a moment
+        var e = AVAudioEngine()
+        var format = e.inputNode.inputFormat(forBus: 0)
+        var tries = 0
+        while (format.sampleRate <= 0 || format.channelCount == 0) && tries < 8 {
+            Thread.sleep(forTimeInterval: 0.1)
+            e = AVAudioEngine()
+            format = e.inputNode.inputFormat(forBus: 0)
+            tries += 1
+        }
         if format.sampleRate <= 0 || format.channelCount == 0 {
             throw NSError(domain: "KlivoxMic", code: 1, userInfo: [NSLocalizedDescriptionKey: "no microphone input"])
         }
+        let input = e.inputNode
         let rate = format.sampleRate
-        input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
+        // format nil = whatever the microphone gives. A format that no longer matches the hardware (AirPods, a call) crashes
+        // the app, so each block carries its own sample rate instead
+        input.installTap(onBus: 0, bufferSize: 2048, format: nil) { [weak self] buffer, _ in
             guard let self = self, let ch = buffer.floatChannelData else { return }
             let n = Int(buffer.frameLength)
             if n == 0 { return }
             let data = Data(bytes: ch[0], count: n * MemoryLayout<Float>.size)
-            self.notifyListeners("pcm", data: ["d": data.base64EncodedString(), "rate": rate])
+            self.notifyListeners("pcm", data: ["d": data.base64EncodedString(), "rate": buffer.format.sampleRate])
         }
         NotificationCenter.default.addObserver(self, selector: #selector(onConfigChange(_:)), name: .AVAudioEngineConfigurationChange, object: e)
         e.prepare()
@@ -104,13 +121,26 @@ public class KlivoxMicPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    // several notices can arrive together (a call ending also changes the route): one restart answers them all
     private func restart(_ why: String) {
         queue.async {
-            guard self.wanted else { return }
-            self.notifyListeners("state", data: ["state": "restarting", "why": why])
-            do { _ = try self.startEngine() } catch {
-                self.notifyListeners("state", data: ["state": "failed", "why": error.localizedDescription])
+            guard self.wanted, !self.restartPending else { return }
+            self.restartPending = true
+            self.queue.asyncAfter(deadline: .now() + 0.2) {
+                self.restartPending = false
+                guard self.wanted else { return }
+                self.notifyListeners("state", data: ["state": "restarting", "why": why])
+                do { _ = try self.startEngine() } catch {
+                    self.notifyListeners("state", data: ["state": "failed", "why": error.localizedDescription])
+                }
             }
+        }
+    }
+
+    // iOS does not promise to say when an interruption ends: on return to the app, check that the microphone runs
+    @objc private func onActive(_ n: Notification) {
+        queue.async {
+            if self.wanted && !(self.engine?.isRunning ?? false) { self.restart("back in the app") }
         }
     }
 
