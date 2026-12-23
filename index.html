@@ -7199,7 +7199,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         const bin = atob(d.d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
         const f = new Float32Array(u.buffer, 0, u.length >> 2), L = ring.length;
         for (let i = 0; i < f.length; i++) { ring[w] = f[i]; w = (w + 1) % L; }
-        if (d.rate) S.ac.sampleRate = d.rate; S.lastData = performance.now(); if (o.onpcm) o.onpcm(f);
+        if (d.rate) S.ac.sampleRate = d.rate; S.lastData = performance.now(); S.got = true; if (o.onpcm) o.onpcm(f);
       }));
       subs.push(await NM.addListener('state', d => tlog('native ' + d.state + (d.why ? ' · ' + d.why : ''))));
       const r = await NM.start({ attempt: o.attempt || 0 }); if (r && r.sampleRate) S.ac.sampleRate = r.sampleRate;
@@ -7316,7 +7316,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
      silent: the engine runs and the microphone delivers exact zeros. rate: the engine's clock is off, so every note would read wrong */
   function micHealth(M) {
     const now = performance.now(), gap = now - (M.seen || now); M.seen = now;
-    if (M.native) { if (now - M.lastData > 800) return 'silent'; }
+    if (M.native) {
+      // a busy phone or Bluetooth headphones can be slow to send the first sound: be patient, and more so after each try
+      if (gap > 300) M.lastData = Math.max(M.lastData, now - 400);
+      if (!M.got) return now - M.lastData > 2500 + (TU.tries || 0) * 700 ? 'silent' : 'waiting';
+      if (now - M.lastData > 1200 + (TU.tries || 0) * 400) return 'silent';
+    }
     else {
       if (M.ac.state !== 'running') return 'asleep';
       const ct = M.ac.currentTime;
@@ -7332,6 +7337,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // each try is stronger than the one before: wake the engine, change the stream, then a new engine made after the microphone
   function micWatch(M) {
     const h = micHealth(M);
+    if (h === 'waiting') return;
     if (!h) { M.sick = 0; M.bad = ''; if (++M.fine > 50) TU.tries = 0; return; }
     M.fine = 0; if (document.hidden) { M.sick = 0; return; }
     if (h === 'asleep') {
@@ -7339,7 +7345,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       M.sick = (M.sick || 0) + 1; if (M.sick > 25 && M.ac.state === 'interrupted') { tlog('stuck interrupted'); TU.tries = (TU.tries || 0) + 1; restartMic(true); }
       return;
     }
-    M.sick = (M.sick || 0) + 1; if (M.sick < (h === 'silent' ? 15 : 2)) return;
+    M.sick = (M.sick || 0) + 1; if (M.sick < (h !== 'silent' ? 2 : M.native ? 25 : 15)) return;
     const n = TU.tries || 0; M.bad = h;
     // quick at first, then calm; a microphone turned off by its own switch is not restarted forever
     if (n > 9 || performance.now() - (TU.restarted || -9e9) < (n < 4 ? 900 : 6000)) return;

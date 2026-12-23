@@ -297,11 +297,11 @@
     }
     // the same check as the tuner's: an open microphone that stands still or gives exact zeros is opened again
     function watch() {
-      const h = D.health(mic);
+      const h = D.health(mic); if (h === 'waiting') return;
       if (!h) { mic.sick = 0; if ((mic.fine = (mic.fine || 0) + 1) > 50) tries = 0; return; }
       mic.fine = 0; if (h === 'asleep' || document.hidden) return;
       mic.sick = (mic.sick || 0) + 1;
-      if (mic.sick < (h === 'silent' ? 15 : 2) || tries > 4) return;
+      if (mic.sick < (h !== 'silent' ? 2 : mic.native ? 25 : 15) || tries > 4) return;
       tries++; release(true); mic = null;
       micOn(true).then(ok => { if (!ok) { micBtn.setAttribute('aria-pressed', 'false'); meter.hidden = true; paintPitchIdle(); if (Q.phase !== 'idle' && Q.phase !== 'done') paintQuiz(); } });
     }
