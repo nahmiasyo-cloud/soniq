@@ -7325,6 +7325,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       else if (now - M.t0[0] > 3000) { const r = (ct - M.t0[1]) / (now - M.t0[0]) * 1000; M.t0 = [now, ct]; if (r < 0.9 || r > 1.1) { tlog('clock ' + r.toFixed(2)); return 'rate'; } }
       if (M.track && (M.track.muted || M.track.readyState === 'ended')) return 'silent';
     }
+    // some Android phones answer with a whisper of digital noise instead of zeros: the next try uses another source
+    if (M.native && TU.rms < 0.00004 && (TU.tries || 0) < 3) return 'silent';
     return TU.rms === 0 ? 'silent' : '';
   }
   // each try is stronger than the one before: wake the engine, change the stream, then a new engine made after the microphone

@@ -4,40 +4,26 @@ on:
     branches: [tuner-lab]
 permissions: { contents: read }
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "21" }
       - run: bash .github/scripts/prepare-www.sh && python3 .github/scripts/lab-inject.py
+      - run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          brew install blackhole-2ch switchaudio-osx sox 2>&1 | tail -3 || true
+          sudo killall coreaudiod || true; sleep 3; SwitchAudioSource -a || true
+          SwitchAudioSource -t input -s "BlackHole 2ch" || true; SwitchAudioSource -t output -s "BlackHole 2ch" || true
+          sox -n -r 48000 -c 2 /tmp/a.wav synth 900 sine 110 gain -8; (nohup afplay /tmp/a.wav >/tmp/play.log 2>&1 &)
       - working-directory: app
         run: |
-          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8
           npm install --no-audit --no-fund --install-links ./klivox-mic
-          npx cap add android && npx cap sync android
-          cd android
-          for f in $(grep -rl "mavenCentral()" --include=*.gradle . ../node_modules/@capacitor); do sed -i 's#mavenCentral()#maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }\n        mavenCentral()#' "$f"; done
-          chmod +x gradlew && ./gradlew --no-daemon assembleDebug -q
-      - name: Fake microphone (a 110 Hz string)
-        run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils sox ffmpeg >/dev/null
-          pulseaudio --start --exit-idle-time=-1 || true; sleep 1
-          pactl load-module module-null-sink sink_name=fake rate=48000; pactl set-default-source fake.monitor; pactl set-default-sink fake; pactl info | tail -5
-          sox -n -r 48000 -c 2 /tmp/a.wav synth 600 sin 110 sin 220 sin 330 remix - gain -8 || sox -n -r 48000 -c 2 /tmp/a.wav synth 600 sine 110 gain -8
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          pactl set-sink-volume fake 100%
-          (nohup paplay --device=fake /tmp/a.wav >/tmp/play.log 2>&1 &)
-          sleep 1; timeout 2 parecord --device=fake.monitor /tmp/r.wav || true; sox /tmp/r.wav -n stat 2>&1 | grep -E "Maximum|RMS|Rough"
-          echo "QEMU_AUDIO_DRV=pa" >> $GITHUB_ENV; echo "QEMU_PA_SOURCE=fake.monitor" >> $GITHUB_ENV; echo "PULSE_SERVER=unix:/run/user/$(id -u)/pulse/native" >> $GITHUB_ENV; ls /run/user/$(id -u)/pulse || true
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -allow-host-audio -no-boot-anim
-          disable-animations: true
-          script: bash .github/scripts/lab-android.sh
+          npx cap add ios && npx cap sync ios
+          PL=ios/App/App/Info.plist; /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Tuner'" $PL
+          cd ios/App; if [ -d App.xcworkspace ]; then SRC="-workspace App.xcworkspace"; else SRC="-project App.xcodeproj"; fi
+          xcodebuild $SRC -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error|warning: .*Klivox|KlivoxMicPlugin|BUILD" | tail -30
+      - run: bash .github/scripts/lab-ios.sh
