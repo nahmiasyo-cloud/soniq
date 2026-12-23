@@ -232,30 +232,44 @@
     const needVoice = then => { if (hasVoice()) return false; openDlg(then); return true; };
 
     // ---------- microphone ----------
-    let mic = null, starting = false, hist = [], cur = null, target = null;
+    let mic = null, starting = false, tries = 0, hist = [], cur = null, target = null;
     const listeners = new Map();
-    async function micOn() {
+    // reopening: the microphone looked open but gave no sound; start again without announcing it
+    async function micOn(reopening) {
       if (mic) return true;
       if (starting) return false;
       if (D.micBlocked()) { warn(T('כאן המיקרופון חסום. באתר Klivox הוא עובד.')); return false; }
       const C = window.AudioContext || window.webkitAudioContext;
+      if (!reopening) tries = 0;
+      if (D.native) {
+        starting = true;
+        try {
+          const S = await D.native({ attempt: tries });
+          if (!root.isConnected || host.closest('[hidden]') || document.hidden) { S.close(); return false; }
+          S.buf = new Float32Array(4096); S.timer = setInterval(tick, 40); mic = S; listening(reopening); return true;
+        } catch (e) {
+          warn((e && (e.code || e.name)) === 'NotAllowedError' ? T('אין הרשאה למיקרופון. פתחו את הגדרות הטלפון ← Klivox ← מיקרופון, הפעילו, ולחצו שוב על "האזנה".') : T('המיקרופון תפוס באפליקציה אחרת. סגרו אותה ונסו שוב.'));
+          return false;
+        } finally { starting = false; }
+      }
       if (!C || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { warn(T('המיקרופון לא זמין בדפדפן הזה. אפשר לתרגל לפי האוזן.')); return false; }
       starting = true;
       // made inside the tap, before waiting for permission: iOS lets sound start only from a touch
       D.session('play-and-record');
-      let ac = null; try { ac = new C(); const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ }
+      let ac = null; try { if (!reopening) ac = new C(); const p = ac && ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ }
       try {
         let stream;
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
         catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
         if (!root.isConnected || host.closest('[hidden]')) { stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) { /* gone */ } D.session(D.idleSession()); return false; }
-        const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(), sink = ac.createGain();
+        if (!ac) ac = new C();
+        if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ } }
+        let src; try { src = ac.createMediaStreamSource(stream); }
+        catch (e) { try { ac.close(); } catch (er) { /* gone */ } ac = new C(); src = ac.createMediaStreamSource(stream); }  // made at another sample rate
+        const an = ac.createAnalyser(), sink = ac.createGain();
         an.fftSize = 4096; sink.gain.value = 0; src.connect(an); an.connect(sink); sink.connect(ac.destination);
-        mic = { ac, stream, src, an, sink, buf: new Float32Array(an.fftSize), timer: setInterval(tick, 40) };
-        D.detectReset(); hist = []; trail.length = 0; warn('');
-        micBtn.setAttribute('aria-pressed', 'true');
-        placeMeter(); meter.hidden = false; resize(); draw();
-        say(ac.state === 'running' ? T('מקשיב. שירו צליל ארוך.') : T('הקישו על המסך כדי להתחיל להאזין.'), true);
+        mic = { ac, stream, src, an, sink, track: stream.getAudioTracks()[0], buf: new Float32Array(an.fftSize), timer: setInterval(tick, 40) };
+        listening(reopening);
         return true;
       } catch (e) {
         try { ac.close(); } catch (er) { /* gone */ }
@@ -267,11 +281,35 @@
         return false;
       } finally { starting = false; }
     }
-    function micOff() {
-      if (!mic) return; clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop());
+    function listening(quietly) {
+      D.detectReset(); hist = []; trail.length = 0; warn('');
+      micBtn.setAttribute('aria-pressed', 'true');
+      placeMeter(); meter.hidden = false; resize(); if (!quietly) draw();
+      if (!quietly) say(mic.ac.state === 'running' ? T('מקשיב. שירו צליל ארוך.') : T('הקישו על המסך כדי להתחיל להאזין.'), true);
+    }
+    // let go of the microphone; what is on screen stays
+    function release(keep) {
+      clearInterval(mic.timer);
+      if (mic.native) { mic.close(keep); return; }
+      mic.stream.getTracks().forEach(t => t.stop());
       [mic.src, mic.an, mic.sink].forEach(x => { try { x.disconnect(); } catch (e) { /* gone */ } });
       try { mic.ac.close(); } catch (e) { /* gone */ }
-      mic = null; D.session(D.idleSession()); cur = null;
+    }
+    // the same check as the tuner's: an open microphone that stands still or gives exact zeros is opened again
+    function watch() {
+      const h = D.health(mic);
+      if (!h) { mic.sick = 0; if ((mic.fine = (mic.fine || 0) + 1) > 50) tries = 0; return; }
+      mic.fine = 0; if (h === 'asleep' || document.hidden) return;
+      mic.sick = (mic.sick || 0) + 1;
+      if (mic.sick < (h === 'silent' ? 15 : 2) || tries > 4) return;
+      tries++; release(true); mic = null;
+      micOn(true).then(ok => { if (!ok) { micBtn.setAttribute('aria-pressed', 'false'); meter.hidden = true; paintPitchIdle(); if (Q.phase !== 'idle' && Q.phase !== 'done') paintQuiz(); } });
+    }
+    // the store app's microphone must not stay open behind another app
+    document.addEventListener('visibilitychange', () => { if (document.hidden && mic && mic.native) micOff(); });
+    function micOff() {
+      if (!mic) return; const native = mic.native; release();
+      mic = null; if (!native) D.session(D.idleSession()); cur = null;
       micBtn.setAttribute('aria-pressed', 'false'); meter.hidden = true;
       paintPitchIdle(); if (Q.phase !== 'idle' && Q.phase !== 'done') paintQuiz();
     }
@@ -287,6 +325,7 @@
       if (mic.ac.state !== 'running') { try { const p = mic.ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } return; }
       mic.an.getFloatTimeDomainData(mic.buf);
       const r = D.detect(mic.buf, mic.ac.sampleRate);
+      watch(); if (!mic) return;
       let m = null;
       if (r && r.conf > 0.75 && r.f > 70 && r.f < 1400) {
         const raw = 69 + 12 * Math.log2(r.f / D.a4());

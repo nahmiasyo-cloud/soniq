@@ -638,6 +638,7 @@
     function endRec(drop) {
       const r = rec; if (!r) return; rec = null; clearTimeout(r.timer); cancelAnimationFrame(r.raf);
       if (r.sp) r.sp.onaudioprocess = null;
+      if (r.phone) r.phone.close();
       try { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); } catch (e) { /* gone */ }
       [r.src, r.sp, r.mute].forEach(n => { try { if (n) n.disconnect(); } catch (e) { /* gone */ } });
       session('playback'); paintRec();
@@ -655,9 +656,23 @@
     }
     async function startRec() {
       const a = wake(); if (!a) { say(T('הדפדפן הזה לא תומך בצליל.')); return; }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(T('המיקרופון לא זמין בדפדפן הזה.')); return; }
+      if (!opt.native && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) { say(T('המיקרופון לא זמין בדפדפן הזה.')); return; }
       halt(true); lpQuiet();
       const r = rec = { kit, pad: sel, rate: a.sampleRate }; paintRec();
+      // in the store app the sound comes straight from the phone, like the tuner's
+      if (opt.native) {
+        session('play-and-record');
+        try {
+          const chunks = []; let n = 0;
+          const S = await opt.native({ onpcm: f => { if (rec !== r || !r.chunks) return; chunks.push(f); n += f.length; if (n >= r.rate * MAX_REC) endRec(false); } });
+          if (rec !== r || !live()) { S.close(); if (rec === r) { rec = null; session('playback'); paintRec(); } return; }
+          r.phone = S; r.rate = S.ac.sampleRate; r.chunks = chunks; recording(r);
+        } catch (e) {
+          if (rec === r) { rec = null; session('playback'); paintRec(); }
+          say(e && (e.code || e.name) === 'NotAllowedError' ? T('אין הרשאה למיקרופון. פתחו את הגדרות הטלפון ← Klivox ← מיקרופון, הפעילו, ולחצו שוב על "האזנה".') : T('המיקרופון לא זמין בדפדפן הזה.'));
+        }
+        return;
+      }
       session('play-and-record');
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
@@ -678,6 +693,9 @@
         };
         r.src.connect(r.sp); r.sp.connect(r.mute); r.mute.connect(a.destination);
       } catch (e) { endRec(true); say(T('המיקרופון לא זמין בדפדפן הזה.')); return; }
+      recording(r);
+    }
+    function recording(r) {
       r.t0 = performance.now(); r.timer = setTimeout(() => { if (rec === r) endRec(false); }, MAX_REC * 1000 + 500);
       const tickBar = () => { if (rec !== r) return; meter.firstChild.style.width = Math.min(100, (performance.now() - r.t0) / (MAX_REC * 10)) + '%'; r.raf = requestAnimationFrame(tickBar); };
       tickBar();
