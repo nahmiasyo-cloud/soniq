@@ -7033,7 +7033,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const over = rms / TU.floor;
       let note = clarity >= (over > 2.5 ? 0.6 : over > 1.5 ? 0.75 : 0.85);
       // a quiet pitch sitting exactly on the mains frequency (50/60 Hz and the octave above) is a cable or a lamp, not a string
-      if (note && rms < 0.003) { const f0 = sr / tau; if ([50, 60, 100, 120].some(q => Math.abs(1200 * Math.log2(f0 / q)) < 9)) note = false; }
+      if (note && rms < 0.003) { const f0 = sr / tau; if ([50, 60, 100, 120].some(q => Math.abs(1200 * Math.log2(f0 / q)) < 15)) note = false; }
       // a very faint steady hum (mains, a fan) is background even though it has a pitch
       if (!note || rms < 0.0006) TU.floor = Math.min(TU.floor * (note ? 1.01 : 1.02), rms, 0.02);
       return note && (rms >= 0.0006 || over > 2);
