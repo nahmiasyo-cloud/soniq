@@ -270,34 +270,13 @@
     function onKey(e) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.defaultPrevented || !live()) return;
       const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      if (e.key === 'Escape' && root.classList.contains('is-full')) { setFull(false); return; }
       const p = PADS.find(x => x.key === e.code || x.alt === e.code); if (!p) return;
       e.preventDefault(); hit(p, null);
     }
     document.addEventListener('keydown', onKey);
 
-    /* ---------- full screen, sideways ---------- */
-    let back = null;
-    function setFull(on) {
-      root.classList.toggle('is-full', on); document.documentElement.classList.toggle('dk-locked', on);
-      full.setAttribute('aria-pressed', String(on));
-      fullLbl.textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
-      if (on) {
-        back = document.activeElement;
-        const fe = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (fe) { try { const p = fe.call(root); if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) { /* not allowed */ } }
-        say(T('מסך מלא. Escape או הכפתור יוצאים.'));
-        full.focus();
-      } else {
-        const ex = document.exitFullscreen || document.webkitExitFullscreen;
-        if (document.fullscreenElement || document.webkitFullscreenElement) { try { ex.call(document); } catch (e) { /* ignore */ } }
-        try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) { /* ignore */ }
-        if (back && back.focus) back.focus();
-      }
-    }
-    function lock() { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* ignore */ } }
-    full.addEventListener('click', () => setFull(!root.classList.contains('is-full')));
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
+    // full screen, sideways: shared by all the instruments (playStage in index.html)
+    const stg = opt.stage(root, full, say);
     fullLbl.textContent = T('מסך מלא'); setSide(side, false);
     function say(t) { status.textContent = ''; setTimeout(() => { status.textContent = t; }, 40); }
 
@@ -310,7 +289,7 @@
     }
     // leaving the kit: out of full screen, nothing left waiting, and the phone's audio mode as it was
     function stop() {
-      if (root.classList.contains('is-full')) setFull(false);
+      stg.set(false);
       waiting = [];
       try { if (sess != null) { navigator.audioSession.type = sess; sess = null; } } catch (e) { /* not supported */ }
     }

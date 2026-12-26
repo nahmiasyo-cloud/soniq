@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p ../logs
           {
-            npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/assets@latest
+            npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/screen-orientation@8 @capacitor/assets@latest
             npm install --no-audit --no-fund --install-links ./klivox-mic
             npx cap add android
             npx @capacitor/assets generate --android --iconBackgroundColor '#0E0912' --iconBackgroundColorDark '#0E0912' --splashBackgroundColor '#0E0912' --splashBackgroundColorDark '#0E0912'
@@ -113,7 +113,7 @@ jobs:
         run: |
           mkdir -p ../logs
           {
-            npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/assets@latest
+            npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/screen-orientation@8 @capacitor/assets@latest
             npm install --no-audit --no-fund --install-links ./klivox-mic
             npx cap add ios
             npx @capacitor/assets generate --ios --iconBackgroundColor '#0E0912' --splashBackgroundColor '#0E0912' --splashBackgroundColorDark '#0E0912'

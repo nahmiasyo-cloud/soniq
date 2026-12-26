@@ -15,6 +15,13 @@ async def main():
     await go('tools'); await pg.screenshot(path=f'/tmp/shots/r-{lang}-1tuner.png')
     await go('map')
     await pg.evaluate("()=>{const x=document.getElementById('first-hint-x');if(x)x.click();window.scrollTo(0,0);document.activeElement&&document.activeElement.blur()}")
+    # a scale on all three instruments: the map is not only chords, and not only guitar
+    await pg.evaluate("()=>document.querySelector('#inst-switch [data-v=all]').click()")
+    await pg.click('#roots-btn'); await pg.wait_for_timeout(500)
+    await pg.evaluate("()=>[...document.querySelectorAll('button')].filter(e=>e.offsetParent&&e.textContent.trim()==='A'&&e.closest('.chips,.seg,[role=group],[role=dialog]'))[0].click()"); await pg.wait_for_timeout(500); await esc(pg)
+    await pg.click('#item-btn'); await pg.wait_for_timeout(400); await pg.evaluate("()=>document.querySelector('#cats [data-v=scale]').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("()=>[...document.querySelectorAll('button')].find(e=>e.offsetParent&&/^(פנטטוני מינור|Minor pentatonic)/i.test(e.textContent.trim())).click()"); await pg.wait_for_timeout(600); await esc(pg)
+    await pg.evaluate("()=>{document.activeElement&&document.activeElement.blur();window.scrollTo(0,0);const y=document.querySelector('#view-map h2,#view-map h1').getBoundingClientRect().top;window.scrollTo(0,y+94)}")
     await pg.wait_for_timeout(400); await pg.screenshot(path=f'/tmp/shots/r-{lang}-2map.png')
     await go('practice'); await pg.screenshot(path=f'/tmp/shots/r-{lang}-3practice.png')
     await go('jam'); await pg.click('#jstyle-btn'); await pg.wait_for_timeout(1200)

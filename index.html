@@ -1128,19 +1128,28 @@ body:not([data-view="jam"]):not(.jamming) .bar { display: none; }
 @media (prefers-reduced-motion: no-preference) { .neck-play .cell.hit::after { animation: bp-hit 220ms ease-out forwards; } @keyframes bp-hit { from { transform: scale(1.1); opacity: 1; } to { transform: scale(.7); opacity: 0; } } }
 .neck-play .cell:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .neck-play .inlay i { opacity: .8; background: #efe6d2; }
-.bp.is-full { position: fixed; inset: 0; z-index: 2000; background: var(--bg); touch-action: none; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-.bp.is-full .dk-tip, .bp.is-full .status-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.bp.is-full .dk-bar { position: absolute; top: max(8px, env(safe-area-inset-top)); inset-inline-start: max(8px, env(safe-area-inset-left)); margin: 0; z-index: 2; }
-.bp.is-full .dk-full, .bp.is-full .dk-side { width: 44px; padding: 0; justify-content: center; }
-.bp.is-full .dk-full { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
-.bp.is-full .dk-full span, .bp.is-full .dk-side span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.bp.is-full .bp-scroll { position: absolute; left: 50%; top: calc(50% + 26px); transform: translate(-50%, -50%); width: calc(100vw - 24px); overflow: visible; }
-.bp.is-full .neck-play { min-width: 0; touch-action: none; --rh: calc((100dvh - 120px) / 4); }
-@media (orientation: portrait) {
-  .bp.is-full .bp-scroll { top: calc(50% + 30px); width: calc(100dvh - 100px); transform: translate(-50%, -50%) rotate(90deg); }
-  .bp.is-full .neck-play { --rh: calc((100vw - 70px) / 4); }
-  .bp.is-full .dk-bar { inset-inline-start: 50%; transform: translateX(50%); }
+/* the play stage: one sideways layout for every instrument. A phone held upright that cannot turn its screen gets the same
+   layout drawn sideways, notch and all, so both ways look the same */
+.is-full { --sT: env(safe-area-inset-top, 0px); --sR: env(safe-area-inset-right, 0px); --sB: env(safe-area-inset-bottom, 0px); --sL: env(safe-area-inset-left, 0px); }
+.bp.is-full, .dk.is-full, .gp.is-full { position: fixed; inset: 0; z-index: 2000; box-sizing: border-box; background: radial-gradient(ellipse 90% 80% at 50% 0%, #2a1a40, var(--bg) 70%); touch-action: none; container-type: size;
+  display: grid; gap: 8px; padding: max(8px, var(--sT)) max(12px, var(--sR)) max(8px, var(--sB)) max(12px, var(--sL)); }
+@media (orientation: portrait) and (max-width: 600px) {
+  .bp.is-full, .dk.is-full, .gp.is-full { --sT: env(safe-area-inset-right, 0px); --sR: env(safe-area-inset-bottom, 0px); --sB: env(safe-area-inset-left, 0px); --sL: env(safe-area-inset-top, 0px);
+    inset: 0 auto auto 100%; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); }
 }
+/* hidden while the stage is open: the page behind it, for fingers, keyboard and screen readers alike */
+html.dk-locked body, html.bt-locked body { visibility: hidden; }
+html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
+.is-full > .dk-tip, .is-full > .status-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-full .dk-bar { margin: 0; flex-wrap: nowrap; align-items: center; }
+.is-full .dk-full, .is-full .dk-side:not(.kp-arrow) { width: 44px; padding: 0; justify-content: center; }
+.is-full .dk-full { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.is-full .dk-full span, .is-full .dk-side span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bp.is-full { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
+.bp.is-full .dk-bar { grid-area: 1 / 1; }
+.bp.is-full .bp-scroll { grid-area: 2 / 1 / 3 / 3; overflow: visible; padding: 0; min-width: 0; }
+.bp.is-full .bp-stage { height: 100%; box-sizing: border-box; }
+.bp.is-full .neck-play { min-width: 0; touch-action: none; --rh: calc((100cqh - 52px - 46px) / 4); }
 
 /* ---------- playable keys ---------- */
 .kp-snd { margin-bottom: var(--s3); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1154,6 +1163,7 @@ body:not([data-view="jam"]):not(.jamming) .bar { display: none; }
 .kp-oct-lbl { padding: 0 var(--s1); font-weight: 600; color: var(--muted); }
 .kp.is-full .kp-oct-lbl { display: none; }
 .kp.is-full .kp-snd { display: flex; }
+.kp.is-full .kp-snd > button { padding-inline: 14px; white-space: nowrap; }
 .kp-stage { padding: var(--s3); }
 .piano-play { height: 200px; min-width: 640px; touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .piano-play .key { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1162,13 +1172,9 @@ body:not([data-view="jam"]):not(.jamming) .bar { display: none; }
 .piano-play .key:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .kname { font: 700 12px/1 var(--font-mono); color: #3a3340; pointer-events: none; }
 .key.black .kname { color: #e9e3f0; font-size: 10px; }
-.kp.is-full .kp-snd { position: absolute; top: max(8px, env(safe-area-inset-top)); inset-inline-end: max(8px, env(safe-area-inset-right)); margin: 0; z-index: 2; }
-.kp.is-full .piano-play { min-width: 0; height: calc(100dvh - 90px); touch-action: none; }
-@media (orientation: portrait) {
-  .kp.is-full .bp-scroll { width: calc(100dvh - 110px); }
-  .kp.is-full .piano-play { height: calc(100vw - 40px); }
-  .kp.is-full .kp-snd { display: none; }
-}
+.kp.is-full .kp-snd { grid-area: 1 / 2; justify-self: end; margin: 0; }
+.kp.is-full .kp-stage { padding: 8px; }
+.kp.is-full .piano-play { min-width: 0; height: 100%; touch-action: none; }
 
 /* ---------- chord guitar ---------- */
 .gp-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-bottom: var(--s3); }
@@ -1224,7 +1230,15 @@ body:not([data-view="jam"]):not(.jamming) .bar { display: none; }
 .gp-ed-add:disabled { opacity: .5; }
 .gp-editor .desc { margin: var(--s2) 0 0; }
 .gp-str:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-@media (max-width: 520px) { .gp-chords { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gp.is-full { grid-template: auto minmax(0, 1fr) / 44px minmax(0, 1fr); }
+.gp.is-full > .gp-row, .gp.is-full > .gp-editor, .gp.is-full > .gp-now { display: none; }
+.gp.is-full .dk-bar { grid-area: 1 / 1; }
+.gp.is-full .gp-chords { grid-area: 1 / 2; margin: 0; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.gp.is-full .gp-chord { min-height: 60px; }
+.gp.is-full .gp-stage { grid-area: 2 / 1 / 3 / 3; padding-block: 6px; }
+.gp.is-full .gp-strings { height: 100%; }
+.gp.is-full .gp-str { flex: 1; height: auto; min-height: 0; }
+@media (max-width: 520px) { .gp:not(.is-full) .gp-chords { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* ---------- drum kit (drums.js) ---------- */
 #tool-inst { grid-column: 1 / -1; }
 .dk-stage { position: relative; width: 100%; aspect-ratio: 2 / 1; container-type: inline-size; border-radius: var(--r3); overflow: hidden;
@@ -1308,25 +1322,14 @@ body:not([data-view="jam"]):not(.jamming) .bar { display: none; }
 .dk-side[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .dk-side:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .dk-side .ico { width: 20px; height: 20px; }
-.dk.is-full .dk-side { width: 44px; padding: 0; justify-content: center; }
-.dk.is-full .dk-side span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.dk.is-full .dk-full { width: 44px; padding: 0; justify-content: center; background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
-.dk.is-full .dk-full span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container (max-width: 560px) { .dk-name, .dk-key { display: none; } }
 .dk-bar { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
 .dk-tip { margin-top: var(--s2); }
 /* full screen, sideways */
 html.dk-locked, html.dk-locked body { overflow: hidden; }
-/* touch-action none on the whole box: several fingers between the drums must not pinch, pan or pull-to-refresh */
-.dk.is-full { position: fixed; inset: 0; z-index: 2000; background: var(--bg); touch-action: none; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
-.dk.is-full .dk-tip, .dk.is-full .dk-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.dk.is-full .dk-bar { position: absolute; top: max(8px, env(safe-area-inset-top)); inset-inline-start: max(8px, env(safe-area-inset-left)); margin: 0; z-index: 2; flex-direction: column; }
-.dk.is-full .dk-stage { position: absolute; left: 50%; top: 50%; width: min(calc(100vw - 128px), calc((100dvh - 16px) * 2)); transform: translate(-50%, -50%); }
-@media (orientation: portrait) {
-  /* the phone is held upright: turn the kit so it fills the screen; turning the phone makes it upright */
-  .dk.is-full .dk-stage { top: calc(50% + 30px); width: min(calc(100dvh - 84px), calc((100vw - 16px) * 2)); transform: translate(-50%, -50%) rotate(90deg); }
-  .dk.is-full .dk-bar { inset-inline-start: 50%; transform: translateX(50%); flex-direction: row; }
-}
+.dk.is-full { grid-template: minmax(0, 1fr) / 44px minmax(0, 1fr) 44px; align-items: center; }
+.dk.is-full .dk-bar { grid-area: 1 / 1; flex-direction: column; align-self: start; }
+.dk.is-full .dk-stage { grid-area: 1 / 2; justify-self: center; width: min(100%, 200cqh); }
 /* ---------- beats (beats.js) ---------- */
 #tool-beats { grid-column: 1 / -1; }
 .bt { container-type: inline-size; }
@@ -2662,6 +2665,36 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (rev) { const s = AC.createGain(); s.gain.value = rev; g.connect(s); s.connect(revSend); }
     return g;
   }
+
+  /* what the player's own fingers play (pads, drums, bass, keys, guitar) goes out by a shorter road than the backing tracks:
+     the master compressor looks 6 ms ahead before it lets a sound through, so live sounds skip it. A soft clip with no delay
+     (no oversampling) keeps several notes together from distorting. LIVE_UP makes up the loudness the compressor added. */
+  const LIVE_UP = 1.05;
+  let live = null;
+  function liveBus(rev) {
+    audio(); if (!AC) return null;
+    if (!live) {
+      live = AC.createGain(); live.gain.value = LIVE_UP * SET.master / 100;
+      const clip = AC.createWaveShaper(), n = 2049, c = new Float32Array(n), k = 0.7;
+      for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, a = Math.abs(x) * 2; c[i] = Math.sign(x) * (a <= k ? a : k + (1 - k) * Math.tanh((a - k) / (1 - k))) ; }
+      const half = AC.createGain(); half.gain.value = 0.5;  // the curve covers -2..2
+      live.connect(half); half.connect(clip); clip.connect(AC.destination);
+    }
+    const g = AC.createGain(); g.connect(live);
+    if (rev) { const s = AC.createGain(); s.gain.value = rev; g.connect(s); s.connect(revSend); }
+    return g;
+  }
+  // where a sample's attack begins to be heard. Some recordings open with finger noise: harmless in a backing track, but under
+  // a finger it feels like a late note (up to 40 ms on some guitar notes)
+  function hotOf(b) {
+    if (b.hot != null) return b.hot;
+    const d = b.getChannelData(0), sr = b.sampleRate, n = Math.min(d.length, Math.floor(sr * 0.3)); let pk = 0;
+    for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; }
+    let i = 0; while (i < n && Math.abs(d[i]) < pk * 0.12) i++;
+    return (b.hot = Math.max(b.lead || 0, i >= n ? 0 : i / sr - 0.0015));
+  }
+  // start a sample under the finger: past the noise, with half a millisecond of fade so the cut never clicks
+  function liveStart(src, g, vol, b, skip) { const t = AC.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.0005); src.start(0, hotOf(b) + (skip || 0)); }
 
   /* sampler */
   const SF = {};
@@ -6592,7 +6625,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const rKit = setRow(T('ערכת תופים'), T('לכל הז\'אנרים המערביים'), setSeg([['modern', T('מודרנית')], ['vintage', T("תיבת קצב וינטג'")]], SET.kit, v => { SET.kit = v; saveSettings(); }), 'drum');
   const rGtr = setRow(T('גיטרה ברוק'), T('גיטרה אמיתית דרך מגבר, או דגימה מוכנה'), setSeg([['amp', T('מגבר')], ['sample', T('דגימה')]], SET.rockGtr, v => { SET.rockGtr = v; saveSettings(); if (v === 'sample') loadSF('distortion_guitar'); }), 'amp');
   const volIn = h('input', { type: 'range', id: 'set-master', min: '0', max: '100', value: String(SET.master), 'aria-label': T('עוצמה כללית') });
-  volIn.addEventListener('input', () => { SET.master = +volIn.value; if (master) master.gain.setTargetAtTime(SET.master / 100, AC.currentTime, 0.05); });
+  volIn.addEventListener('input', () => { SET.master = +volIn.value; if (master) master.gain.setTargetAtTime(SET.master / 100, AC.currentTime, 0.05); if (live) live.gain.setTargetAtTime(LIVE_UP * SET.master / 100, AC.currentTime, 0.05); });
   volIn.addEventListener('change', saveSettings);
   setRow(T('עוצמה כללית'), null, h('div', { style: 'min-width: 200px; flex: 1 1 200px' }, volIn), 'vol');
   if (IOS_DEV) setRow(T('מתג שקט באייפון'), T('"לשמוע תמיד": Klivox נשמע גם במצב שקט. "עם אפליקציות אחרות": מוזיקה מאפליקציה אחרת ממשיכה, אבל המתג משתיק.'),
@@ -7136,6 +7169,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
     return ['Klivox tuner report v87' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+      AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
   }
@@ -7593,20 +7627,65 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   capChoices($('metro-meter'), 'meter', ['4/4']);
   seg($('metro-sub'), SUBS.map(([v, l]) => [+v, l]), 1, v => { M.sub = v; M.subIdx = 0; });
   capChoices($('metro-sub'), 'sub', ['1']);
+  /* ---------- the play stage: an instrument fills the phone, sideways ----------
+     Turning the phone opens it and turning back closes it. The button opens it too: in the store app it turns the screen
+     itself, even with the phone's rotation lock on; in a browser that cannot, the whole stage is drawn sideways.
+     Everything else on the page is hidden meanwhile, for fingers and for screen readers (see .dk-locked in the styles). */
+  const SIDEWAYS = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
+  const TURNER = (() => { try { const C = window.Capacitor; return C.isNativePlatform() && C.isPluginAvailable('ScreenOrientation') && Math.min(screen.width, screen.height) < 600 ? C.Plugins.ScreenOrientation : null; } catch (e) { return null; } })();
+  const stages = [];
+  function playStage(root, full, say) {
+    const lbl = full.querySelector('span'), pic = full.querySelector('path'), picD = pic && pic.getAttribute('d'); let back = null, how = '', locked = false;
+    const isOn = () => root.classList.contains('is-full');
+    async function set(on, by) {
+      if (on === isOn()) return;
+      if (on && by !== 'turn' && TURNER && !SIDEWAYS.matches) {
+        // the screen turns first, so the stage opens already upright
+        locked = true; try { await Promise.race([TURNER.lock({ orientation: 'landscape' }), new Promise(r => setTimeout(r, 700))]); } catch (e) { locked = false; }
+      }
+      how = on ? by || 'tap' : '';
+      root.classList.toggle('is-full', on); document.documentElement.classList.toggle('dk-locked', on);
+      full.setAttribute('aria-pressed', String(on)); lbl.textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
+      if (pic) pic.setAttribute('d', on ? 'M6 6l12 12M18 6L6 18' : picD);  // open: an X, closed: the four corners
+      if (on) {
+        back = document.activeElement;
+        if (by !== 'turn' && !TURNER) {
+          const fe = root.requestFullscreen || root.webkitRequestFullscreen, lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no lock */ } };
+          if (fe) { try { const p = fe.call(root); if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) { /* not allowed */ } }
+        }
+        say(T('מסך מלא. Escape או הכפתור יוצאים.')); full.focus({ preventScroll: true });
+      } else {
+        if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* ignore */ } }
+        try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
+        if (locked) { locked = false; try { const p = TURNER.unlock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } }
+        if (back && back.focus) back.focus({ preventScroll: true });
+      }
+      root.dispatchEvent(new CustomEvent('stagechange', { detail: on }));
+    }
+    full.addEventListener('click', () => set(!isOn()));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isOn() && how !== 'turn') set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOn()) { e.stopImmediatePropagation(); set(false); } }, true);
+    const st = { root, set, isOn, turned: side => { if (side) { if (isOn()) { if (!locked) how = 'turn'; } else if (root.offsetParent !== null) set(true, 'turn'); } else if (isOn() && how === 'turn') set(false); } };
+    stages.push(st); return st;
+  }
+  // iOS reports the turn a moment before the page has its new size
+  SIDEWAYS.addEventListener('change', () => setTimeout(() => stages.forEach(s => s.turned(SIDEWAYS.matches)), 60));
+  const stageIfSideways = () => { if (SIDEWAYS.matches) setTimeout(() => stages.forEach(s => s.turned(true)), 0); };
+
   // one tool at a time: the tuner opens first, the metronome is one tap away
   // the drum kit loads only when its tab opens
   let drums = null;
   function openDrums() {
     if (drums) { drums.prepare(); return; }
-    const go = () => { if (!window.SoniqDrums || drums) return; drums = window.SoniqDrums.mount($('drums-host'), { audio, dest: () => bus(1, 0), T, lefty: SET.lefty }); drums.prepare(); };
+    const go = () => { if (!window.SoniqDrums || drums) return; drums = window.SoniqDrums.mount($('drums-host'), { audio, dest: () => liveBus(0), T, lefty: SET.lefty, stage: playStage }); drums.prepare(); stageIfSideways(); };
     if (window.SoniqDrums) return go();
     const sc = document.createElement('script'); sc.src = 'drums.js'; sc.onload = go; document.head.appendChild(sc);
   }
-  // the beat pads load the same way, when their tab opens. chain: the master compressor looks 6 ms ahead, which the looper has to know
+  // the beat pads load the same way, when their tab opens.
   let beats = null;
   function openBeats() {
     if (beats) { beats.prepare(); return; }
-    const go = () => { if (!window.SoniqBeats || beats) return; beats = window.SoniqBeats.mount($('beats-host'), { audio, dest: () => bus(1, 0), T, chain: 0.006, native: NM ? nativeSource : null, compact: level() !== 'pro' }); beats.prepare(); };
+    const go = () => { if (!window.SoniqBeats || beats) return; beats = window.SoniqBeats.mount($('beats-host'), { audio, dest: () => liveBus(0), T, chain: 0, stage: playStage, native: NM ? nativeSource : null, compact: level() !== 'pro' }); beats.prepare(); stageIfSideways(); };
     if (window.SoniqBeats) return go();
     const sc = document.createElement('script'); sc.src = 'beats.js'; sc.onload = go; document.head.appendChild(sc);
   }
@@ -7671,22 +7750,22 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       if (!o || o.state !== 'ready') { loadSF(NAME).then(ok => { if (ok) strike(c, legato); }); return; }
       const k = nearestKey(o, c.midi), b = o.bufs.get(k);
       if (!b) { decodeKey(o, k).then(x => { if (x) strike(c, legato); }); return; }
-      if (!out) out = bus(1, 0.1);
+      if (!out) out = liveBus(0.1);
       const t = ac.currentTime;
       fade(voices[c.s], t, 0.025);  // a string sounds one note at a time
       const src = ac.createBufferSource(), g = ac.createGain(), vol = legato ? 0.95 : 1.15;
       src.buffer = b; src.playbackRate.value = Math.pow(2, (c.midi - k) / 12) * SET.a4 / 440;
-      g.gain.value = vol; src.connect(g); g.connect(out);
-      src.start(0, (b.lead || 0) + (legato ? 0.03 : 0));  // a slide skips the pluck
+      src.connect(g); g.connect(out);
+      liveStart(src, g, vol, b, legato ? 0.03 : 0);  // a slide skips the pluck
       const v = voices[c.s] = { src, g, vol };
       src.onended = () => { try { g.disconnect(); } catch (e) { /* gone */ } if (voices[c.s] === v) delete voices[c.s]; };
-      c.btn.classList.remove('hit'); void c.btn.offsetWidth; c.btn.classList.add('hit');
+      c.btn.classList.remove('hit'); requestAnimationFrame(() => c.btn.classList.add('hit'));  // the look follows the sound, never holds it up
       clearTimeout(c.btn._t); c.btn._t = setTimeout(() => c.btn.classList.remove('hit'), 220);
     }
     const cellAt = (x, y) => { const el = document.elementFromPoint(x, y), b = el && el.closest && el.closest('.neck-play .cell'); return b ? neck.cells.find(c => c.btn === b) : null; };
     neck.el.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
-      const c = cellAt(e.clientX, e.clientY); if (!c) return;
+      const b0 = e.target.closest('.cell'), c = b0 && neck.cells.find(x => x.btn === b0); if (!c) return;
       if (root.classList.contains('is-full') || e.pointerType !== 'touch') e.preventDefault();
       c.btn._ptr = performance.now(); owner.set(e.pointerId, c); strike(c);
     });
@@ -7710,25 +7789,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     // iPhone zooms on quick repeated taps; in full screen the neck takes every touch
     neck.el.addEventListener('touchstart', e => { if (root.classList.contains('is-full') && e.cancelable) e.preventDefault(); }, { passive: false });
 
-    let back = null;
-    function setFull(on) {
-      root.classList.toggle('is-full', on); document.documentElement.classList.toggle('dk-locked', on);
-      full.setAttribute('aria-pressed', String(on)); full.querySelector('span').textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
-      if (on) {
-        back = document.activeElement;
-        const fe = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (fe) { try { const p = fe.call(root); const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no lock */ } }; if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) { /* not allowed */ } }
-        say(T('מסך מלא. Escape או הכפתור יוצאים.')); full.focus();
-      } else {
-        if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* ignore */ } }
-        try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
-        if (back && back.focus) back.focus();
-      }
-    }
-    full.addEventListener('click', () => setFull(!root.classList.contains('is-full')));
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('is-full')) setFull(false); });
-
+    const stg = playStage(root, full, say);
     function prepare() {
       if (ready) return;
       say(T('מכין צלילים…'));
@@ -7738,7 +7799,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         return Promise.all([...new Set(MIDIS.map(m => nearestKey(o, m)))].map(k => decodeKey(o, k))).then(() => { ready = true; say(T('הבס מוכן. נגנו!')); });
       });
     }
-    return { prepare, stop: () => { if (root.classList.contains('is-full')) setFull(false); if (AC) Object.keys(voices).forEach(k => fade(voices[k], AC.currentTime, 0.05)); } };
+    return { prepare, stop: () => { stg.set(false); if (AC) Object.keys(voices).forEach(k => fade(voices[k], AC.currentTime, 0.05)); } };
   }
   /* ---------- playable keys: multi-touch, sustain while held, glissando, 4 sounds, octave shift ---------- */
   let keysPlay = null;
@@ -7749,7 +7810,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     try { const v = JSON.parse(localStorage.getItem('soniq-keys') || '{}'); if (SOUNDS.some(x => x[0] === v.snd)) snd = v.snd; if (v.lo >= 24 && v.lo <= 72) lo = v.lo; names = !!v.names; } catch (e) { /* no storage */ }
     rel = SOUNDS.find(x => x[0] === snd)[2];
     const save = () => { try { localStorage.setItem('soniq-keys', JSON.stringify({ snd, lo, names })); } catch (e) { /* no storage */ } };
-    const N = 25;  // two octaves and the top C
+    // how many keys fit: a white key is never narrower than about 11 mm, so a finger lands on one key only
+    let N = 17;  // C to the E above the next C; more on a wide screen, fewer on a small phone
+    const fit = () => { const w = kb.clientWidth || 640, n = Math.floor(w / 71); return n >= 15 ? 25 : n >= 12 ? 20 : n >= 10 || !root.classList.contains('is-full') ? 17 : 13; };
     const voices = new Map(), owner = new Map();  // midi -> voice; pointerId -> key
     const kb = h('div', { class: 'piano piano-play', dir: 'ltr', role: 'group', 'aria-label': T('מקלדת לנגינה') });
     const stage = h('div', { class: 'bp-stage kp-stage' }, kb);
@@ -7805,11 +7868,11 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       if (!o || o.state !== 'ready') { loadSF(name).then(ok => { if (ok) strike(c); }); return; }
       const k = nearestKey(o, c.midi), b = o.bufs.get(k);
       if (!b) { decodeKey(o, k).then(x => { if (x) strike(c); }); return; }
-      if (!out) out = bus(1, 0.18);
+      if (!out) out = liveBus(0.18);
       fade(voices.get(c.midi), 0.02);  // the same key again: restart it
       const src = ac.createBufferSource(), g = ac.createGain(), vol = 0.9;
       src.buffer = b; src.playbackRate.value = Math.pow(2, (c.midi - k) / 12) * SET.a4 / 440;
-      g.gain.value = vol; src.connect(g); g.connect(out); src.start(0, b.lead || 0);
+      src.connect(g); g.connect(out); liveStart(src, g, vol, b);
       const v = { src, g, vol }; voices.set(c.midi, v);
       src.onended = () => { try { g.disconnect(); } catch (e) { /* gone */ } if (voices.get(c.midi) === v) voices.delete(c.midi); };
       c.btn.classList.add('down');
@@ -7818,7 +7881,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const keyAt = (x, y) => { const el = document.elementFromPoint(x, y), b = el && el.closest && el.closest('.piano-play .key'); return b ? cells.find(c => c.btn === b) : null; };
     kb.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
-      const c = keyAt(e.clientX, e.clientY); if (!c) return;
+      const kb0 = e.target.closest('.key'), c = kb0 && cells.find(x => x.btn === kb0); if (!c) return;
       if (root.classList.contains('is-full') || e.pointerType !== 'touch') e.preventDefault();
       c.btn._ptr = performance.now(); owner.set(e.pointerId, c); strike(c);
     });
@@ -7842,25 +7905,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     });
     kb.addEventListener('keyup', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = cells.find(x => x.btn === document.activeElement); if (c) { e.preventDefault(); c.btn._ptr = performance.now(); release(c); } });
 
-    let back = null;
-    function setFull(on) {
-      root.classList.toggle('is-full', on); document.documentElement.classList.toggle('dk-locked', on);
-      full.setAttribute('aria-pressed', String(on)); full.querySelector('span').textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
-      if (on) {
-        back = document.activeElement;
-        const fe = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (fe) { try { const p = fe.call(root); const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no lock */ } }; if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) { /* not allowed */ } }
-        say(T('מסך מלא. Escape או הכפתור יוצאים.')); full.focus();
-      } else {
-        if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* ignore */ } }
-        try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
-        if (back && back.focus) back.focus();
-      }
-    }
-    full.addEventListener('click', () => setFull(!root.classList.contains('is-full')));
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('is-full')) setFull(false); });
-
+    const stg = playStage(root, full, say);
     function prepare(changed) {
       const name = snd;
       if (changed) say(T('מכין צלילים…'));
@@ -7870,8 +7915,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         return Promise.all([...new Set(ks)].map(k => decodeKey(o, k))).then(() => { if (changed || !prepare.done) say(T('הקלידים מוכנים. נגנו!')); prepare.done = true; });
       });
     }
-    build();
-    return { prepare: () => prepare(!prepare.done), stop: () => { if (root.classList.contains('is-full')) setFull(false); [...voices.values()].forEach(v => fade(v, 0.05)); cells.forEach(c => c.btn.classList.remove('down')); } };
+    const refit = () => { const n = fit(); if (n === N) return; [...voices.values()].forEach(v => fade(v, 0.05)); owner.clear(); N = n; build(); prepare(); };
+    build(); root.addEventListener('stagechange', () => requestAnimationFrame(refit)); window.addEventListener('resize', () => { if (root.isConnected && kb.clientWidth) refit(); });
+    return { prepare: () => { refit(); prepare(!prepare.done); }, stop: () => { stg.set(false); [...voices.values()].forEach(v => fade(v, 0.05)); cells.forEach(c => c.btn.classList.remove('down')); } };
   }
   /* ---------- chord guitar: the chords of a key, tap to strum or swipe across the strings ---------- */
   let gtrPlay = null;
@@ -7908,8 +7954,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const strBtns = OPEN.map((m, i) => { const b = h('button', { type: 'button', class: 'gp-str', style: `--th:${(3.2 - i * 0.42).toFixed(2)}px`, 'data-s': String(i) }); strings.prepend(b); return b; });
     const nowEl = h('p', { class: 'gp-now', 'aria-hidden': 'true' }, h('b', { lang: 'en', dir: 'ltr' }), h('span', { lang: 'en', dir: 'ltr' }));
     const stage = h('div', { class: 'bp-stage gp-stage', 'data-snd': snd }, strings);
-    const root_ = h('div', { class: 'gp' }, topRow, keyRow, h('div', { class: 'gp-row gp-edit-row' }, editBtn), editor, chordsEl, nowEl, stage, h('p', { class: 'desc dk-tip kbd-only' }, T('במקלדת: מקשים 1 עד 7 פורטים את האקורדים, ובמיתר שבפוקוס Enter פורט אותו לבד.')), status);
+    const gFull = h('button', { type: 'button', class: 'dk-full', 'aria-pressed': 'false' });
+    gFull.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    gFull.appendChild(h('span', {}, T('מסך מלא')));
+    const root_ = h('div', { class: 'gp' }, topRow, keyRow, h('div', { class: 'gp-row gp-edit-row' }, editBtn), editor, chordsEl, nowEl, stage, h('div', { class: 'dk-bar' }, gFull), h('p', { class: 'desc dk-tip kbd-only' }, T('במקלדת: מקשים 1 עד 7 פורטים את האקורדים, ובמיתר שבפוקוס Enter פורט אותו לבד.')), status);
     host.textContent = ''; host.appendChild(root_);
+    const stg = playStage(root_, gFull, say);
 
     function chords() {
       if (mine) return own.map(([r, q]) => { const Q = QUAL.find(x => x[0] === q); return { pcs: Q[2].map(i => (r + i) % 12), root: r, q, roman: Q[1], name: disp(NAME_SHARP[r]) + Q[3], own: true }; });
@@ -7987,12 +8037,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const n = voicing(list[cur])[i]; if (n === null) return;
       const o = SF[snd]; if (!o || o.state !== 'ready') { loadSF(snd); return; }
       const k = nearestKey(o, n), b = o.bufs.get(k); if (!b) { decodeKey(o, k); return; }
-      if (!out) out = bus(1, 0.15);
+      if (!out) out = liveBus(0.15);
       const t = ac.currentTime + (delay || 0), old = ring[i];
       if (old && !old.dead) { old.dead = true; try { old.g.gain.setValueAtTime(old.vol, t); old.g.gain.linearRampToValueAtTime(0, t + 0.03); old.src.stop(t + 0.05); } catch (e) { /* stopped */ } }
       const src = ac.createBufferSource(), g = ac.createGain(), v = vol || 0.55;
       src.buffer = b; src.playbackRate.value = Math.pow(2, (n - k) / 12) * SET.a4 / 440; g.gain.value = v;
-      src.connect(g); g.connect(out); src.start(t, b.lead || 0);
+      src.connect(g); g.connect(out); src.start(t, hotOf(b));
       const voice = ring[i] = { src, g, vol: v };
       src.onended = () => { try { g.disconnect(); } catch (e) { /* gone */ } if (ring[i] === voice) ring[i] = null; };
       const sb = strBtns[i]; setTimeout(() => { sb.classList.remove('hit'); void sb.offsetWidth; sb.classList.add('hit'); clearTimeout(sb._t); sb._t = setTimeout(() => sb.classList.remove('hit'), 260); }, (delay || 0) * 1000);
@@ -8026,7 +8076,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       });
     }
     render();
-    return { prepare: () => prepare(false), stop: () => { if (AC) ring.forEach((v, i) => { if (v && !v.dead) { v.dead = true; try { v.g.gain.setValueAtTime(v.vol, AC.currentTime); v.g.gain.linearRampToValueAtTime(0, AC.currentTime + 0.05); v.src.stop(AC.currentTime + 0.06); } catch (e) { /* stopped */ } } }); } };
+    return { prepare: () => prepare(false), stop: () => { stg.set(false); if (AC) ring.forEach((v, i) => { if (v && !v.dead) { v.dead = true; try { v.g.gain.setValueAtTime(v.vol, AC.currentTime); v.g.gain.linearRampToValueAtTime(0, AC.currentTime + 0.05); v.src.stop(AC.currentTime + 0.06); } catch (e) { /* stopped */ } } }); } };
   }
   // the instruments tab: drums, beats, bass, keys, guitar; one at a time
   const INSTS = [['drums', T('תופים')], ['beats', T('ביטים')], ['bass', T('בס')], ['keys', T('קלידים')], ['gtr', T('גיטרה')]];
@@ -8040,6 +8090,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     INSTS.forEach(([k]) => { $('play-' + (k === 'gtr' ? 'gtr' : k)).hidden = k !== instNow; });
     stopInst(instNow);
     ({ drums: openDrums, beats: openBeats, bass: openBass, keys: openKeys, gtr: openGtr })[instNow]();
+    stageIfSideways();
   }
   seg($('inst-pick'), INSTS, instNow, v => { instNow = v; try { localStorage.setItem('soniq-inst', v); } catch (e) { /* no storage */ } wake(); if (TU.mic) stopMic(); openInst(); });
   // a picture for each instrument, so the row reads like a set of instruments and not a list of words

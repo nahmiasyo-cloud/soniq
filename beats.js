@@ -603,7 +603,6 @@
     function onKey(e) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.defaultPrevented || !live()) return;
       const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      if (e.key === 'Escape' && root.classList.contains('is-full')) { setFull(false); return; }
       const i = KEYS.indexOf(e.code); if (i < 0) return;
       e.preventDefault(); hit(i, null);
     }
@@ -1076,23 +1075,7 @@
       est: lpEstimate(), calOff: lp.calOff, nudge: lp.nudge, cycles: lp.cycles.map(c => c.t), cleared: !!lp.cleared, text: loopText.textContent });
 
     /* ---------- full screen ---------- */
-    let back = null;
-    function setFull(on) {
-      root.classList.toggle('is-full', on); document.documentElement.classList.toggle('bt-locked', on);
-      full.setAttribute('aria-pressed', String(on)); full.querySelector('.bt-lbl').textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
-      if (on) {
-        back = document.activeElement;
-        const fe = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (fe) { try { const p = fe.call(root); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed */ } }
-        say(T('מסך מלא. Escape או הכפתור יוצאים.')); full.focus();
-      } else {
-        const ex = document.exitFullscreen || document.webkitExitFullscreen;
-        if (document.fullscreenElement || document.webkitFullscreenElement) { try { ex.call(document); } catch (e) { /* ignore */ } }
-        if (back && back.focus) back.focus();
-      }
-    }
-    full.addEventListener('click', () => setFull(!root.classList.contains('is-full')));
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
+    const stg = opt.stage(root, full, say);
 
     paintPads(); renderSeq(); paintPlay(); lpPaint();
 
@@ -1107,7 +1090,7 @@
     function stop() {
       halt(true); lpQuiet(); if (rec) endRec(true);
       if (lp.cleared) { lp.cleared = null; lpPaint(); }
-      if (root.classList.contains('is-full')) setFull(false);
+      stg.set(false);
       waiting = [];
       try { if (sess != null) { navigator.audioSession.type = sess; sess = null; } } catch (e) { /* not supported */ }
     }
