@@ -538,3 +538,4 @@ niq.teach@gmail.com.
 
 ## v90 (test copy, awaiting approval)
 - Backing tracks: organ, brass and electric piano in the high harmony part (and any harmony from G4 up) go through a darker filter (lowpass 2.3 kHz, -4 dB shelf) and play 28% quieter. Piano, guitars and the special styles (violin etc.) untouched. Yonatan: "all except the piano" were annoying.
+- v90 also: electric piano = jRhodes GM (CC0, Jeff Learman, from sfzinstruments/Discord-SFZ-GM-Bank; NOT the CC-BY-NC full jRhodes3d), brass = VSCO 2 CE trumpet+trombone+horn (CC0), darkened. Credits in licenses.html. Organ stays synthesized (no clean-licence Hammond found; VCSL has CC0 pipe/reed organ only).
