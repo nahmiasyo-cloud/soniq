@@ -365,7 +365,7 @@
       phones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
     };
-    const root = el('div', 'bt');
+    const root = el('div', 'bt'); root.dataset.kit = kit;  // each kit has its own room and its own machine
     // a touch screen gets full-size step buttons (the grid then scrolls sideways)
     if (navigator.maxTouchPoints > 0 || (window.matchMedia && matchMedia('(pointer: coarse)').matches)) root.classList.add('is-touch');
     const bar = el('div', 'bt-bar');
@@ -621,7 +621,7 @@
     });
     function setKit(k) {
       if (k === kit) return; if (rec) endRec(true);
-      kit = k; kits.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kit === k)));
+      kit = k; root.dataset.kit = k; kits.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kit === k)));
       paintPads(); renderSeq(); save(); prepare();
     }
 
