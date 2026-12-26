@@ -365,7 +365,7 @@
       phones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
     };
-    const root = el('div', 'bt');
+    const root = el('div', 'bt'); root.dataset.kit = kit;  // each kit has its own room and its own machine
     // a touch screen gets full-size step buttons (the grid then scrolls sideways)
     if (navigator.maxTouchPoints > 0 || (window.matchMedia && matchMedia('(pointer: coarse)').matches)) root.classList.add('is-touch');
     const bar = el('div', 'bt-bar');
@@ -603,7 +603,6 @@
     function onKey(e) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.defaultPrevented || !live()) return;
       const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-      if (e.key === 'Escape' && root.classList.contains('is-full')) { setFull(false); return; }
       const i = KEYS.indexOf(e.code); if (i < 0) return;
       e.preventDefault(); hit(i, null);
     }
@@ -622,7 +621,7 @@
     });
     function setKit(k) {
       if (k === kit) return; if (rec) endRec(true);
-      kit = k; kits.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kit === k)));
+      kit = k; root.dataset.kit = k; kits.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kit === k)));
       paintPads(); renderSeq(); save(); prepare();
     }
 
@@ -1076,23 +1075,7 @@
       est: lpEstimate(), calOff: lp.calOff, nudge: lp.nudge, cycles: lp.cycles.map(c => c.t), cleared: !!lp.cleared, text: loopText.textContent });
 
     /* ---------- full screen ---------- */
-    let back = null;
-    function setFull(on) {
-      root.classList.toggle('is-full', on); document.documentElement.classList.toggle('bt-locked', on);
-      full.setAttribute('aria-pressed', String(on)); full.querySelector('.bt-lbl').textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
-      if (on) {
-        back = document.activeElement;
-        const fe = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (fe) { try { const p = fe.call(root); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed */ } }
-        say(T('מסך מלא. Escape או הכפתור יוצאים.')); full.focus();
-      } else {
-        const ex = document.exitFullscreen || document.webkitExitFullscreen;
-        if (document.fullscreenElement || document.webkitFullscreenElement) { try { ex.call(document); } catch (e) { /* ignore */ } }
-        if (back && back.focus) back.focus();
-      }
-    }
-    full.addEventListener('click', () => setFull(!root.classList.contains('is-full')));
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
+    const stg = opt.stage(root, full, say);
 
     paintPads(); renderSeq(); paintPlay(); lpPaint();
 
@@ -1107,7 +1090,7 @@
     function stop() {
       halt(true); lpQuiet(); if (rec) endRec(true);
       if (lp.cleared) { lp.cleared = null; lpPaint(); }
-      if (root.classList.contains('is-full')) setFull(false);
+      stg.set(false);
       waiting = [];
       try { if (sess != null) { navigator.audioSession.type = sess; sess = null; } } catch (e) { /* not supported */ }
     }
