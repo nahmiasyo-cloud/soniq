@@ -7132,7 +7132,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v85' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v86' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
   }
@@ -7153,11 +7153,11 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   { let taps = [];
     $('tg').addEventListener('click', () => { const t = performance.now(); taps = taps.filter(x => t - x < 2500); taps.push(t);
       if (taps.length < 5) return; taps = []; TU.dbg = !TU.dbg; try { localStorage.setItem('soniq-debug', TU.dbg ? '1' : '0'); } catch (e) { /* private mode */ }
-      const el = $('tu-debug'); if (!TU.dbg) el.hidden = true; else { el.hidden = false; el.textContent = 'v85 · ' + (standalone() ? 'app' : 'site') + (TU.mic ? '' : ' · mic off'); } }); }
+      const el = $('tu-debug'); if (!TU.dbg) el.hidden = true; else { el.hidden = false; el.textContent = 'v86 · ' + (standalone() ? 'app' : 'site') + (TU.mic ? '' : ' · mic off'); } }); }
   function tuDebug(M) {
     const el = $('tu-debug'); el.hidden = false;
     const st = M.track && M.track.getSettings ? M.track.getSettings() : {};
-    el.textContent = 'v85 ' + (standalone() ? 'app' : 'site') + ' · ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz' +
+    el.textContent = 'v86 ' + (standalone() ? 'app' : 'site') + ' · ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz' +
       ' · session ' + (AS ? AS.type : '-') + ' · rms ' + (TU.rms || 0).toFixed(4) + ' floor ' + TU.floor.toFixed(4) + ' · f ' + (TU.smooth ? TU.smooth.toFixed(1) : '-') + ' · restarts ' + (TU.restarts || 0);
   }
   function checkTuned(c) {
@@ -7206,7 +7206,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       S.lastData = performance.now(); return S;
     } catch (e) { S.close(); throw e; }
   }
-  const micWanted = () => /tools/.test(location.hash) && $('tool-inst').hidden && $('tool-voice').hidden;
+  // ask the screen itself, never the address: a normal launch shows the tuner with no #tools in the address
+  // (up to v85 that made every start close the microphone again, silently, until the player had moved between tabs)
+  const micWanted = () => !$('view-tools').hidden && $('tool-inst').hidden && $('tool-voice').hidden;
   async function startNativeMic(again) {
     TU.starting = true; TU.keep = null; tlog('start native' + (again ? ' again' : ''));
     let S = null;
@@ -7214,7 +7216,11 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       S = await nativeSource({ attempt: again ? TU.tries || 0 : 0 });
       tlog('mic open ' + Math.round(performance.now() - TU.startedAt) + 'ms · native ' + S.ac.sampleRate + 'Hz');
       if (TU.mic) { S.close(true); return; }  // a later start already won
-      if (!micWanted() || document.hidden) { S.close(); return; }
+      if (!micWanted() || document.hidden) {
+        tlog('closed · ' + (document.hidden ? 'app in the background' : 'tuner not on screen'));
+        if (document.hidden) { SET.mic = true; saveSettings(); }  // allowed and asked for: listen on return
+        S.close(); return;
+      }
       S.buf = new Float32Array(8192); S.timer = setInterval(listenTick, 40); TU.mic = S;
       TU.floor = 0.0008; SET.mic = true; saveSettings();
       $('tg-mic').setAttribute('aria-pressed', 'true'); showGauge(null);
@@ -7258,7 +7264,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ } }
       tlog('mic open ' + Math.round(performance.now() - TU.startedAt) + 'ms · ctx ' + ac.state);
       if (TU.mic) { stream.getTracks().forEach(t => t.stop()); if (ac !== TU.mic.ac) { try { ac.close(); } catch (e) { /* gone */ } } return; }  // a later start already won
-      if (!micWanted()) { stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) { /* gone */ } setSession(idleSession()); return; }
+      if (!micWanted()) { tlog('closed · tuner not on screen'); stream.getTracks().forEach(t => t.stop()); try { ac.close(); } catch (e) { /* gone */ } setSession(idleSession()); return; }
       let src;
       try { src = ac.createMediaStreamSource(stream); }
       catch (e) { tlog('engine refused the stream ' + (e && e.name)); try { ac.close(); } catch (er) { /* gone */ } ac = new C(); src = ac.createMediaStreamSource(stream); }  // made at another sample rate
@@ -7420,7 +7426,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (!TU.loop && refStop) refStop(); else if (TU.loop) refTone(tuning[2][TU.sel], true);
     say(TU.loop ? T('צליל רציף: הצליל ממשיך עד שעוצרים.') : T('הצליל הרציף נעצר.'), true);
   });
-  window.addEventListener('hashchange', () => { if (!/tools/.test(location.hash)) { stopInst(); stopMic(); if (voice) voice.stop(); if (TU.loop && refStop) refStop(); } });
+  window.addEventListener('hashchange', () => { if ($('view-tools').hidden) { stopInst(); stopMic(); if (voice) voice.stop(); if (TU.loop && refStop) refStop(); } });
   const tunSel = $('tuner-tunings');
   // first the instrument (guitar, bass, chromatic for any instrument, then the rest by family), then only that instrument's tunings
   // each family shows its own headstock: six small pegs for a guitar, four big keys for a bass, a violin's scroll and bow,
