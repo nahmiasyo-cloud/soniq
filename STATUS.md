@@ -535,3 +535,6 @@ niq.teach@gmail.com.
 - לא לשים שמות של אמנים על כפתורים. שמות כאלה מופיעים רק כהקשר היסטורי.
 - לא להשתמש בגיטרה חשמלית שמנגנת תו בודד.
 - לא להשתמש בסאונדים סינתטיים כלליים בסגנונות האלקטרוניים.
+
+## v90 (test copy, awaiting approval)
+- Backing tracks: organ, brass and electric piano in the high harmony part (and any harmony from G4 up) go through a darker filter (lowpass 2.3 kHz, -4 dB shelf) and play 28% quieter. Piano, guitars and the special styles (violin etc.) untouched. Yonatan: "all except the piano" were annoying.

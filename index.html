@@ -4870,6 +4870,14 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // a spring tank: noise that decays over two seconds, fed back through a short delay so it "drips" and boings,
   // band-limited like the real springs (no deep lows, no airy highs)
   let SPRING = null;
+  const SOFT_SF = new Set(['drawbar_organ', 'brass_section', 'electric_piano_1']);
+  let SOFT = null;
+  function softBus(dest) {
+    if (SOFT && SOFT.dest === dest) return SOFT.input;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2300; lp.Q.value = 0.5;
+    const sh = AC.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 1200; sh.gain.value = -4;
+    lp.connect(sh); sh.connect(dest); SOFT = { dest, input: lp }; return lp;
+  }
   function springBus(dest) {
     if (SPRING && SPRING.dest === dest) return SPRING.input;
     const sr = AC.sampleRate, L = Math.floor(sr * 2.2), ir = AC.createBuffer(2, L, sr), tap = Math.floor(sr * 0.031);
@@ -6107,7 +6115,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           let vo = voicing(ch, c);
           if (c.arp) { const seq = c.order ? c.order.map(k => vo[k % vo.length]) : vo.concat(vo.length > 1 ? [vo[0] + 12] : []); vo = [seq[J.step % seq.length]]; }
           if (c.amp && SET.rockGtr === 'amp') { ampChord(c.arp ? vo : powerOf(ch, vo), t, dur * beatLen, vol * 1.6, B.comp, part); return; }
-          const out = c.spring ? springBus(B.comp) : B.comp;
+          // v90: organ, brass and electric piano up high sounded harsh and too close: a darker filter and a step back in level
+          const soft = SOFT_SF.has(c.sf) && (part === 'comp2' || c.lo >= 60);
+          const out = soft ? softBus(B.comp) : c.spring ? springBus(B.comp) : B.comp;
+          if (soft) vol *= 0.72;
           const hit = (tt, v) => vo.forEach((m, i) => {
             const n = vo.length, top = n > 1 && i === n - 1 ? 1.07 : 1, vv = v * top * (0.9 + Math.random() * 0.14);
             const at = tt + (c.strum ? i * 0.012 : 0) + (Math.random() - 0.5) * 0.008 + (c.strum ? 0 : i * 0.002);
@@ -7279,7 +7290,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v89' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v90' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
