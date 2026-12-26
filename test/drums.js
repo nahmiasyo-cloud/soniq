@@ -76,7 +76,7 @@
   }
 
   function mount(host, opt) {
-    const T = opt.T || (s => s), audio = opt.audio, src = opt.src || '../sounds/drum-pad-mp3.js';
+    const T = opt.T || (s => s), audio = opt.audio, src = opt.src || 'sounds/drum-pad-mp3.js';
     // side of the kit: 1 = right-handed (hi-hat on the left), -1 = left-handed (mirrored). Saved on this device
     let side = opt.lefty ? -1 : 1;
     try { const v = localStorage.getItem('soniq-drums-side'); if (v === 'left') side = -1; else if (v === 'right') side = 1; } catch (e) { /* no storage */ }

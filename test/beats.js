@@ -22,12 +22,12 @@
   const KEYS = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'Digit1', 'Digit2', 'Digit3', 'Digit4'];
   const keyLabel = code => code.replace(/Key|Digit/, '');
   const KITS = {
-    hiphop: { name: 'היפ-הופ', src: '../sounds/beats-hiphop-mp3.js', pads: [
+    hiphop: { name: 'היפ-הופ', src: 'sounds/beats-hiphop-mp3.js', pads: [
       ['kick', 'קיק'], ['snare', 'סנר'], ['chh', 'הייהט סגור'], ['ohh', 'הייהט פתוח'],
       ['808', '808'], ['clap', 'קלאפ'], ['rim', 'רים'], ['snap', 'נקישת אצבעות'],
       ['kick2', 'קיק 2'], ['snare2', 'סנר 2'], ['shaker', 'שייקר'], ['tamb', 'טמבורין'],
       ['crash', 'קראש'], ['cowbell', 'קאובל'], ['scratch', "סקרץ'"], ['spin', 'סיבוב תקליט']] },
-    electro: { name: 'אלקטרוני', src: '../sounds/beats-electro-mp3.js', pads: [
+    electro: { name: 'אלקטרוני', src: 'sounds/beats-electro-mp3.js', pads: [
       ['kick', 'קיק'], ['snare', 'סנר'], ['chh', 'הייהט סגור'], ['ohh', 'הייהט פתוח'],
       ['808', '808'], ['clap', 'קלאפ'], ['rim', 'רים'], ['kick2', 'קיק 2'],
       ['tom', 'טום'], ['cowbell', 'קאובל'], ['cymbal', 'מצילה'], ['blip', 'בליפ'],
