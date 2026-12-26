@@ -129,6 +129,8 @@ const PRECACHE = [
  "brand/waves-wide.webp",
  "sounds/vcsl_grand_piano-mp3.js",
  "sounds/rhodes-mp3.js",
+ "sounds/organ_farfisa-mp3.js",
+ "sounds/organ_psych-mp3.js",
  "sounds/brass_vsco-mp3.js",
  "sounds/hand-drums-mp3.js",
  "sounds/drum-kit-mp3.js",
