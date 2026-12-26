@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt cryptography requests
-      - run: python tools/asc_testflight.py
+      - run: if [ "$ACTION" = listing-status ]; then python tools/asc_listing.py; else python tools/asc_testflight.py; fi
         env:
           ACTION: ${{ inputs.action || 'status' }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
