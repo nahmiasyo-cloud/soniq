@@ -1453,14 +1453,46 @@ html.dk-locked, html.dk-locked body { overflow: hidden; }
 html.bt-locked, html.bt-locked body { overflow: hidden; }
 .bt.is-full { position: fixed; inset: 0; z-index: 2000; overflow: auto; background: var(--bg); padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 .bt.is-full .bt-tip { display: none; }
-@media (orientation: landscape) {
-  .bt.is-full .bt-body { grid-template-columns: min(46vw, calc(100dvh - 72px)) minmax(0, 1fr); align-items: start; gap: var(--s3); }
-  .bt.is-full .bt-padbox { grid-column: 1; grid-row: 1 / span 4; position: sticky; top: 0; }
-  .bt.is-full .bt-pads { max-width: none; }
-  .bt.is-full .bt-ctl, .bt.is-full .bt-views, .bt.is-full .bt-looper, .bt.is-full .bt-seqbox, .bt.is-full .bt-sampler { grid-column: 2; }
-  .bt.is-full .bt-ctl { grid-row: 1; }
-  .bt.is-full .bt-views { grid-row: 2; }
-  .bt.is-full .bt-looper, .bt.is-full .bt-seqbox, .bt.is-full .bt-sampler { grid-row: 3; }
+/* sideways: the step grid is the big thing. Left column: kit, pads, the three tools. Right: the controls in one thin row
+   (icon buttons keep their names for screen readers) and the step grid filling all the space under it */
+@media (orientation: landscape) and (max-height: 600px) {
+  .bt.is-full { display: grid; grid-template: auto auto auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 6px 10px; overflow: hidden; }
+  .bt.is-full .bt-body { display: contents; }
+  .bt.is-full .bt-bar { grid-area: 1 / 1; margin: 0; flex-wrap: nowrap; gap: 6px; }
+  .bt.is-full .bt-full { width: 44px; padding: 0; justify-content: center; }
+  .bt.is-full .bt-full .bt-lbl, .bt.is-full .bt-ctl .bt-btn .bt-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bt.is-full .bt-ctl { grid-area: 1 / 2; display: flex; flex-wrap: wrap; row-gap: 4px; align-items: center; gap: 10px; padding: 0 8px; min-width: 0; }
+  .bt.is-full .bt-transport { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .bt.is-full .bt-ctl .bt-btn { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .bt.is-full[data-kit] .bt-field { flex: 1 1 150px; min-width: 150px; grid-template-columns: auto minmax(56px, 1fr) auto; gap: 6px; }
+  .bt.is-full .bt-flabel { font-size: 13px; }
+  .bt.is-full .bt-field input[type="range"] { min-width: 0; }
+  .bt.is-full[data-kit] .bt-out { min-width: 0; padding: 4px 5px; font-size: 12px; }
+  .bt.is-full .bt-lock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bt.is-full .bt-padbox { grid-area: 2 / 1; position: static; }
+  .bt.is-full .bt-pads { --pz: max(34px, min(48px, calc((100dvh - 246px) / 4))); width: auto; max-width: none; grid-template-columns: repeat(4, var(--pz)); gap: 6px; padding: 8px; }
+  .bt.is-full.few .bt-pads { --pz: 50px; }
+  .bt.is-full[data-kit] .bt-kits button, .bt.is-full .bt-more, .bt.is-full .bt-views button { min-height: 40px; padding-inline: 10px; font-size: 13px; }
+  .bt.is-full .bt-padbox { gap: 4px; }
+  .bt.is-full .bt-pad { width: var(--pz); min-width: 0; min-height: 0; }
+  .bt[data-kit].is-full .bt-name { font-size: 10px; bottom: 7%; }
+  .bt.is-full .bt-pad::before { height: 3px; }
+  .bt.is-full .bt-views { grid-area: 3 / 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .bt.is-full .bt-views button { padding-inline: 4px; font-size: 13px; }
+  .bt.is-full .bt-seqbox, .bt.is-full .bt-looper, .bt.is-full .bt-sampler { grid-area: 2 / 2 / 5 / 3; min-height: 0; overflow: auto; margin: 0; }
+  .bt.is-full .bt-seqbox { display: flex; flex-direction: column; overflow: hidden; }
+  .bt.is-full .bt-seqbox[hidden] { display: none; }
+  .bt.is-full .bt-seqbox > .bt-h, .bt.is-full .bt-seqbox > .bt-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bt.is-full .bt-seqwrap { flex: 1; min-height: 0; margin: 0; padding: 4px; overflow: auto; }
+  /* each sound gets two lines of eight steps (bar 1-8 above 9-16), so a step is as wide as a thumb */
+  .bt.is-full .bt-seq { min-height: 100%; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .bt.is-full .bt-row { flex: 1 0 auto; grid-template-columns: 56px repeat(8, minmax(0, 1fr)); grid-auto-rows: minmax(40px, 1fr); gap: 3px; }
+  .bt.is-full .bt-nums { flex: none; display: grid; grid-auto-rows: 15px; }
+  .bt.is-full .bt-nums .bt-num:nth-child(n+10) { display: none; }
+  .bt.is-full .bt-rowname { grid-row: span 2; grid-column: 1; position: static; padding: 0 4px; font-size: 12px; }
+  .bt.is-full .bt-nums .bt-rowname { grid-row: auto; }
+  .bt.is-full .bt-step { min-height: 0; height: 100%; border-radius: 5px; }
+  .bt.is-full .bt-step:nth-child(n+10) { margin-top: 0; }
 }
 /* ---------- the instruments' own looks (v88): directions made in Higgsfield, pieces rendered in 3D (tools/render), text and touch in real code ---------- */
 /* sampler: a worn machine in front of a New York brick wall, or black steel in a Berlin club. Same layout, same buttons. */
@@ -1518,7 +1550,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .bt[data-kit] .bt-name { z-index: 1; bottom: 11%; inset-inline: 7%; padding: 2px 2px; line-height: 1.12; font-weight: 700; font-size: clamp(11px, 2.9cqw, 14px); overflow-wrap: normal; }
 /* sideways on a phone the machine takes half the screen, so eight pads are big enough for thumbs */
 @media (orientation: landscape) and (max-height: 500px) {
-  .bt.is-full.few .bt-body { grid-template-columns: 50vw minmax(0, 1fr); }
   .bt[data-kit].is-full .bt-name { font-size: 12px; }
   .bt[data-kit].is-full .bt-pads { gap: 9px; padding: 11px 11px 14px; }
 }
@@ -7248,7 +7279,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v88' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v89' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
@@ -7270,11 +7301,11 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   { let taps = [];
     $('tg').addEventListener('click', () => { const t = performance.now(); taps = taps.filter(x => t - x < 2500); taps.push(t);
       if (taps.length < 5) return; taps = []; TU.dbg = !TU.dbg; try { localStorage.setItem('soniq-debug', TU.dbg ? '1' : '0'); } catch (e) { /* private mode */ }
-      const el = $('tu-debug'); if (!TU.dbg) el.hidden = true; else { el.hidden = false; el.textContent = 'v88 · ' + (standalone() ? 'app' : 'site') + (TU.mic ? '' : ' · mic off'); } }); }
+      const el = $('tu-debug'); if (!TU.dbg) el.hidden = true; else { el.hidden = false; el.textContent = 'v89 · ' + (standalone() ? 'app' : 'site') + (TU.mic ? '' : ' · mic off'); } }); }
   function tuDebug(M) {
     const el = $('tu-debug'); el.hidden = false;
     const st = M.track && M.track.getSettings ? M.track.getSettings() : {};
-    el.textContent = 'v88 ' + (standalone() ? 'app' : 'site') + ' · ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz' +
+    el.textContent = 'v89 ' + (standalone() ? 'app' : 'site') + ' · ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz' +
       ' · session ' + (AS ? AS.type : '-') + ' · rms ' + (TU.rms || 0).toFixed(4) + ' floor ' + TU.floor.toFixed(4) + ' · f ' + (TU.smooth ? TU.smooth.toFixed(1) : '-') + ' · restarts ' + (TU.restarts || 0);
   }
   function checkTuned(c) {
