@@ -1263,6 +1263,11 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .dk-badge { position: absolute; inset-inline: 0; top: 17%; display: grid; justify-items: center; gap: .3cqw; pointer-events: none; opacity: .86; }
 .dk-logo { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 700; font-size: 4.2cqw; line-height: 1; color: #5a1216; letter-spacing: .01em; }
 .dk-est { font: 700 .95cqw/1 var(--font-mono); letter-spacing: .3em; color: #5a1216; }
+/* v88: the kit shows no words but the logo on the bass drum (Yonatan). Names stay for screen readers (aria-label);
+   the key letters appear only while the keyboard is on the kit */
+.dk-name { display: none !important; }
+.dk-key { display: none !important; }
+.dk-stage:has(.dk-pad:focus-visible) .dk-pad:not(.dk-pedal) .dk-key { display: block !important; }
 /* names and keys */
 .dk-name { position: absolute; inset-inline: 0; bottom: 16%; margin-inline: auto; width: max-content; max-width: 92%; padding: .15em .55em; border-radius: 999px;
   background: rgba(14, 9, 18, .72); font-size: clamp(11px, 1.45cqw, 16px); font-weight: 600; line-height: 1.3; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
