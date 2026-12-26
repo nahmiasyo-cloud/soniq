@@ -9,18 +9,19 @@
    mount(host, { audio, dest, T }) — audio() returns the app's AudioContext, dest() the node to play into. */
 (function () {
   'use strict';
-  // x, y: centre in % of the stage; d: diameter in % of the stage width. The stage is 2:1.
+  // the kit is one rendered picture (tools/render/drums.py). x, y: centre of each playable head or cymbal in % of the stage,
+  // w, h: its size, as the renderer measured it. The stage is 2:1.
   const PADS = [
-    { id: 'hh-open',   name: 'הייהט פתוח', kind: 'cym', x: 8,  y: 26, d: 13, key: 'KeyQ', pan: -0.4 },
-    { id: 'crash',     name: 'קראש',       kind: 'cym', x: 25, y: 20, d: 18, key: 'KeyW', pan: -0.3 },
-    { id: 'tom-hi',    name: 'טום גבוה',   kind: 'drum', x: 43, y: 24, d: 14, key: 'KeyE', pan: -0.1 },
-    { id: 'tom-mid',   name: 'טום אמצעי',  kind: 'drum', x: 59, y: 24, d: 15, key: 'KeyR', pan: 0.1 },
-    { id: 'ride',      name: 'רייד',       kind: 'cym', x: 83, y: 26, d: 22, key: 'KeyT', pan: 0.35, bell: 0.3 },
-    { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 11, y: 66, d: 16, key: 'KeyA', pan: -0.4, hat: true },
-    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 31, y: 64, d: 17, key: 'KeyS', pan: -0.12, rim: 0.82 },
-    { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 52, y: 77, d: 22, key: 'KeyB', pan: 0, alt: 'KeyV' },
-    { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 78, y: 70, d: 20, key: 'KeyF', pan: 0.28 },
-    { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 11, y: 92, d: 12, key: 'KeyZ', pan: -0.4, hat: true }
+    { id: 'hh-open',   name: 'הייהט פתוח', kind: 'cym', x: 8.6, y: 25.0, w: 13.55, h: 25.03, key: 'KeyQ', pan: -0.4 },
+    { id: 'crash',     name: 'קראש',       kind: 'cym', x: 25.2, y: 20.5, w: 18.5, h: 34.48, key: 'KeyW', pan: -0.3 },
+    { id: 'tom-hi',    name: 'טום גבוה',   kind: 'drum', x: 42.6, y: 22.63, w: 14.6, h: 26.67, key: 'KeyE', pan: -0.1 },
+    { id: 'tom-mid',   name: 'טום אמצעי',  kind: 'drum', x: 59.6, y: 23.0, w: 15.8, h: 28.87, key: 'KeyR', pan: 0.1 },
+    { id: 'ride',      name: 'רייד',       kind: 'cym', x: 82.6, y: 25.5, w: 22.33, h: 41.98, key: 'KeyT', pan: 0.35, bell: 0.3 },
+    { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 10.6, y: 63.01, w: 16.6, h: 29.58, key: 'KeyA', pan: -0.4, hat: true },
+    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 29.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.82 },
+    { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 51.2, y: 76.88, w: 23.5, h: 42.24, key: 'KeyB', pan: 0, alt: 'KeyV' },
+    { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 79.6, y: 68.42, w: 20.6, h: 36.71, key: 'KeyF', pan: 0.28 },
+    { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 10.6, y: 91.5, w: 12.6, h: 8.6, key: 'KeyZ', pan: -0.4, hat: true }
   ];
   const keyLabel = code => code.replace('Key', '');
   // decode order: the drums a first tap is most likely to land on, loud layer before soft
@@ -168,19 +169,19 @@
     const root = el('div', 'dk');
     const stage = el('div', 'dk-stage'); stage.setAttribute('dir', 'ltr'); stage.setAttribute('role', 'group'); stage.setAttribute('aria-label', T('מערכת תופים'));
     const btns = {};
+    const photo = el('span', 'dk-photo'); photo.setAttribute('aria-hidden', 'true'); stage.appendChild(photo);
     PADS.forEach(p => {
       const b = el('button', 'dk-pad dk-' + p.kind + ' dk-' + p.id);
       b.type = 'button'; b.dataset.pad = p.id;
-      place(b, p); b.style.top = 'calc(' + p.y + '% - ' + (p.kind === 'pedal' ? p.d / 5 : p.d / 2) + 'cqw)'; b.style.width = p.d + '%';
+      place(b, p); b.style.top = (p.y - p.h / 2) + '%'; b.style.width = p.w + '%'; b.style.height = p.h + '%';
       b.setAttribute('aria-label', T(p.name) + ', ' + T('מקש') + ' ' + keyLabel(p.key));
       b.setAttribute('aria-keyshortcuts', keyLabel(p.key));
       const face = el('span', 'dk-face'); face.setAttribute('aria-hidden', 'true');
-      // drawn in layers: wrap, lugs, chrome hoop, coated head (cymbals: bronze and a bell)
-      if (p.kind === 'drum' || p.kind === 'kick') ['dk-shell', 'dk-lugs', 'dk-hoop', 'dk-head'].forEach(c => face.appendChild(el('span', c)));
-      if (p.kind === 'kick') { const badge = el('span', 'dk-badge'); badge.innerHTML = '<span class="dk-logo">Klivox</span><span class="dk-est">DRUM CO. · 2026</span>'; face.querySelector('.dk-head').appendChild(badge); }
-      if (p.id === 'snare') face.querySelector('.dk-head').appendChild(el('span', 'dk-wires'));
-      if (p.bell) face.appendChild(el('span', 'dk-bell'));
+      // a copy of the same spot of the picture: a cymbal swings, a head lights up where it was hit
+      const skin = el('span', 'dk-skin'); skin.style.backgroundPosition = (-(p.x - p.w / 2)) + 'cqw ' + (-(p.y - p.h / 2) / 2) + 'cqw'; face.appendChild(skin);
+      face.appendChild(el('span', 'dk-glow'));
       b.appendChild(face);
+      if (p.kind === 'kick') { const badge = el('span', 'dk-badge'); badge.setAttribute('aria-hidden', 'true'); badge.innerHTML = '<span class="dk-logo">Klivox</span><span class="dk-est">DRUM CO.</span>'; b.appendChild(badge); }
       const lab = el('span', 'dk-name'); lab.setAttribute('aria-hidden', 'true'); lab.textContent = T(p.name); b.appendChild(lab);
       const kb = el('span', 'dk-key'); kb.setAttribute('aria-hidden', 'true'); kb.textContent = keyLabel(p.key); b.appendChild(kb);
       stage.appendChild(b); btns[p.id] = b;
@@ -197,7 +198,7 @@
     const flip = el('button', 'dk-side'); flip.type = 'button';
     flip.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h12l-3-3M17 17H5l3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
     function setSide(v, announce) {
-      side = v; flip.setAttribute('aria-pressed', String(v < 0));
+      side = v; stage.classList.toggle('is-lefty', v < 0); flip.setAttribute('aria-pressed', String(v < 0));
       flip.querySelector('span').textContent = T('מערכת לשמאליים');
       PADS.forEach(p => place(btns[p.id], p));
       if (ac && outs) PADS.forEach(p => { const o = outs[p.id]; if (o && o.pan) o.pan.setValueAtTime(side * p.pan, ac.currentTime); });
@@ -205,15 +206,15 @@
       if (announce) say(v < 0 ? T('המערכת הפוכה: הייהט מימין.') : T('המערכת רגילה: הייהט משמאל.'));
     }
     flip.addEventListener('click', () => setSide(-side, true));
-    // the wrap of the shells: three vintage finishes, remembered on this device
-    const FIN = [['oyster', T('צדפה שחורה')], ['champagne', T('שמפניה מנצנצת')], ['marine', T('פנינה לבנה')]];
-    let fin = 'oyster'; try { const v = localStorage.getItem('soniq-drums-finish'); if (FIN.some(x => x[0] === v)) fin = v; } catch (e) { /* no storage */ }
+    // the wrap of the shells: four vintage finishes, each a render of its own (loaded when chosen), remembered on this device
+    const FIN = [['red', T('אדום נוצץ')], ['oyster', T('צדפה שחורה')], ['champagne', T('שמפניה מנצנצת')], ['pearl', T('פנינה לבנה')]];
+    let fin = 'red'; try { const v = localStorage.getItem('klivox-drums-finish'); if (FIN.some(x => x[0] === v)) fin = v; } catch (e) { /* no storage */ }
     const finBtn = el('button', 'dk-side'); finBtn.type = 'button';
     finBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span></span>';
     function setFin(v, announce) {
       fin = v; stage.dataset.finish = v; const name = FIN.find(x => x[0] === v)[1];
       finBtn.querySelector('span').textContent = T('גימור') + ': ' + name;
-      try { localStorage.setItem('soniq-drums-finish', v); } catch (e) { /* no storage */ }
+      try { localStorage.setItem('klivox-drums-finish', v); } catch (e) { /* no storage */ }
       if (announce) say(T('גימור') + ': ' + name);
     }
     finBtn.addEventListener('click', () => { const i = FIN.findIndex(x => x[0] === fin); setFin(FIN[(i + 1) % FIN.length][0], true); });
@@ -221,7 +222,7 @@
     bar.appendChild(full); bar.appendChild(flip); bar.appendChild(finBtn); root.appendChild(bar); root.appendChild(tip); root.appendChild(status);
     host.appendChild(root);
 
-    function place(b, p) { const x = side < 0 ? 100 - p.x : p.x; b.style.left = (x - p.d / 2) + '%'; }
+    function place(b, p) { const x = side < 0 ? 100 - p.x : p.x; b.style.left = (x - p.w / 2) + '%'; }
     function el(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function flash(p) {
@@ -239,8 +240,9 @@
       const b = e.target.closest('.dk-pad'); if (!b || e.button !== 0) return; // left button, finger or pen tip only
       e.preventDefault(); mark();
       const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      // a circle stays a circle when the stage is turned, so the distance works in every orientation
-      const dist = Math.min(1, Math.hypot(e.clientX - cx, e.clientY - cy) / (Math.max(r.width, r.height) / 2));
+      // seen from the stool a round head is a slightly flat circle; measured by its own width and height it works in every orientation
+      const dist = Math.min(1, Math.hypot((e.clientX - cx) / (r.width / 2), (e.clientY - cy) / (r.height / 2)));
+      b.style.setProperty('--hx', e.offsetX + 'px'); b.style.setProperty('--hy', e.offsetY + 'px');
       hit(byId(b.dataset.pad), dist);
     });
     // a long press ends long after it began: count from the lift too, so its click is still known as the same hit
