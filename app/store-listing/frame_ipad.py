@@ -1,0 +1,25 @@
+import asyncio
+from playwright.async_api import async_playwright
+CAP={'he':['טיונר מדויק לכל כלי','מפת צוואר לגיטרה ולבס','אימון שמיעה בחמש רמות','ג׳אם בעשרות סגנונות','כלים לנגינה במסך'],
+     'en':['A precise tuner for any instrument','Fretboard map for guitar and bass','Ear training in five levels','Jam in dozens of styles','Playable instruments']}
+NAMES=['1tuner','2map','3practice','4jam','5inst']
+F='file:///tmp/k/fonts/'
+HTML='''<html dir="%s"><head><style>
+@font-face{font-family:H;src:url(%sheebo-400-700-hebrew.woff);font-weight:400 700}
+@font-face{font-family:O;src:url(%soutfit-500-700-latin.woff);font-weight:500 700}
+html,body{margin:0;width:2752px;height:2064px;overflow:hidden}
+body{background:radial-gradient(120%% 60%% at 50%% 0%%,#3A2560 0%%,#1A1120 55%%,#0B0711 100%%);display:flex;flex-direction:column;align-items:center}
+h1{font-family:O,H,sans-serif;font-weight:700;color:#F6E7D4;font-size:%dpx;line-height:1.15;text-align:center;margin:80px 90px 64px;letter-spacing:-.5px;white-space:nowrap}
+h1 span{color:#C4A8FF}
+img{width:2300px;border-radius:48px;box-shadow:0 0 0 6px #3A2A44,0 40px 120px rgba(0,0,0,.6)}
+</style></head><body><h1>%s</h1><img src="file:///tmp/shots/p-%s-%s.png"></body></html>'''
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch();pg=await b.new_page(viewport={'width':2752,'height':2064})
+    for lang in ['he','en']:
+      for i,n in enumerate(NAMES):
+        open('/tmp/shots/f.html','w').write(HTML%('rtl' if lang=='he' else 'ltr',F,F,124 if lang=='he' else 108,CAP[lang][i],lang,n))
+        await pg.goto('file:///tmp/shots/f.html');await pg.wait_for_timeout(300)
+        await pg.screenshot(path=f'/tmp/store/iPad-{lang}-{i+1}.png')
+    await b.close()
+asyncio.run(main())

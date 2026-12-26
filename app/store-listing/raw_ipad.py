@@ -1,0 +1,27 @@
+import asyncio,sys
+from playwright.async_api import async_playwright
+lang=sys.argv[1]
+async def esc(pg):
+  for _ in range(2): await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
+    ctx=await b.new_context(viewport={'width':1376,'height':1032},device_scale_factor=2,has_touch=True,is_mobile=True,permissions=['microphone'])
+    await ctx.add_init_script('window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:()=>false,Plugins:{}}')
+    await ctx.add_init_script("try{localStorage.setItem('mapat-settings',JSON.stringify({lang:'%s',level:'intermediate',onboarded:true}))}catch(e){}"%lang)
+    pg=await ctx.new_page()
+    async def go(v):
+      await pg.goto('http://localhost:8766/index.html#'+v);await pg.wait_for_timeout(1500);await esc(pg)
+    await go('tools'); await pg.screenshot(path=f'/tmp/shots/p-{lang}-1tuner.png')
+    await go('map')
+    await pg.evaluate("()=>{const x=document.getElementById('first-hint-x');if(x)x.click();window.scrollTo(0,0);document.activeElement&&document.activeElement.blur()}")
+    await pg.wait_for_timeout(400); await pg.screenshot(path=f'/tmp/shots/p-{lang}-2map.png')
+    await go('practice'); await pg.screenshot(path=f'/tmp/shots/p-{lang}-3practice.png')
+    await go('jam'); await pg.click('#jstyle-btn'); await pg.wait_for_timeout(1200)
+    await pg.screenshot(path=f'/tmp/shots/p-{lang}-4jam.png')
+    await go('tools')
+    tabs=pg.locator('#tools-tabs button'); n=await tabs.count()
+    await tabs.nth(n-1).click(); await pg.wait_for_timeout(1200); await pg.evaluate('()=>window.scrollTo(0,0)')
+    await pg.screenshot(path=f'/tmp/shots/p-{lang}-5inst.png')
+    await b.close()
+asyncio.run(main())

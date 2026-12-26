@@ -6249,6 +6249,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // a pasted YouTube link plays inside the app; anything else is a search on YouTube
   const ytId = text => { const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/.exec(text); return m ? m[1] : null; };
   const ytPlayer = $('yt-player');
+  const NATIVE_APP = (() => { try { return !!window.Capacitor.isNativePlatform(); } catch (e) { return false; } })();
+  if (NATIVE_APP) ytIn.placeholder = T('חיפוש ביוטיוב');
   function playYT(id) {
     ytPlayer.textContent = '';
     const frame = h('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0', title: T('נגן יוטיוב'),
@@ -6260,8 +6262,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   $('yt-form').addEventListener('submit', e => {
     e.preventDefault();
     const q = ytIn.value.trim(); if (!q) { ytIn.focus(); return; }
-    const id = ytId(q); if (id) { playYT(id); return; }
-    const a = h('a', { href: ytUrl(q), target: '_blank', rel: 'noopener' }); document.body.appendChild(a); a.click(); a.remove();
+    // in the store app a pasted video opens in YouTube itself and never plays inside (decision of 28.11)
+    const id = ytId(q); if (id && !NATIVE_APP) { playYT(id); return; }
+    const a = h('a', { href: id ? 'https://www.youtube.com/watch?v=' + id : ytUrl(q), target: '_blank', rel: 'noopener' }); document.body.appendChild(a); a.click(); a.remove();
   });
 
   // typed chords follow the tonic: moving the tonic transposes every chord in the box
@@ -7132,7 +7135,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v86' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v87' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
   }
@@ -7153,11 +7156,11 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   { let taps = [];
     $('tg').addEventListener('click', () => { const t = performance.now(); taps = taps.filter(x => t - x < 2500); taps.push(t);
       if (taps.length < 5) return; taps = []; TU.dbg = !TU.dbg; try { localStorage.setItem('soniq-debug', TU.dbg ? '1' : '0'); } catch (e) { /* private mode */ }
-      const el = $('tu-debug'); if (!TU.dbg) el.hidden = true; else { el.hidden = false; el.textContent = 'v86 · ' + (standalone() ? 'app' : 'site') + (TU.mic ? '' : ' · mic off'); } }); }
+      const el = $('tu-debug'); if (!TU.dbg) el.hidden = true; else { el.hidden = false; el.textContent = 'v87 · ' + (standalone() ? 'app' : 'site') + (TU.mic ? '' : ' · mic off'); } }); }
   function tuDebug(M) {
     const el = $('tu-debug'); el.hidden = false;
     const st = M.track && M.track.getSettings ? M.track.getSettings() : {};
-    el.textContent = 'v86 ' + (standalone() ? 'app' : 'site') + ' · ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz' +
+    el.textContent = 'v87 ' + (standalone() ? 'app' : 'site') + ' · ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz' +
       ' · session ' + (AS ? AS.type : '-') + ' · rms ' + (TU.rms || 0).toFixed(4) + ' floor ' + TU.floor.toFixed(4) + ' · f ' + (TU.smooth ? TU.smooth.toFixed(1) : '-') + ' · restarts ' + (TU.restarts || 0);
   }
   function checkTuned(c) {
