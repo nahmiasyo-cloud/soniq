@@ -3,7 +3,7 @@
    instrument samples (sounds/fluidr3/) are saved the first time they load, so every sound you have
    played once also works offline.
    Pages: network first (so updates arrive), then the saved copy. */
-const VERSION = 'soniq-v88';
+const VERSION = 'soniq-v90';
 const SHELL = VERSION + '-shell', RUNTIME = 'soniq-runtime';
 const PRECACHE = [
  "./",
@@ -128,6 +128,10 @@ const PRECACHE = [
  "brand/waves-mobile.webp",
  "brand/waves-wide.webp",
  "sounds/vcsl_grand_piano-mp3.js",
+ "sounds/rhodes-mp3.js",
+ "sounds/organ_farfisa-mp3.js",
+ "sounds/organ_psych-mp3.js",
+ "sounds/brass_vsco-mp3.js",
  "sounds/hand-drums-mp3.js",
  "sounds/drum-kit-mp3.js",
  "sounds/klivox-kit-mp3.js",

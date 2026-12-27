@@ -12,6 +12,9 @@
 - **סאונדים:** נבדקו ספריות CC0 / נחלת הכלל: VCSL Steinway B, Splendid Grand Piano (AKAI), Karoryfer Shinyguitar + Emilyguitar, Virtuosity Drums. הקלטות השוואה נשלחו ליונתן; מחליפים רק את מה שיבחר. jRhodes3d פסול (CC BY-NC).
 - **הבא אחרי האישור:** עיצוב הכלים ב-Higgsfield (בקשת יונתן): תופי רד ספארקל וינטג' + סנר מתכת, קלידים תלת-ממדיים מיושנים, סמפלר היפ הופ עם לבנים ניו יורקיות / אלקטרוני אווירת מועדון ברלינאי, בס וגיטרה 2.5D.
 
+## 26.12 לילה – v89 (בעותק הבדיקה, מחכה לאישור יונתן): הסיקוונסר גדול במסך מלא לרוחב
+- יונתן: במסך מלא הסיקוונסר היה קטן והפרמטרים ענקיים. עכשיו: עמודה שמאלית = ערכה, פדים קטנים, 3 הכלים; למעלה שורה דקה של כפתורי אייקון (עם שמות לקורא מסך), טמפו וסווינג; כל השאר לסיקוונסר, בשתי שורות של 8 צעדים לכל צליל (צעד ~60×40 במקום ~27 רוחב). בטלפון קטן הסיקוונסר נגלל בתוכו.
+
 ## 26.12 – v88 (יונתן אישר 20:14; עלה לאתר ול-TestFlight; גיבוי backup-v86-*): עיצוב חדש לכלים
 - **כיוון:** יונתן אישר 3 תמונות כיוון מ-Higgsfield (brand/ui-ref/inst-v88), עם דגש על הייהט וסנר מתכת. מודל חינמי: flux_2 pro עם use_unlim: true (0 קרדיטים, עד 2.1.2027, 8 במקביל).
 - **איך זה בנוי:** הכלים ממודלים ב-Blender (pip install bpy; tools/render/*.py) עם מרקמים מ-Higgsfield, ונשמרים כ-WebP ב-brand/play. הטקסט, המגע והאורות הם קוד רגיל. מקומות המגע בתופים (x,y,w,h ב-drums.js) נמדדים מהרינדור; אם משנים את drums.py צריך לעדכן אותם.
@@ -532,3 +535,8 @@ niq.teach@gmail.com.
 - לא לשים שמות של אמנים על כפתורים. שמות כאלה מופיעים רק כהקשר היסטורי.
 - לא להשתמש בגיטרה חשמלית שמנגנת תו בודד.
 - לא להשתמש בסאונדים סינתטיים כלליים בסגנונות האלקטרוניים.
+
+## v90 (test copy, awaiting approval)
+- Backing tracks: organ, brass and electric piano in the high harmony part (and any harmony from G4 up) go through a darker filter (lowpass 2.3 kHz, -4 dB shelf) and play 28% quieter. Piano, guitars and the special styles (violin etc.) untouched. Yonatan: "all except the piano" were annoying.
+- v90 also: electric piano = jRhodes GM (CC0, Jeff Learman, from sfzinstruments/Discord-SFZ-GM-Bank; NOT the CC-BY-NC full jRhodes3d), brass = VSCO 2 CE trumpet+trombone+horn (CC0), darkened. Credits in licenses.html. Organ stays synthesized (no clean-licence Hammond found; VCSL has CC0 pipe/reed organ only).
+- v90 also: organ. drawbar_organ name now loads sounds/organ_farfisa-mp3.js (Farfisa-style, built from CC0 Karoryfer Caveman Cosmonaut Unitra B-11 reedy stops + drive + vibrato; builder /tmp/mkorg3.py idea: violin+trompette stops). The 7 organ pads use organ_psych (flutes+tremolo stops, dark, phaser/rotary/chorus). Old synthesized sounds/drawbar_organ-mp3.js kept in repo but unused. Organ removed from the v90 soft filter. Harmonium drone: waiting for Yonatan to download the CC0 Freesound file (donyaquick 330410).
