@@ -4848,7 +4848,7 @@ html.night {
   // recorded one-shots: darbuka and frame drum (VCSL) and the drum kit (Karoryfer Big Rusty Drums), all CC0;
   // the synth voices stay as the fallback until they load
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
-  const HIT_FILES = [['../sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['../sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['../sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['../sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['../sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES']];
+  const HIT_FILES = [['../sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['../sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['../sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['../sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['../sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['sounds/drums_drs-mp3.js', 'SONIQ_DRS']];
   function loadHits() {
     if (HITS.promise) return HITS.promise;
     return (HITS.promise = Promise.all(HIT_FILES.map(([src, key]) => window[key] ? true : new Promise(res => {
@@ -4862,7 +4862,7 @@ html.night {
   const TAKE_OF = { 'yk-kick': 'kick', 'kit-kick': 'jkick' };
   const takeKeys = name => { const b = TAKE_OF[name] || name, n = []; for (let i = 1; HITS.data[b + '~' + i]; i++) n.push(b + '~' + i); return n; };
   function hitsFor(s) {
-    const n = []; if (s.kit) s.kit.forEach(([v]) => ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)));
+    const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s) && HITS.data['d-' + v + '~1']) n.push('d-' + v, 'd-' + v + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
     return [...new Set(n.concat(...n.map(takeKeys)))];
@@ -5068,8 +5068,20 @@ html.night {
       });
     });
   }
+  // v97: the kit Yonatan picked by ear for the jam: DRSKit (DrumGizmo, CC BY 4.0), four takes of each drum in two strengths.
+  // A light stroke is a recording of a light stroke, not a loud one turned down. Hip-hop and the electronic styles keep their own drums.
+  const DRS_NOT = new Set(['hiphop', 'house', 'techno', 'psytrance', 'rave', 'dnb', 'rbox', 'reggaeton']);
+  const drsFor = s => SET.kit !== 'vintage' && !(s && (s.kitForce === 'vintage' || DRS_NOT.has(ykitId(s))));
+  const DRS_SOFT = { kick: 0.55, snare: 0.32, tom: 0.36, hatC: 0.17, ride: 0.2 };
+  // the jazz, Latin and African grooves were balanced with a quieter bass drum and ride than the rest
+  const DRS_LVL = { kick: 0.84, ride: 0.72 };
+  function drsHit(voice, t, vol, d, style) {
+    const lim = DRS_SOFT[voice], v = style && !YKIT_STYLES.has(ykitId(style)) ? vol * (DRS_LVL[voice] || 1) : vol;
+    return !!(lim && vol < lim && playHit('d-' + voice + 'S', t, v, d)) || playHit('d-' + voice, t, v, d);
+  }
   function kitHit(voice, t, vol, d, force, style) {
     const vintage = (force || SET.kit) === 'vintage';
+    if (!vintage && drsFor(style) && HITS.data['d-' + voice + '~1'] && drsHit(voice, t, vol, d, style)) return;
     if (!vintage && YKIT_VOICES.has(voice) && ykitFor(style, voice) && playHit('yk-' + voice, t, vol, d)) return;
     // the bell of the ride cymbal (Karoryfer), with a small synthesized bell until it loads
     if (voice === 'bell') { if (!playHit('yk-bell', t, vol, d)) [[2950, 0.05, 1.2], [4430, 0.03, 0.9], [6100, 0.015, 0.6]].forEach(([f, a, dec]) => tone(t, f, f * 0.998, dec, a * vol * 4, d)); return; }
@@ -7290,7 +7302,7 @@ html.night {
   if (locksOn()) { const pb = h('button', { type: 'button', class: 'btn-accent' }, T('מה כלול')); pb.addEventListener('click', showPro); setRow('Klivox Pro', T('כל הכלים, בלי פרסומות'), pb, 'tour'); }
   const tourBtn = h('button', { type: 'button', class: 'btn-quiet' }, T('להתחיל סיור'));
   tourBtn.addEventListener('click', () => startTour('settings'));
-  setRow(T('קרדיטים לצלילים'), T('פסנתר, ויברפון, דרבוקה ותוף מסגרת: Versilian Community Sample Library. גיטרה חשמלית, גיטרה קלאסית ופסנתר חשמלי: FreePats. בס ומערכת תופים: Karoryfer Samples. כלי הקשה לטיניים: FreePats ו-VCSL. כולם ברישיון CC0. האורגן, הטנפורה, הטבלה והדרונים מסונתזים במיוחד ל-Klivox. שאר הכלים: FluidR3 GM (MIT, CC BY 3.0).'), null, 'names');
+  setRow(T('קרדיטים לצלילים'), T('פסנתר, ויברפון, דרבוקה ותוף מסגרת: Versilian Community Sample Library. גיטרה חשמלית, גיטרה קלאסית ופסנתר חשמלי: FreePats. בס ומערכת תופים: Karoryfer Samples. כלי הקשה לטיניים: FreePats ו-VCSL. כולם ברישיון CC0. האורגן, הטנפורה, הטבלה והדרונים מסונתזים במיוחד ל-Klivox. שאר הכלים: FluidR3 GM (MIT, CC BY 3.0).') + ' DRSKit: DrumGizmo (CC BY 4.0).', null, 'names');
   setRow(T('סיור באפליקציה'), T('הסבר קצר על כל אזור'), tourBtn, 'tour');
   // the legal pages are Hebrew and English; every other language opens the English half
   const legal = h('div', { class: 'legal-links' });
@@ -7716,7 +7728,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v96' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v97' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
