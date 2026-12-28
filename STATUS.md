@@ -545,3 +545,5 @@ niq.teach@gmail.com.
 - Device verification (friend's phone) and both phone numbers verified. Account fully verified.
 - App created in Play Console: "Klivox: Music Toolbox", com.yonatino.klivox, App, Free (Pro via in-app purchases later), Play app signing accepted. App id 4972142634940462772.
 - Next: Yonatan sets GitHub secret ANDROID_KEY_PASS himself, then signed AAB -> closed test (12 testers x 14 days).
+- 28 Dec 2026: ANDROID_KEY_PASS is set and opens the 27 Nov key (app/upload.jks.enc). The pasted secret has extra characters around it; tools/clean_pass.sh strips them in the build. Signed Android build 1.0.39 (v90) = Klivox.aab in the android-build release. No new key was made. Branch android-key (one-time check) can be deleted.
+- Next: Play Console app content declarations with Yonatan, upload Klivox.aab to a closed test, 12 testers x 14 days.

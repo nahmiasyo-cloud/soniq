@@ -68,10 +68,11 @@ jobs:
       - name: Sign release bundle
         if: env.ANDROID_KEY_PASS != ''
         run: |
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload.jks.enc -out upload.jks -pass env:ANDROID_KEY_PASS
+          source tools/clean_pass.sh
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload.jks.enc -out upload.jks -pass env:KP
           cp app/android/app/build/outputs/bundle/release/app-release.aab out/Klivox.aab
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$ANDROID_KEY_PASS" -keypass "$ANDROID_KEY_PASS" out/Klivox.aab upload
-          jarsigner -verify out/Klivox.aab | tail -1
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass:env KP -keypass:env KP out/Klivox.aab upload
+          jarsigner -verify out/Klivox.aab | tee /tmp/v.txt | tail -3; grep -q 'jar verified' /tmp/v.txt
           rm -f upload.jks
 
       - name: Publish to release
