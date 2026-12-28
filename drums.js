@@ -1,5 +1,6 @@
 /* Klivox drum kit: a playable kit seen from the drummer's seat.
-   Sounds: Karoryfer Big Rusty Drums (CC0), loaded from sounds/drum-pad-mp3.js.
+   Three kits to choose from, each loaded when chosen: rock = Karoryfer Big Rusty Drums (CC0), studio = DRSKit (DrumGizmo, CC BY 4.0;
+   its rimshot from Karoryfer Frankensnare, CC0), jazz = Virtuosity Drums (CC0).
    Low latency: plays on pointerdown (not click), one finger per pointer, each sample starts past the MP3 encoder's silent lead,
    a hit makes only two audio nodes. Samples decode one by one, loud layers first, so the page never freezes.
    A hit that cannot sound this instant (sound still asleep, sample still decoding) plays the moment it can.
@@ -18,7 +19,9 @@
     { id: 'tom-mid',   name: 'טום אמצעי',  kind: 'drum', x: 62.6, y: 23.0, w: 15.8, h: 28.87, key: 'KeyR', pan: 0.1 },
     { id: 'ride',      name: 'רייד',       kind: 'cym', x: 82.0, y: 25.5, w: 22.33, h: 41.98, key: 'KeyT', pan: 0.35, bell: 0.3 },
     { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 13.6, y: 63.01, w: 16.6, h: 29.58, key: 'KeyA', pan: -0.4, hat: true },
-    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 32.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.82 },
+    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 32.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.76 },
+    // the metal shell under the head: a rimshot of its own, a real button, so keys and screen readers have it too
+    { id: 'rimshot',   name: 'רים-שוט',    kind: 'rim',  x: 32.6, y: 86.6, w: 17.4, h: 15.4, key: 'KeyD', pan: -0.12 },
     { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 54.2, y: 76.88, w: 23.5, h: 42.24, key: 'KeyB', pan: 0, alt: 'KeyV' },
     { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 79.0, y: 68.42, w: 20.6, h: 36.71, key: 'KeyF', pan: 0.28 },
     { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 13.6, y: 91.5, w: 12.6, h: 8.6, key: 'KeyZ', pan: -0.4, hat: true }
@@ -27,7 +30,7 @@
   // decode order: the drums a first tap is most likely to land on, loud layer before soft
   const FIRST = ['kick', 'snare', 'hh-closed', 'hh-pedal', 'hh-open', 'crash', 'ride', 'tom-hi', 'tom-mid', 'tom-floor', 'ride-bell', 'rimshot'];
   const rank = k => { const i = FIRST.indexOf(k.replace(/^dk-|-soft$/g, '')); return (i < 0 ? 50 : i) + (/-soft$/.test(k) ? 100 : 0); };
-  const buf = {}, pend = {}; let script = null, all = null;
+  const buf = {}, pend = {};
 
   function b64ToBuf(uri) {
     const b64 = uri.slice(uri.indexOf(',') + 1);
@@ -50,33 +53,42 @@
       try { const p = ac.decodeAudioData(b64ToBuf(data), ok, no); if (p && p.then) p.then(ok, no); } catch (e) { no(); }
     });
   }
-  // a load that failed (offline) is forgotten, so opening the kit again tries again
-  function loadScript(src) {
-    if (window.SONIQ_PADKIT) return Promise.resolve(true);
-    if (!script) script = new Promise(res => {
-      const s = document.createElement('script'); s.src = src; s.async = true;
-      s.onload = () => res(!!window.SONIQ_PADKIT); s.onerror = () => { s.remove(); res(false); };
+  const KITS = {
+    rock: { name: 'רוק', src: 'sounds/drum-pad-mp3.js', data: () => window.SONIQ_PADKIT },
+    studio: { name: 'אולפן', src: 'sounds/pad_studio-mp3.js', data: () => (window.KLIVOX_PADS || {}).studio },
+    jazz: { name: "ג'אז", src: 'sounds/pad_jazz-mp3.js', data: () => (window.KLIVOX_PADS || {}).jazz }
+  };
+  // a load that failed (offline) is forgotten, so choosing or opening the kit again tries again
+  function loadScript(kit) {
+    const K = KITS[kit]; if (K.data()) return Promise.resolve(true);
+    if (!K.script) K.script = new Promise(res => {
+      const s = document.createElement('script'); s.src = K.src; s.async = true;
+      s.onload = () => res(!!K.data()); s.onerror = () => { s.remove(); res(false); };
       document.head.appendChild(s);
-    }).then(ok => { if (!ok) script = null; return ok; });
-    return script;
+    }).then(ok => { if (!ok) K.script = null; return ok; });
+    return K.script;
   }
-  // one sample, decoded once and shared; null when it cannot be had right now
-  function want(ac, src, k) {
-    if (buf[k]) return Promise.resolve(buf[k]);
-    return pend[k] || (pend[k] = loadScript(src).then(ok => { const d = ok && window.SONIQ_PADKIT[k]; return d ? decode(ac, d) : null; })
-      .then(b => { delete pend[k]; if (b) buf[k] = b; return b; }));
+  // one sample, decoded once and shared; null when it cannot be had right now. Kept under "kit:sample"
+  function want(ac, kit, k) {
+    const id = kit + ':' + k; if (buf[id]) return Promise.resolve(buf[id]);
+    return pend[id] || (pend[id] = loadScript(kit).then(ok => { const d = ok && KITS[kit].data()[k]; return d ? decode(ac, d) : null; })
+      .then(b => { delete pend[id]; if (b) buf[id] = b; return b; }));
   }
+  const ready = kit => !!KITS[kit].data() && Object.keys(KITS[kit].data()).every(k => buf[kit + ':' + k]);
   // the whole kit, one sample after the other: the page stays free to answer touches in between,
   // and the kit is playable after the first few samples instead of after all of them
-  function loadAll(ac, src) {
-    return all || (all = loadScript(src).then(async ok => {
-      if (ok) for (const k of Object.keys(window.SONIQ_PADKIT).sort((x, y) => rank(x) - rank(y))) await want(ac, src, k);
-      all = null; return Object.keys(buf).length;
+  function loadAll(ac, kit) {
+    const K = KITS[kit];
+    return K.all || (K.all = loadScript(kit).then(async ok => {
+      let n = 0;
+      if (ok) for (const k of Object.keys(K.data()).sort((x, y) => rank(x) - rank(y))) if (await want(ac, kit, k)) n++;
+      K.all = null; return n;
     }));
   }
 
   function mount(host, opt) {
-    const T = opt.T || (s => s), audio = opt.audio, src = opt.src || 'sounds/drum-pad-mp3.js';
+    const T = opt.T || (s => s), audio = opt.audio;
+    let kit = 'rock'; try { const v = localStorage.getItem('klivox-drums-kit'); if (KITS[v]) kit = v; } catch (e) { /* no storage */ }
     // side of the kit: 1 = right-handed (hi-hat on the left), -1 = left-handed (mirrored). Saved on this device
     let side = opt.lefty ? -1 : 1;
     try { const v = localStorage.getItem('soniq-drums-side'); if (v === 'left') side = -1; else if (v === 'right') side = 1; } catch (e) { /* no storage */ }
@@ -134,7 +146,7 @@
     // w: { pad, key, base, gain, at }. false = cannot sound yet
     function fire(w) {
       if (!ac || ac.state !== 'running' || stuck) return false;
-      const b = buf[w.key] || buf[w.base]; if (!b) return false; // the soft layer may still be decoding: the loud one, played quietly, is better than a wait
+      const b = buf[w.kit + ':' + w.key] || buf[w.kit + ':' + w.base]; if (!b) return false; // the soft layer may still be decoding: the loud one, played quietly, is better than a wait
       const id = w.pad.id, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = w.gain;
       s.connect(g); g.connect(outs[id]); s.start(0, b.lead || 0);
       // a closed hat or the pedal closes the open hat: 30 ms is fast enough to feel shut and slow enough not to click
@@ -154,14 +166,14 @@
       if (!wake()) return;
       let hard = r == null || r < 0.6, gain = r == null ? 0.92 : 1 - 0.38 * r * r;
       let name = pad.id;
-      if (pad.rim && r != null && r > pad.rim) { name = 'rimshot'; hard = true; gain = 0.95; }
+      if (pad.kind === 'rim' || (pad.rim && r != null && r > pad.rim)) { name = 'rimshot'; hard = true; gain = 0.95; }
       if (pad.bell && r != null && r < pad.bell) name = 'ride-bell';
-      const base = 'dk-' + name, w = { pad, key: base + (hard ? '' : '-soft'), base, gain, at: performance.now() };
+      const base = 'dk-' + name, w = { pad, kit, key: base + (hard ? '' : '-soft'), base, gain, at: performance.now() };
       if (!fire(w)) {
         waiting = waiting.filter(x => x.pad !== pad); waiting.push(w); // one waiting hit per drum: a burst of the same sample would only be louder
-        if (!buf[base]) want(ac, src, base).then(flush);
+        if (!buf[kit + ':' + base]) want(ac, kit, base).then(flush);
       }
-      flash(pad);
+      flash(name === 'rimshot' ? byId('rimshot') : pad);
     }
 
     /* ---------- the stage ---------- */
@@ -194,7 +206,7 @@
     const fullLbl = full.querySelector('span');
     const status = el('p', 'status-line dk-status'); status.setAttribute('role', 'status');
     const tip = el('p', 'desc dk-tip');
-    tip.textContent = T('מרכז חזק, קצה רך. קצה הסנר: רים-שוט. מרכז הרייד: פעמון.');
+    tip.textContent = T('מרכז חזק, קצה רך. קצה הסנר או הדופן המתכתית שלו: רים-שוט. מרכז הרייד: פעמון.');
     const flip = el('button', 'dk-side'); flip.type = 'button';
     flip.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h12l-3-3M17 17H5l3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
     function setSide(v, announce) {
@@ -219,7 +231,16 @@
     }
     finBtn.addEventListener('click', () => { const i = FIN.findIndex(x => x[0] === fin); setFin(FIN[(i + 1) % FIN.length][0], true); });
     setFin(fin, false);
-    bar.appendChild(full); bar.appendChild(flip); bar.appendChild(finBtn); root.appendChild(bar); root.appendChild(tip); root.appendChild(status);
+    // the sound of the kit: three clear choices on the page; in full screen, where only icons fit, one button that moves to the next
+    const sound = el('div', 'dk-kits'), sndLab = el('span', 'seg-label'), sndSeg = el('div', 'seg'), sndBtn = el('button', 'dk-side dk-next'), kitBtns = {};
+    sndLab.id = 'dk-kits-label'; sndLab.textContent = T('סאונד המערכת'); sndSeg.setAttribute('role', 'group'); sndSeg.setAttribute('aria-labelledby', 'dk-kits-label');
+    Object.keys(KITS).forEach(k => { const b = el('button'); b.type = 'button'; b.dataset.kit = k; b.textContent = T(KITS[k].name); b.addEventListener('click', () => setKit(k)); sndSeg.appendChild(b); kitBtns[k] = b; });
+    sndBtn.type = 'button'; sndBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+    sndBtn.addEventListener('click', () => { const n = Object.keys(KITS); setKit(n[(n.indexOf(kit) + 1) % n.length]); });
+    const showKit = () => { Object.keys(KITS).forEach(k => kitBtns[k].setAttribute('aria-pressed', String(k === kit))); sndBtn.querySelector('span').textContent = T('סאונד המערכת') + ': ' + T(KITS[kit].name); };
+    function setKit(k) { if (k === kit) return; kit = k; showKit(); try { localStorage.setItem('klivox-drums-kit', k); } catch (e) { /* no storage */ } prepare(); }
+    showKit(); sound.appendChild(sndLab); sound.appendChild(sndSeg); root.appendChild(sound);
+    bar.appendChild(full); bar.appendChild(flip); bar.appendChild(finBtn); bar.appendChild(sndBtn); root.appendChild(bar); root.appendChild(tip); root.appendChild(status);
     host.appendChild(root);
 
     function place(b, p) { const x = side < 0 ? 100 - p.x : p.x; b.style.left = (x - p.w / 2) + '%'; }
@@ -285,9 +306,9 @@
     // decode now, so the first hit is already instant; and try to wake the sound while the tab's click still counts as a touch
     function prepare() {
       const a = wake(); if (!a) { say(T('הדפדפן הזה לא תומך בצליל.')); return; }
-      if (window.SONIQ_PADKIT && Object.keys(window.SONIQ_PADKIT).every(k => buf[k])) return;
+      const k = kit, name = T(KITS[k].name); if (ready(k)) { say(name + ': ' + T('התופים מוכנים. נגנו!')); return; }
       say(T('מכין צלילים…'));
-      loadAll(a, src).then(n => say(n > 0 ? T('התופים מוכנים. נגנו!') : T('הצלילים לא נטענו. בדקו את החיבור ונסו שוב.')));
+      loadAll(a, k).then(n => { if (k === kit) say(n > 0 ? T('התופים מוכנים. נגנו!') : T('הצלילים לא נטענו. בדקו את החיבור ונסו שוב.')); });
     }
     // leaving the kit: out of full screen, nothing left waiting, and the phone's audio mode as it was
     function stop() {

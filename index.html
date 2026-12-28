@@ -1256,6 +1256,12 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .dk-skin { position: absolute; inset: 0; background: var(--kit) no-repeat; background-size: 100cqw 50cqw; opacity: 0; }
 .is-lefty .dk-skin { transform: scaleX(-1); }
 .dk-pedal .dk-face, .dk-pedal { border-radius: .6cqw; }
+/* the metal side of the snare (rimshot): only the shell below the head, so the head keeps its own round target */
+.dk-rim, .dk-rim .dk-face { border-radius: 0 0 48% 48% / 0 0 70% 70%; }
+.dk-rim { z-index: 0; min-height: 24px; } .dk-snare { z-index: 1; }
+.dk-kits { margin-top: var(--s3); } .dk-kits .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .dk-kits .seg button { min-height: 48px; text-align: center; justify-content: center; }
+.dk-kits .seg button[aria-pressed="true"]::before { content: "✓ "; }
+.is-full > .dk-kits { display: none; } .dk:not(.is-full) .dk-next { display: none; }
 /* the light of a hit spreads from the finger */
 .dk-glow { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 220ms; background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255, 176, 92, .85), rgba(255, 92, 60, .38) 32%, transparent 68%); box-shadow: inset 0 0 0 .35cqw rgba(255, 196, 120, .95); }
 .dk-pad.hit .dk-glow { opacity: 1; transition: none; }
@@ -1275,7 +1281,7 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .dk-key { display: none; position: absolute; top: 12%; inset-inline: 0; margin-inline: auto; width: max-content; padding: 0 .45em; border-radius: 4px; background: rgba(14, 9, 18, .72); color: var(--focus);
   font-family: var(--font-mono); font-size: clamp(10px, 1.2cqw, 14px); font-weight: 700; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .dk-key { display: block; } }
-.dk-pedal .dk-key { display: none; }
+.dk-pedal .dk-key { display: none; } .dk-rim .dk-key { top: 45%; }
 @media (prefers-reduced-motion: no-preference) {
   .dk-cym.hit .dk-skin { opacity: 1; } .dk-cym.hit .dk-face { transform: scale(1.018) rotate(-2.2deg); transition: none; }
 }
@@ -2516,6 +2522,7 @@ html.night {
   Object.assign(EN, {"אוקטבות על הצוואר": "Octaves on the neck", "מוצאים את אותו צליל במקום אחר": "Find the same note in another place", "שמיעה: סולמות": "Ear: scales", "שומעים סולם ומזהים את הצבע שלו": "Hear a scale and name its colour", "שמיעה: דרגות": "Ear: degrees", "שומעים טוניקה ואקורד ומזהים את הדרגה": "Hear the tonic and a chord, name the degree", "בונים מרווח": "Build an interval", "איזה צליל נמצא במרווח מעל תו נתון": "Which note is a given interval above a note", "צלילי האקורד": "Chord tones", "מאילו צלילים בנוי כל אקורד": "Which notes make up each chord", "אוקטבה למעלה, ממיתרי השורש": "Octave up, from the root strings", "אוקטבה למעלה, מכל המיתרים": "Octave up, from every string", "ועוד פנטטוני מינור": "Plus minor pentatonic", "ועוד מינור הרמוני, דורי ומיקסולידי": "Plus harmonic minor, Dorian and Mixolydian", "כל המודוסים והבלוז": "All the modes and the blues", "ועוד vi": "Plus vi", "ועוד ii ו-iii": "Plus ii and iii", "כל 7 הדרגות": "All 7 degrees", "ועוד m3, M2 ו-M6": "Plus m3, M2 and M6", "כל המרווחים, שורשים טבעיים": "All intervals, natural roots", "כל המרווחים, כל 12 השורשים": "All intervals, all 12 roots", "מז'ור ומינור, שורשים טבעיים": "Major and minor, natural roots", "כל המשולשים, כל 12 השורשים": "All triads, all 12 roots", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למטה.": "This is {0}. Tap the same note one octave lower.", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למעלה.": "This is {0}. Tap the same note one octave higher.", ", הצליל הנתון": ", the given note", "לחצתם על {0}. ": "You tapped {0}. ", "איזה סולם שמעתם?": "Which scale did you hear?", "זה {0}: {1}.": "That is {0}: {1}.", "קודם הטוניקה (I), ואחריה אקורד מהסולם. על איזו דרגה הוא יושב?": "First the tonic (I), then a chord from the key. Which degree is it on?", "רק הטוניקה": "Tonic only", "זו דרגה {0}. בסולם {1} מז'ור זה {2}.": "That is degree {0}. In {1} major it is {2}.", "איזה צליל נמצא {0} מעל {1}?": "Which note is {0} above {1}?", "{0} ({1}) מעל {2}: {3}, {4} חצאי טונים.": "{0} ({1}) above {2}: {3}, {4} semitones.", "מאילו צלילים בנוי {0}?": "Which notes make up {0}?", "{0} ({1}): {2}, {3}.": "{0} ({1}): {2}, {3}."});
   Object.assign(EN, {"רישיונות וקרדיטים":"Licenses and credits"});
   Object.assign(EN, {"מפתח": "Key", "מראה": "Appearance", "מצב לילה: כהה ורך יותר לעיניים": "Night mode: darker and easier on the eyes", "לילה": "Night", "עוד אפשרויות": "More options", "השתקה: {0}": "Mute: {0}", "מושתק": "Muted", "מה עושים עכשיו?": "What now?", "לכוון את הכלי": "Tune my instrument", "לנגן עם להקה": "Play with a band", "ללמוד ולתרגל": "Learn and practice", "לחצו ונגנו מיתר אחד": "Tap, then play one string", "לחצו, והלהקה מתחילה": "Tap and the band starts", "מתחילים כאן. 10 שאלות קצרות": "Start here. 10 short questions", "לחצו ושמעו. גם כל נקודה על הכלי מנגנת": "Tap to hear it. Every dot plays too", "הבנתי": "Got it"});
+  Object.assign(EN, {"סאונד המערכת": "Kit sound", "אולפן": "Studio", "רים-שוט": "Rimshot", "מרכז חזק, קצה רך. קצה הסנר או הדופן המתכתית שלו: רים-שוט. מרכז הרייד: פעמון.": "Centre is loud, edge is soft. Snare edge or its metal side: rimshot. Ride centre: bell."});
   Object.assign(EN, {"המטרונום נעצר.":"Metronome stopped.","האלתור נעצר.":"Jam stopped."});
   // a line never breaks right after a hyphen ("ל-Klivox", "1-3-5", "16-step"): a word joiner glues the hyphen to what follows.
   // Markup, links and addresses are left untouched.
@@ -4861,7 +4868,7 @@ html.night {
   const TAKE_OF = { 'yk-kick': 'kick', 'kit-kick': 'jkick' };
   const takeKeys = name => { const b = TAKE_OF[name] || name, n = []; for (let i = 1; HITS.data[b + '~' + i]; i++) n.push(b + '~' + i); return n; };
   function hitsFor(s) {
-    const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s, v)) n.push('d-' + v, 'd-' + v + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
+    const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s, v)) n.push(drsName(s, v), drsName(s, v) + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
     return [...new Set(n.concat(...n.map(takeKeys)))];
@@ -5076,9 +5083,15 @@ html.night {
   const DRS_SOFT = { kick: 0.55, snare: 0.32, tom: 0.36, hatC: 0.17, ride: 0.2 };
   // the jazz, Latin and African grooves were balanced with a quieter bass drum than the rest
   const DRS_LVL = { kick: 0.84 };
+  // v99: a snare for each kind of music. DRSKit's own snare (Yonatan's favourite) is the default; the others are Karoryfer Frankensnare (CC0):
+  // M = maple 14x6.5, the all-round classic; B = birch 14x8 tuned low, warm and deep; A = aluminium 14x8, short and bright.
+  const SNARE = { gospel: 'M', country: 'M', surf: 'M', ska: 'M', jazz: 'M', blues: 'B', soul: 'B', ethiojazz: 'B', funk: 'A', punk: 'A', metal: 'A', reggae: 'A', dub: 'A', afrobeat: 'A', latin: 'A', dancehall: 'A',
+    'metal:stoner': 'B', 'metal:doom': 'B', 'metal:sludge': 'B', 'pop:ballad': 'B' };
+  const snareOf = s => { if (!s) return ''; const id = ykitId(s), va = s.id === 'custom' ? String(J.feel || '').split(':')[1] : J.variant; return SNARE[id + ':' + va] || SNARE[id] || ''; };
+  const drsName = (s, v) => v === 'snare' && HITS.data['d-snare' + snareOf(s) + '~1'] ? 'd-snare' + snareOf(s) : 'd-' + v;
   function drsHit(voice, t, vol, d, style) {
-    const lim = DRS_SOFT[voice], v = style && !YKIT_STYLES.has(ykitId(style)) ? vol * (DRS_LVL[voice] || 1) : vol;
-    return !!(lim && vol < lim && playHit('d-' + voice + 'S', t, v, d)) || playHit('d-' + voice, t, v, d);
+    const lim = DRS_SOFT[voice], nm = drsName(style, voice), v = style && !YKIT_STYLES.has(ykitId(style)) ? vol * (DRS_LVL[voice] || 1) : vol;
+    return !!(lim && vol < lim && playHit(nm + 'S', t, v, d)) || playHit(nm, t, v, d);
   }
   function kitHit(voice, t, vol, d, force, style) {
     const vintage = (force || SET.kit) === 'vintage';
@@ -7729,7 +7742,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v98' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v99' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
