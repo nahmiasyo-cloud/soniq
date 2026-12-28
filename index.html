@@ -574,7 +574,7 @@ details.more[open] > summary { margin-bottom: var(--s3); }
 .g-zone { fill: none; stroke: var(--ok); stroke-width: 14; opacity: .35; }
 .g-tick { stroke: var(--muted); stroke-width: 2; }
 .g-tick.c { stroke: var(--text); stroke-width: 3; }
-.g-needle { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transform-origin: 120px 130px; transition: transform var(--t-fast) var(--ease), stroke var(--t-fast); }
+.g-needle { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transform-origin: 120px 130px; transition: transform 160ms linear, stroke var(--t-fast); }
 .gauge.idle .g-needle { opacity: .3; }
 .gauge.ok .g-needle { stroke: var(--ok); }
 .gauge.ok .g-zone { opacity: 1; }
@@ -1825,7 +1825,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 /* v92: the jam screen, simple on purpose: the style, the chords and a big player. The rest is one tap away */
 .jam-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: stretch; margin-bottom: var(--s4); }
 .jam-hero-wrap { position: static; }
-.jam-hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); width: 100%; height: 100%; min-height: 116px; padding: var(--s3) var(--s4); border: 2px solid var(--accent); border-radius: var(--r2); overflow: hidden; background: #0B0711; color: #FFF6E8; text-align: start; cursor: pointer; }
+.jam-hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); width: 100%; height: 100%; min-height: 100px; padding: var(--s3) var(--s4); border: 2px solid var(--accent); border-radius: var(--r2); overflow: hidden; background: #0B0711; color: #FFF6E8; text-align: start; cursor: pointer; }
 .jam-hero .jam-art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; object-fit: cover; }
 .jam-hero .jam-art { filter: brightness(1.35); }
 .jam-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(11, 7, 17, .9) 92%); }
@@ -2771,6 +2771,10 @@ html.night {
     drawbar_organ: 'sounds/organ_farfisa-mp3.js',                    // v90: Farfisa-style combo organ from CC0 Unitra B-11 (Karoryfer)
     organ_psych: 'sounds/organ_psych-mp3.js',                        // v90: dreamy Rick Wright-style organ, same source
     eguitar_di: 'sounds/eguitar_di-mp3.js',                          // FreePats FSBS Direct: a real guitar for the amp model
+    bass_flat: 'sounds/bass_flat-mp3.js',                            // v93 jam bass: Karoryfer Swagbass, old flatwounds, 3 takes per note
+    bass_double: 'sounds/bass_double-mp3.js',                        // v93 jam double bass: Karoryfer Meatbass, 3 takes per note
+    guitar_combo: 'sounds/guitar_combo-mp3.js',                      // v93 jam clean guitar: FreePats FSBS soft takes through a small amp
+    guitar_acoustic: 'sounds/guitar_acoustic-mp3.js',                // v93 jam acoustic guitar: Karoryfer Shinyguitar
     electric_guitar_muted: 'sounds/electric_guitar_muted-mp3.js',    // palm mute made from FreePats FSBS clean
     tanpura_pluck: 'sounds/tanpura_pluck-mp3.js',                    // synthesized for Klivox
     drone_ney: 'sounds/drone_ney-mp3.js',                            // synthesized for Klivox
@@ -2937,8 +2941,10 @@ html.night {
         clearTimeout(timer);
         const d = window.MIDI && window.MIDI.Soundfont && window.MIDI.Soundfont[name];
         if (!d) return fail('nodata');
-        for (const k in d) { const m = keyToMidi(k); if (m != null) o.data[m] = d[k]; }
-        o.keys = Object.keys(o.data).map(Number).sort((a, b) => a - b);
+        // "E1~2" is another take of the same note: kept as 28.001, 28.002 so a repeated note never sounds like a copy
+        o.takes = {};
+        for (const k in d) { const [nk, tk] = k.split('~'), m = keyToMidi(nk); if (m == null) continue; o.data[tk ? m + (tk - 1) / 1000 : m] = d[k]; o.takes[m] = Math.max(o.takes[m] || 1, +tk || 1); }
+        o.keys = Object.keys(o.takes).map(Number).sort((a, b) => a - b);
         o.state = 'ready'; res(true);
       };
       s.onerror = () => { clearTimeout(timer); fail('blocked'); };
@@ -2959,6 +2965,17 @@ html.night {
     const lim = Math.min(n, Math.floor(b.sampleRate * 0.12)), th = pk * 0.02; let i = 0;
     while (i < lim && Math.abs(d[i]) < th) i++;
     return i >= lim ? 0 : Math.max(0, i / b.sampleRate - 0.001);
+  }
+  // which recordings may play this note: its own takes, or (alive) for single-take instruments the neighbours a step or two away
+  function takesOf(o, midi, alive) {
+    const k = nearestKey(o, midi), n = o.takes[k] || 1;
+    if (n > 1) return Array.from({ length: n }, (_, i) => i ? k + i / 1000 : k);
+    return alive ? [k].concat(o.keys.filter(q => q !== k && Math.abs(q - midi) <= 2)) : [k];
+  }
+  // never the same recording twice in a row
+  function nextTake(o, midi) {
+    const all = takesOf(o, midi, true).filter(k => o.bufs.has(k)); if (all.length < 2) return all[0];
+    const last = (o.last = o.last || {})[midi], pool = all.filter(k => k !== last); return (o.last[midi] = pool[Math.floor(Math.random() * pool.length)]);
   }
   function decodeKey(o, k) {
     if (o.bufs.has(k)) return Promise.resolve(o.bufs.get(k));
@@ -2990,10 +3007,10 @@ html.night {
       [-12, 0, 12].forEach(d => osc('sawtooth', f, d, 0.22)); osc('triangle', f / 2, 0, 0.3); lp.frequency.value = 1300; env(Math.min(0.5, dur / 3), 0.22 * vol, 0.7);
     }
   }
-  async function prepare(name, midis) {
+  async function prepare(name, midis, alive) {
     if (isSyn(name)) return true;
     const ok = await loadSF(name); if (!ok) return false;
-    const o = SF[name]; await Promise.all([...new Set(midis)].map(m => decodeKey(o, nearestKey(o, m)))); return true;
+    const o = SF[name]; await Promise.all([...new Set([].concat(...midis.map(m => takesOf(o, m, alive))))].map(k => decodeKey(o, k))); return true;
   }
   // play a sampled note at an exact time; returns false if it could not
   // fx (optional): attack = seconds to swell in, like a volume pedal; bend = semitones below the note to start from,
@@ -3001,15 +3018,16 @@ html.night {
   function sampleAt(name, midi, t, vol, dur, dest, fx) {
     if (isSyn(name)) { synVoice(name.slice(4), midi, t, vol, dur, dest); return true; }
     const o = SF[name]; if (!o || o.state !== 'ready') return false;
-    const k = nearestKey(o, midi), b = o.bufs.get(k);
+    let k = nearestKey(o, midi); if (fx && fx.alive) { const q = nextTake(o, midi); if (q != null) k = q; }
+    const b = o.bufs.get(k);
     if (!b) { decodeKey(o, k); return false; }
     const src = AC.createBufferSource(), g = AC.createGain();
-    const rate = Math.pow(2, (midi - k + (fx && fx.cents ? fx.cents / 100 : 0)) / 12) * SET.a4 / 440;
+    const rate = Math.pow(2, (midi - Math.round(k) + (fx && fx.cents ? fx.cents / 100 : 0)) / 12) * SET.a4 / 440;
     src.buffer = b; src.playbackRate.value = rate;
     if (fx && fx.bend) { const b0 = t + (fx.bendAt || 0); src.playbackRate.setValueAtTime(rate * Math.pow(2, -fx.bend / 12), t); src.playbackRate.setValueAtTime(rate * Math.pow(2, -fx.bend / 12), b0); src.playbackRate.linearRampToValueAtTime(rate, b0 + (fx.bendDur || 0.3)); }
     if (fx && fx.attack) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + fx.attack); } else g.gain.setValueAtTime(vol, t);
     const end = dur ? Math.min(t + dur, t + b.duration) : t + b.duration;
-    if (dur) { g.gain.setValueAtTime(vol, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.25); }
+    if (dur) { g.gain.setValueAtTime(vol, end); g.gain.exponentialRampToValueAtTime(0.0001, end + (fx && fx.rel || 0.25)); }
     src.connect(g);
     if (fx && fx.pan && AC.createStereoPanner) { const pn = AC.createStereoPanner(); pn.pan.value = fx.pan; g.connect(pn); pn.connect(dest || master); } else g.connect(dest || master);
     if (!dest) { const s = AC.createGain(); s.gain.value = 0.25; g.connect(s); s.connect(revSend); }
@@ -6027,6 +6045,12 @@ html.night {
         { id: 'shuffle', he: T('שאפל'), meter: '12/8', steps: 12, spb: 3, bpm: 100, kit: [['kick', [0, 6], 0.85], ['snare', [3, 9], 0.6], ['hatC', [0, 2, 3, 5, 6, 8, 9, 11], 0.4]], bass: 'boogie', comp: { sf: 'drawbar_organ', lo: 55, hits: [[3, 0.4, 0.25], [9, 0.4, 0.25]] } }
       ] }
   ];
+  // v93: the jam plays newer recordings with several takes per note; the playable instruments keep theirs
+  const JAM_SF = { electric_bass_finger: 'bass_flat', acoustic_bass: 'bass_double', electric_guitar_clean: 'guitar_combo', acoustic_guitar_steel: 'guitar_acoustic' };
+  STYLES.forEach(s => [s].concat(s.variants || []).forEach(x => {
+    if (JAM_SF[x.bassSf]) x.bassSf = JAM_SF[x.bassSf];
+    [x.comp, x.comp2, x.pad, x.riff].forEach(c => { if (c && JAM_SF[c.sf]) c.sf = JAM_SF[c.sf]; });
+  }));
   STYLES.forEach(s => { if (s.pat) { s.tokens = s.pat.split(' '); s.steps = s.tokens.length; } });
   // no backing track starts below 90 BPM (the tempo can still be lowered by hand); compound meters (6/8, 12/8,
   // counted in dotted quarters) keep their own tempo, since 90 there would double a ballad's speed
@@ -6091,6 +6115,62 @@ html.night {
     const r = inRange(ch.pc, comp.lo);
     let degs = ch.def.voice || ch.def.deg; if (comp.rootless) degs = degs.filter(d => d !== '1');
     return degs.map(d => r + degInfo(d).semis);
+  }
+  // v93: chords the way a player moves them. A pianist or an organist keeps the hand in place and changes only what has to change;
+  // a strummed guitar plays a real shape across its strings. Worked out once per style, key and part.
+  const GTR_SF = new Set(['guitar_combo', 'guitar_acoustic', 'acoustic_guitar_nylon', 'electric_guitar_muted']);
+  const VOICED = new Map();
+  function leadFrom(prev, notes, lo) {
+    const pcs = [...new Set(notes.map(n => n % 12))]; if (pcs.length < 3) return notes;
+    let best = null, bc = 1e9;
+    for (let n0 = lo - 4; n0 <= lo + 9; n0++) {
+      if (!pcs.includes(n0 % 12)) continue;
+      const v = [n0]; while (v.length < pcs.length) { let q = v[v.length - 1] + 1; while (!pcs.includes(q % 12)) q++; v.push(q); }
+      let c = 0.2 * Math.abs(v.reduce((a, b) => a + b, 0) / v.length - lo - 6);
+      v.forEach(a => { c += Math.min(...prev.map(b => Math.abs(a - b))); }); prev.forEach(b => { c += 0.5 * Math.min(...v.map(a => Math.abs(a - b))); });
+      if (c < bc) { bc = c; best = v; }
+    }
+    return best || notes;
+  }
+  function gtrShape(ch) {
+    const OPEN = [40, 45, 50, 55, 59, 64], pcs = ch.def.deg.map(d => (ch.pc + degInfo(d).semis) % 12), need = new Set(ch.def.deg.filter(d => d !== '5' && d !== '1').map(d => (ch.pc + degInfo(d).semis) % 12));
+    let best = null, bc = 1e9;
+    [0, 1, 2].forEach(rs => {
+      const f0 = ((ch.pc - OPEN[rs]) % 12 + 12) % 12; if (f0 > 9) return;
+      const opts = OPEN.map((o, i) => { if (i < rs) return [null]; if (i === rs) return [f0]; const r = []; for (let f = Math.max(0, f0 - 2); f <= f0 + 3; f++) if (pcs.includes((o + f) % 12)) r.push(f); if (f0 && f0 <= 3 && !r.includes(0) && pcs.includes(o % 12)) r.push(0); return r.length ? r : [null]; });
+      const go = (i, fr) => {
+        if (i === 6) {
+          const on = fr.map((f, k) => f == null ? null : OPEN[k] + f).filter(n => n != null), fs = fr.filter(f => f); if (on.length < 4) return;
+          const span = fs.length ? Math.max(...fs) - Math.min(...fs) : 0, has = new Set(on.map(n => n % 12)), third = on.filter(n => need.has(n % 12)).length;
+          let c = f0 * 0.5 + (span > 3 ? 8 : span * 0.4) + rs * 0.6 + Math.max(0, third - need.size) * 0.8 - on.length * 0.3; need.forEach(p => { if (!has.has(p)) c += 6; });
+          // more than four different pressed positions needs a fifth finger, unless a barre covers the lowest fret
+          const low = fs.length ? Math.min(...fs) : 0, fingers = fs.filter(f => f > low).length + (low ? 1 : 0); if (fingers > 4 || (fr.includes(0) && fs.length > 4)) c += 8;
+          for (let k = 1; k < on.length; k++) if (on[k] <= on[k - 1]) c += 5;
+          if (c < bc) { bc = c; best = on; } return;
+        }
+        opts[i].forEach(f => go(i + 1, fr.concat([f])));
+      };
+      go(0, []);
+    });
+    return best;
+  }
+  function voiced(s, part, c, bar, step) {
+    const plain = ch => voicing(ch, c), b = bar % s.prog.length;
+    if (c.amp || c.arp || c.steel || c.sf === 'voice_aah') return plain(chordAt(b, step));
+    const key = [J.style, J.variant, J.root, part].join('|');
+    if (!VOICED.has(key)) {
+      if (VOICED.size > 60) VOICED.clear();
+      const all = []; let prev = null, id = '';
+      for (let i = 0; i < s.prog.length; i++) { all.push([]); for (let k = 0; k < s.steps; k++) {
+        const ch = chordAt(i, k), now = ch.name + ch.pc;
+        if (now !== id) { id = now; const raw = plain(ch), keep = ch.def === POW || ch.def === EXTRA_Q.oct;
+          if (c.strum && GTR_SF.has(c.sf) && !c.rootless && !keep && c.lo <= 56) prev = gtrShape(ch) || raw;
+          else prev = keep ? raw : prev && prev.length ? leadFrom(prev, raw, c.lo) : raw; }
+        all[i].push(prev);
+      } }
+      VOICED.set(key, all);
+    }
+    return VOICED.get(key)[b][Math.min(step, s.steps - 1)];
   }
   const riffPos = (s, bar, step) => { const R = s.riff, cyc = Math.max(1, Math.ceil((Math.max(...R.hits.map(x => x[0])) + 1) / s.steps)); return (bar % cyc) * s.steps + step; };
   const riffBase = (R, ch) => inRange(R.key ? spell(J.root, '1').pc : ch.pc, R.lo);
@@ -6198,9 +6278,9 @@ html.night {
       for (let st = 0; st < s.steps; st++) {
         const ch = chordAt(bar, st), nx = chordAt(bar + 1, 0);
         bassEvents(s, ch, nx, st, bar).forEach(([m]) => bass.push(m));
-        voicing(ch, s.comp).forEach(m => { comp.push(m); comp.push(m + 12); });
-        if (s.comp2) voicing(ch, s.comp2).forEach(m => { comp2.push(m); comp2.push(m + 12); });
-        if (s.pad) voicing(ch, s.pad).forEach(m => pad.push(m));
+        voiced(s, 'comp', s.comp, bar, st).forEach(m => { comp.push(m); if (s.comp.arp || s.comp.amp) comp.push(m + 12); });
+        if (s.comp2) voiced(s, 'comp2', s.comp2, bar, st).forEach(m => { comp2.push(m); if (s.comp2.arp || s.comp2.amp) comp2.push(m + 12); });
+        if (s.pad) voiced(s, 'pad', s.pad, bar, st).forEach(m => pad.push(m));
         if (s.riff && st === 0) s.riff.hits.forEach(x => riff.push(riffBase(s.riff, ch) + x[1]));
       }
     }
@@ -6209,7 +6289,7 @@ html.night {
   async function prepareStyle() {
     const s = styleOf(); loadHits(); await decodeHits(); if (s.fam !== 'west') return true;
     const n = neededNotes(s);
-    const r = await Promise.all([s.bass === 'none' ? true : prepare(s.bassSf, n.bass), s.comp.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.comp) : prepare(s.comp.sf, n.comp)].concat(s.pad ? [prepare(s.pad.sf, n.pad)] : []).concat(s.comp2 ? [prepare(s.comp2.sf, n.comp2)] : []).concat(s.riff ? [s.riff.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.riff) : prepare(s.riff.sf, n.riff)] : []));
+    const r = await Promise.all([s.bass === 'none' ? true : prepare(s.bassSf, n.bass, true), s.comp.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.comp) : prepare(s.comp.sf, n.comp, true)].concat(s.pad ? [prepare(s.pad.sf, n.pad, true)] : []).concat(s.comp2 ? [prepare(s.comp2.sf, n.comp2, true)] : []).concat(s.riff ? [s.riff.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.riff) : prepare(s.riff.sf, n.riff, true)] : []));
     return r.every(Boolean);
   }
   function stepTime(s) { return 60 / J.bpm / (s.spb || 2); }
@@ -6237,29 +6317,41 @@ html.night {
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
       // a steel pad swells in on each chord and pushes the third up from a whole step below, the pedal-steel cry
       if (s.pad && J.step === 0 && !muted('pad')) { const third = inRange(ch.pc, s.pad.lo) + degInfo(ch.def.deg[1]).semis;
-        voicing(ch, s.pad).forEach(m => sampleAt(s.pad.sf, m, t, s.pad.vol || 0.2, s.steps / s.spb * beatLen, B.comp,
-          s.pad.steel ? { attack: 0.22, bend: (m - third) % 12 === 0 ? 2 : 0, bendAt: 0.12, bendDur: 0.32 } : null)); }
+        voiced(s, 'pad', s.pad, J.bar, J.step).forEach(m => sampleAt(s.pad.sf, m, t, s.pad.vol || 0.2, s.steps / s.spb * beatLen, B.comp,
+          s.pad.steel ? { attack: 0.22, bend: (m - third) % 12 === 0 ? 2 : 0, bendAt: 0.12, bendDur: 0.32 } : { alive: true })); }
       if (!muted('bass')) bassEvents(s, ch, nx, J.step, J.bar).forEach(([m, dur]) => {
-        if (!sampleAt(s.bassSf, m, t, s.bassVol || 0.9, dur * beatLen, B.bass)) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9, B.bass);
+        // a bass player leans on the downbeat, touches the short notes lightly, sits a hair behind the kick, and lifts each note off
+        const spb = s.spb || 4, v = (J.step === 0 ? 1.04 : J.step % spb === 0 ? 0.95 : 0.86) * (dur <= 0.2 ? 0.86 : 1) * (0.94 + Math.random() * 0.12);
+        const late = isSyn(s.bassSf) ? 0 : 0.003 + Math.random() * 0.007;
+        if (!sampleAt(s.bassSf, m, t + late, (s.bassVol || 0.9) * v, dur * beatLen, B.bass, { alive: true, rel: 0.09, cents: (Math.random() - 0.5) * 5 })) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9, B.bass);
       });
       [['comp', s.comp], ['comp2', s.comp2]].forEach(([part, c]) => {
         if (!c || muted(part)) return;
         const ccyc = Math.max(1, Math.ceil((Math.max(...c.hits.map(x => x[0])) + 1) / s.steps)), cpos = (J.bar % ccyc) * s.steps + J.step;
         c.hits.forEach(([st, dur, vol]) => {
           if (st !== cpos) return;
-          let vo = voicing(ch, c);
+          let vo = voiced(s, part, c, J.bar, J.step);
           if (c.arp) { const seq = c.order ? c.order.map(k => vo[k % vo.length]) : vo.concat(vo.length > 1 ? [vo[0] + 12] : []); vo = [seq[J.step % seq.length]]; }
           if (c.amp && SET.rockGtr === 'amp') { ampChord(c.arp ? vo : powerOf(ch, vo), t, dur * beatLen, vol * 1.6, B.comp, part); return; }
           // v90: organ, brass and electric piano up high sounded harsh and too close: a darker filter and a step back in level
           const soft = SOFT_SF.has(c.sf) && (part === 'comp2' || c.lo >= 60);
           const out = soft ? softBus(B.comp) : c.spring ? springBus(B.comp) : B.comp;
           if (soft) vol *= 0.72;
-          const hit = (tt, v) => vo.forEach((m, i) => {
-            const n = vo.length, top = n > 1 && i === n - 1 ? 1.07 : 1, vv = v * top * (0.9 + Math.random() * 0.14);
-            const at = tt + (c.strum ? i * 0.012 : 0) + (Math.random() - 0.5) * 0.008 + (c.strum ? 0 : i * 0.002);
-            const fx = { pan: n > 1 ? (i / (n - 1) - 0.5) * 0.45 : 0, cents: (Math.random() - 0.5) * 6 };
-            if (!sampleAt(c.sf, m, Math.max(AC.currentTime + 0.002, at), vv, dur * beatLen, out, fx)) synthNote(m, 'piano', tt, v * 0.5, B.comp);
-          });
+          // one pair of hands: a hit has one strength (harder is also brighter), a strum goes down on the beat and back up between,
+          // and a guitar comes from one place in the room instead of a string in each ear
+          const gtr = GTR_SF.has(c.sf), up = c.strum && (J.step * 2) % (s.spb || 4) !== 0, spread = c.strum ? Math.min(0.011, 0.045 * beatLen / vo.length * 1.6) : gtr ? 0.005 : 0.003;
+          const play = c.strum && vo.length > 4 ? (up ? vo.slice(-4) : vo) : vo, lvl = play.length > 4 ? Math.sqrt(4 / play.length) : 1;
+          const hit = (tt, v) => {
+            const feel = 0.9 + Math.random() * 0.18, hv = v * feel * lvl * (up ? 0.86 : 1), lp = AC.createBiquadFilter();
+            lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = (gtr ? 4200 : 3400) * (0.55 + feel * 0.5) * (1 + Math.min(1, v * 2)) * (up ? 1.15 : 1); lp.connect(out);
+            const late = 0.002 + Math.random() * 0.006;
+            play.forEach((m, i) => {
+              const n = play.length, top = n > 1 && i === n - 1 ? 1.07 : 1, vv = hv * top * (0.94 + Math.random() * 0.12), ord = up ? n - 1 - i : i;
+              const at = tt + late + ord * spread * (0.8 + Math.random() * 0.4);
+              const fx = { alive: true, rel: gtr ? 0.12 : 0.18, pan: gtr ? (part === 'comp2' ? 0.24 : -0.18) : n > 1 ? (i / (n - 1) - 0.5) * 0.45 : 0, cents: (Math.random() - 0.5) * 6 };
+              if (!sampleAt(c.sf, m, Math.max(AC.currentTime + 0.002, at), vv, dur * beatLen, lp, fx)) synthNote(m, 'piano', tt, v * 0.5, B.comp);
+            });
+          };
           const tc = t + (c.push || 0); hit(tc, vol); echo(c.echo, (te, g) => hit(te + (c.push || 0), vol * g));
         });
       });
@@ -6269,7 +6361,7 @@ html.night {
           if (st !== pos) return; const m = riffBase(R, ch) + semis;
           if (R.amp && SET.rockGtr === 'amp') { ampChord([m], t, dur * beatLen, vol * 1.6, B.comp, 'riff'); return; }
           const out = R.spring ? springBus(B.comp) : B.comp;
-          const one = (tt, v) => { if (!sampleAt(R.sf, m, tt, v, dur * beatLen, out)) synthNote(m, 'piano', tt, v * 0.5, B.comp); };
+          const one = (tt, v) => { if (!sampleAt(R.sf, m, tt + Math.random() * 0.005, v * (0.92 + Math.random() * 0.14), dur * beatLen, out, { alive: true, rel: 0.12 })) synthNote(m, 'piano', tt, v * 0.5, B.comp); };
           one(t, vol); echo(R.echo, (te, g) => one(te, vol * g));
         });
       }
@@ -7225,7 +7317,7 @@ html.night {
     refStop = () => { if (done) return; done = true; const n = ac.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + 0.08); oscs.forEach(o => { try { o.stop(n + 0.1); } catch (e) { /* already stopped */ } }); };
   }
   // tuner: a headstock with pegs, a gauge, reference tones and, where the browser allows it, a microphone that listens
-  const TU = { sel: 0, auto: true, loop: false, tuned: new Set(), mic: null, hist: [], okRun: 0, quiet: 0, lastSay: 0, lastDir: '', floor: 0.0008, smooth: 0 };
+  const TU = { sel: 0, auto: true, loop: false, tuned: new Set(), mic: null, hist: [], okRun: 0, quiet: 0, lastSay: 0, lastDir: '', floor: 0.0008, smooth: 0, lost: 0 };
   const tg = $('tg'), tgNeedle = $('tg-needle'), tgNote = $('tg-note'), tgSub = $('tg-sub'), tgDir = $('tg-dir'), tStatus = $('tuner-status');
   (() => { // gauge ticks every 10 cents
     const g = $('tg-ticks'), ns = 'http://www.w3.org/2000/svg';
@@ -7315,6 +7407,7 @@ html.night {
     const ch = isChrom(), sh = ch ? (SET.transp || 0) : 0;
     const m = other != null ? other : tuning[2][TU.sel], name = ch ? chromName(m + sh) : midiName(m);
     tgNote.textContent = ch && cents === null ? '–' : name.replace(/\d+$/, '');
+    if (cents === null) TU.shown = null;
     if (ch && cents === null) {
       tg.className = 'gauge idle'; tgNeedle.style.transform = 'rotate(0deg)';
       tgSub.textContent = 'A4 = ' + SET.a4 + ' Hz' + (sh ? ' · ' + T('כתוב ל-') + TRANSP.find(x => x[0] === sh)[1] : '');
@@ -7324,9 +7417,11 @@ html.night {
       tg.className = 'gauge idle'; tgNeedle.style.transform = 'rotate(0deg)';
       tgSub.textContent = name + ' · ' + mtof(m).toFixed(1) + ' Hz'; tgDir.textContent = ''; tgDir.className = 'g-dir'; return;
     }
-    const c = Math.max(-50, Math.min(50, cents)), ok = Math.abs(cents) < 5;
+    const c = Math.max(-50, Math.min(50, cents)), ok = Math.abs(cents) < (TU.lastDir === 'ok' ? 7 : 5);
     tg.className = 'gauge' + (ok ? ' ok' : ''); tgNeedle.style.transform = `rotate(${c * 1.2}deg)`;
-    tgSub.textContent = name + ' · ' + (cents > 0 ? '+' : '') + Math.round(cents) + '¢ · ' + heard.toFixed(1) + ' Hz';
+    // the needle glides; the small numbers change at most five times a second, and only when they really moved
+    const nowT = performance.now(), sn = TU.shown;
+    if (!sn || sn.name !== name || (Math.abs(sn.c - cents) >= 0.8 && nowT - sn.t > 200)) { TU.shown = { name, c: cents, t: nowT }; tgSub.textContent = name + ' · ' + (cents > 0 ? '+' : '') + Math.round(cents) + '¢ · ' + heard.toFixed(1) + ' Hz'; }
     const dir = ok ? 'ok' : cents < 0 ? 'low' : 'high';
     tgDir.className = 'g-dir ' + dir;
     tgDir.textContent = { ok: '✓ ' + T('מכוון'), low: '↑ ' + T('נמוך, להדק'), high: '↓ ' + T('גבוה, לשחרר') }[dir];
@@ -7449,6 +7544,39 @@ html.night {
     }));
     return best;
   }
+  // v93: a calm needle. Detection is untouched; this decides what is worth showing.
+  // The first moment of a pluck is sharp and unsteady, so it moves the needle less; one odd reading is ignored and a new note
+  // must be heard three times in a row; a still note gets a still needle, and turning the peg is followed right away.
+  function steady(r, fresh) {
+    const cents = (a, b) => 1200 * Math.log2(a / b), rms = TU.rms || 0;
+    if (rms > (TU.prevRms || 0) * 1.6 && rms > 0.0006) { TU.hit = 4; TU.since = 0; }  // a new pluck: about 160 ms to settle
+    TU.since = (TU.since || 0) + 1; TU.peak = Math.max(rms, (TU.peak || 0) * 0.985);
+    TU.prevRms = rms; const settling = TU.hit > 0; if (settling) TU.hit--;
+    let fr = r.f;
+    // a reading an octave off the last one is the same note heard through its harmonic: fold it back
+    if (TU.smooth) [2, 0.5].forEach(k => { if (Math.abs(cents(fr * k, TU.smooth)) < 40) fr *= k; });
+    // what is left when a string dies away (a fan, a fridge, mains hum) may not take over the dial: a new note has to be about as
+    // loud as the last one, and a quiet pitch right by the mains frequency needs a pluck behind it
+    const hum = rms < 0.003 && TU.since > 25 && [50, 60, 100, 120].some(q => Math.abs(cents(fr, q)) < 40);
+    if ((!TU.smooth && hum) || (TU.smooth && Math.abs(cents(fr, TU.smooth)) > 70 && (hum || (TU.since > 25 && rms < TU.peak * 0.15)))) {
+      if (++TU.lost > 40 && TU.smooth) { TU.hist = []; TU.okRun = 0; TU.smooth = 0; TU.jump = 0; showGauge(null); TU.lastDir = ''; } return 0;
+    }
+    TU.lost = 0;
+    if (!TU.smooth) {  // nothing on the dial yet: two readings that agree are enough
+      const p = TU.jump; TU.jump = fr; if (!p || Math.abs(cents(fr, p)) > 35) return 0;
+      TU.jump = 0; TU.hist = [fr]; return (TU.smooth = fr);
+    }
+    if (Math.abs(cents(fr, TU.smooth)) > 70) {
+      TU.jumpN = TU.jump && Math.abs(cents(fr, TU.jump)) < 40 ? TU.jumpN + 1 : 1; TU.jump = fr;
+      if (TU.jumpN < (fresh ? 2 : 3)) return 0;
+      TU.jump = 0; TU.hist = [fr]; TU.okRun = 0; return (TU.smooth = fr);
+    }
+    TU.jump = 0; TU.hist.push(fr); if (TU.hist.length > 5) TU.hist.shift();
+    const fm = [...TU.hist].sort((p, q) => p - q)[TU.hist.length >> 1], dc = Math.abs(cents(fm, TU.smooth));
+    let k = dc > 12 ? 0.5 : dc > 4 ? 0.28 : 0.12;  // far off: follow; close: glide
+    if (settling) k *= 0.35; if (r.conf < 0.8) k *= 0.5;
+    return (TU.smooth += (fm - TU.smooth) * k);
+  }
   function listenTick() {
     const M = TU.mic; if (!M) return;
     if (TU.dbg) tuDebug(M);
@@ -7458,17 +7586,10 @@ html.night {
     const r = detectPitch(M.buf, M.ac.sampleRate);
     if (!M.sound && TU.rms > 0) { M.sound = 1; tlog('first sound ' + Math.round(performance.now() - (TU.startedAt || 0)) + 'ms'); }
     micWatch(M);
-    if (!r) { if (++TU.quiet > 12) { TU.hist = []; TU.okRun = 0; TU.smooth = 0; showGauge(null); TU.lastDir = ''; } return; }
-    TU.quiet = 0;
-    // a reading an octave off the last one is the same note heard through its harmonic: fold it back
-    let fr = r.f;
-    if (TU.smooth) [2, 0.5].forEach(k => { if (Math.abs(1200 * Math.log2(fr * k / TU.smooth)) < 40) fr *= k; });
-    TU.hist.push(fr); if (TU.hist.length > 3) TU.hist.shift();
-    const fm = [...TU.hist].sort((p, q) => p - q)[TU.hist.length >> 1];
-    // a jump of more than a semitone starts fresh; a turn of the peg follows quickly, and a steady note settles to a still needle
-    const dc = TU.smooth ? Math.abs(1200 * Math.log2(fm / TU.smooth)) : 999;
-    TU.smooth = dc < 100 ? TU.smooth + (fm - TU.smooth) * (dc > 6 ? 0.7 : 0.35) : fm;
-    const f = TU.smooth;
+    // between plucks the last reading stays for about a second instead of the needle falling to the middle and jumping back
+    if (!r) { TU.prevRms = TU.rms; if (++TU.quiet > 28) { TU.hist = []; TU.okRun = 0; TU.smooth = 0; TU.jump = 0; TU.shown = null; showGauge(null); TU.lastDir = ''; } return; }
+    const fresh = TU.quiet > 5; TU.quiet = 0;
+    const f = steady(r, fresh); if (!f) return;
     if (isChrom()) {
       const m = Math.round(69 + 12 * Math.log2(f / SET.a4));
       showGauge(centsOff(f, m), f, m); return;
@@ -7480,7 +7601,8 @@ html.night {
         const m = Math.round(69 + 12 * Math.log2(f / SET.a4));
         showGauge(centsOff(f, m), f, m); TU.okRun = 0; return;
       }
-      if (ns.i !== TU.sel) { selectString(ns.i); TU.okRun = 0; }
+      // between two strings stay on the chosen one unless the other is clearly nearer
+      if (ns.i !== TU.sel) { const cur = centsOff(ns.f, tuning[2][TU.sel]); if (Math.abs(cur) < Math.abs(ns.c) + 30 && Math.abs(cur) < 300) { showGauge(cur, ns.f); checkTuned(cur); return; } selectString(ns.i); TU.okRun = 0; }
       showGauge(ns.c, ns.f);
       checkTuned(ns.c); return;
     }
@@ -7494,7 +7616,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v92' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v93' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
