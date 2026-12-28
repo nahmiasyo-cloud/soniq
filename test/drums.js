@@ -21,7 +21,7 @@
     { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 13.6, y: 63.01, w: 16.6, h: 29.58, key: 'KeyA', pan: -0.4, hat: true },
     { id: 'snare',     name: 'סנר',        kind: 'drum', x: 32.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.76 },
     // the metal shell under the head: a rimshot of its own, a real button, so keys and screen readers have it too
-    { id: 'rimshot',   name: 'רים-שוט',    kind: 'rim',  x: 32.6, y: 86.6, w: 17.4, h: 15.4, key: 'KeyD', pan: -0.12 },
+    { id: 'rimshot',   name: 'רים-שוט',    kind: 'rim',  x: 32.6, y: 87.7, w: 17.4, h: 15.4, key: 'KeyD', pan: -0.12 },
     { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 54.2, y: 76.88, w: 23.5, h: 42.24, key: 'KeyB', pan: 0, alt: 'KeyV' },
     { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 79.0, y: 68.42, w: 20.6, h: 36.71, key: 'KeyF', pan: 0.28 },
     { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 13.6, y: 91.5, w: 12.6, h: 8.6, key: 'KeyZ', pan: -0.4, hat: true }
