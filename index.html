@@ -1244,9 +1244,9 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .dk-stage { position: relative; width: 100%; aspect-ratio: 2 / 1; container-type: inline-size; border-radius: var(--r3); overflow: hidden; background: #1a0f0a;
   --kit: url(brand/play/kit-red.webp); box-shadow: inset 0 0 0 1px var(--border); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   touch-action: manipulation; /* a finger that lands between two drums may scroll the page, but fast taps never zoom it */ }
-.dk-stage[data-finish="oyster"] { --kit: url(brand/play/kit-oyster.webp); }
-.dk-stage[data-finish="champagne"] { --kit: url(brand/play/kit-champagne.webp); }
-.dk-stage[data-finish="pearl"] { --kit: url(brand/play/kit-pearl.webp); }
+/* each kit has its own colour: Studio red sparkle, Rock white pearl, Jazz champagne sparkle */
+.dk-stage[data-kit="rock"] { --kit: url(brand/play/kit-pearl.webp); }
+.dk-stage[data-kit="jazz"] { --kit: url(brand/play/kit-champagne.webp); }
 .dk-photo { position: absolute; inset: 0; background: var(--kit) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .dk-photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 85% at 48% 46%, transparent 55%, rgba(8, 4, 8, .62)); }
 .is-lefty .dk-photo { transform: scaleX(-1); }
@@ -1257,7 +1257,7 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .is-lefty .dk-skin { transform: scaleX(-1); }
 .dk-pedal .dk-face, .dk-pedal { border-radius: .6cqw; }
 /* the metal side of the snare (rimshot): only the shell below the head, so the head keeps its own round target */
-.dk-rim, .dk-rim .dk-face { border-radius: 0 0 48% 48% / 0 0 70% 70%; }
+.dk-rim, .dk-rim .dk-face { border-radius: 0 0 50% 50% / 0 0 74% 74%; }
 .dk-rim { z-index: 0; min-height: 24px; } .dk-snare { z-index: 1; }
 .dk-kits { margin-top: var(--s3); } .dk-kits .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .dk-kits .seg button { min-height: 48px; text-align: center; justify-content: center; }
 .dk-kits .seg button[aria-pressed="true"]::before { content: "✓ "; }
@@ -1299,9 +1299,13 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .dk-tip { margin-top: var(--s2); }
 /* full screen, sideways */
 html.dk-locked, html.dk-locked body { overflow: hidden; }
-.dk.is-full { grid-template: minmax(0, 1fr) / 44px minmax(0, 1fr) 44px; align-items: center; }
-.dk.is-full .dk-bar { grid-area: 1 / 1; flex-direction: column; align-self: start; }
-.dk.is-full .dk-stage { grid-area: 1 / 2; justify-self: center; width: min(100%, 200cqh); }
+/* v103: the kit takes the whole screen (about 30% bigger on an iPhone 12), and the buttons stand on the bare floor beside the floor tom.
+   Only the empty edge of the picture (its outer 4%) may leave the screen or slip under the notch */
+.dk.is-full { display: block; padding: 0; overflow: hidden; }
+.dk.is-full .dk-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(106cqw, 200cqh); border-radius: 0; box-shadow: none; touch-action: none; }
+.dk.is-full .dk-bar { position: absolute; z-index: 3; right: max(6px, var(--sR)); bottom: max(6px, var(--sB)); flex-direction: column; gap: 8px; }
+.dk.is-full:has(.is-lefty) .dk-bar { right: auto; left: max(6px, var(--sL)); }
+.dk.is-full .dk-full, .dk.is-full .dk-side { background: rgba(22, 13, 27, .82); }
 /* ---------- beats (beats.js) ---------- */
 #tool-beats { grid-column: 1 / -1; }
 .bt { container-type: inline-size; }
@@ -2523,6 +2527,7 @@ html.night {
   Object.assign(EN, {"רישיונות וקרדיטים":"Licenses and credits"});
   Object.assign(EN, {"מפתח": "Key", "מראה": "Appearance", "מצב לילה: כהה ורך יותר לעיניים": "Night mode: darker and easier on the eyes", "לילה": "Night", "עוד אפשרויות": "More options", "השתקה: {0}": "Mute: {0}", "מושתק": "Muted", "מה עושים עכשיו?": "What now?", "לכוון את הכלי": "Tune my instrument", "לנגן עם להקה": "Play with a band", "ללמוד ולתרגל": "Learn and practice", "לחצו ונגנו מיתר אחד": "Tap, then play one string", "לחצו, והלהקה מתחילה": "Tap and the band starts", "מתחילים כאן. 10 שאלות קצרות": "Start here. 10 short questions", "לחצו ושמעו. גם כל נקודה על הכלי מנגנת": "Tap to hear it. Every dot plays too", "הבנתי": "Got it"});
   Object.assign(EN, {"סאונד המערכת": "Kit sound", "אולפן": "Studio", "רים-שוט": "Rimshot", "מרכז חזק, קצה רך. קצה הסנר או הדופן המתכתית שלו: רים-שוט. מרכז הרייד: פעמון.": "Centre is loud, edge is soft. Snare edge or its metal side: rimshot. Ride centre: bell."});
+  Object.assign(EN, {"מרכז חזק, קצה רך. הדופן המתכתית של הסנר: רים-שוט. מרכז הרייד: פעמון.": "Centre is loud, edge is soft. Metal side of the snare: rimshot. Ride centre: bell."});
   Object.assign(EN, {"המטרונום נעצר.":"Metronome stopped.","האלתור נעצר.":"Jam stopped."});
   // a line never breaks right after a hyphen ("ל-Klivox", "1-3-5", "16-step"): a word joiner glues the hyphen to what follows.
   // Markup, links and addresses are left untouched.
@@ -6129,7 +6134,7 @@ html.night {
       scales: [['major', T("מז'ור")], ['pmaj', T("פנטטוני מז'ור")], ['mixo', T('מיקסולידי')], ['blues', T('בלוז')]],
       variants: [
         { id: 'rock1', he: T('רוק 1') },
-        { id: 'slowrock', he: T('סלואו רוק'), meter: '12/8', steps: 12, spb: 3, bpm: 66, kit: [['kick', [0, 7], 0.9], ['snare', [3, 9], 0.6], ['hatC', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 0.35]], comp: { sf: 'drawbar_organ', lo: 55, hits: [[0, 2.8, 0.25], [6, 1.8, 0.25]] } },
+        { id: 'slowrock', he: T('סלואו רוק'), meter: '12/8', steps: 12, spb: 3, bpm: 66, kit: [['kick', [0, 7], 0.9], ['snare', [3, 9], 0.6], ['hatC', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 0.35]], comp: { sf: 'drawbar_organ', lo: 55, hits: [[0, 4, 0.22]] } },
         { id: 'swing', he: T('סווינג'), steps: 12, spb: 3, bpm: 130, kit: [['ride', [0, 3, 5, 6, 9, 11], 0.5], ['kick', [0, 6], 0.35], ['cross', [3, 9], 0.4]], comp: { sf: 'drawbar_organ', lo: 55, hits: [[3, 0.4, 0.25], [9, 0.4, 0.25]] } },
         { id: 'waltz', he: T('ואלס'), meter: '3/4', steps: 6, spb: 2, bpm: 150, kit: [['kick', [0], 0.85], ['hatC', [2, 4], 0.4], ['snare', [2, 4], 0.25]], comp: { sf: 'drawbar_organ', lo: 55, hits: [[2, 0.5, 0.25], [4, 0.5, 0.25]] } },
         { id: 'tango', he: T('טנגו'), bpm: 118, kit: [['kick', [0, 4, 8, 12], 0.75], ['cross', [0, 4, 8, 10, 12], 0.35], ['shaker', [2, 6, 14], 0.3]], comp: { sf: 'drawbar_organ', lo: 55, hits: [[0, 0.4, 0.28], [4, 0.4, 0.25], [8, 0.4, 0.28], [10, 0.2, 0.22], [12, 0.4, 0.25]] } },
@@ -6188,7 +6193,7 @@ html.night {
     return J.busses;
   }
   function cutBusses() {
-    if (!J.busses) return; cut(J.busses.out); J.busses = null;
+    if (!J.busses) return; dropHeld(null, AC.currentTime + 0.05); cut(J.busses.out); J.busses = null;
     SOFT = SPRING = null; Object.keys(AMPS).forEach(k => { delete AMPS[k]; });
   }
   function chordAt(bar, step) {
@@ -6416,6 +6421,58 @@ html.night {
     if (v === 'kick') return { accent: (step === 0 ? 1.04 : beat ? 0.98 : 0.9) * (1 + rnd() * 0.03), dt: rnd() * 0.002 };
     return { accent: (beat ? 1.03 : 0.9) * (1 + rnd() * 0.07), dt: rnd() * 0.005 };
   }
+  /* v103: a held chord is held. An organist or a string section does not strike the chord again on every bar line while it stays
+     the same: the notes ring on (each sample carries on in a loop inside its steady part, so its vibrato never starts over),
+     a note shared with the next chord stays down, and only the others move. */
+  const HOLD_SF = new Set(['organ_psych', 'drawbar_organ', 'pad_2_warm', 'string_ensemble_1', 'fiddle', 'voice_aah']);
+  const HELD = {}; // part -> { sig, out, notes: midi -> { src, g, at, until } }
+  const heldPad = c => !!c && !c.steel && !isSyn(c.sf) && HOLD_SF.has(c.sf);
+  const heldComp = (s, c) => !!c && !c.arp && !c.strum && !c.echo && /organ/.test(c.sf) && c.hits.length === 1 && c.hits[0][0] === 0 && c.hits[0][1] >= s.steps / s.spb * 0.85;
+  // where the steady part of a sample can go round: two places that look alike, joined by a crossfade. Worked out once per sample
+  function loopOf(b) {
+    if (b.hold !== undefined) return b.hold;
+    const sr = b.sampleRate, x = b.getChannelData(0), H = Math.round(sr * 0.01), n = Math.floor(b.length / H), env = new Float32Array(n), lead = Math.floor((b.lead || 0) * sr / H);
+    for (let i = 0; i < n; i++) { let a = 0; for (let j = i * H; j < (i + 1) * H; j += 2) a += x[j] * x[j]; env[i] = Math.sqrt(a / H * 2); }
+    const from = lead + 45, mid = Array.from(env.subarray(from, Math.max(from + 1, Math.min(n, lead + 200)))).sort((p, q) => p - q)[Math.floor(Math.min(155, Math.max(1, n - from)) / 2)] || 0;
+    let e = n - 1; while (e > from && env[e] < mid * 0.45) e--; e -= 22;   // before the end of the note begins to fade
+    const X = 30, last = e - 100; b.hold = null; if (last < from + X || mid < 1e-4) return null;
+    const cand = [];
+    for (let i = from + X; i <= last; i++) { let d = 0, w = 0; for (let k = -X; k < 12; k++) { const p = env[i + k], q = env[e + k] || p; d += (p - q) * (p - q); w += p * p + q * q; } cand.push([d / (w || 1), i]); }
+    cand.sort((p, q) => p[0] - q[0]); let best = null; const E = e * H, W = 1500;
+    cand.slice(0, 5).forEach(([d, i]) => { for (let o = -H; o < H; o += 3) { const S = i * H + o; let c = 0, p = 0, q = 0; for (let k = -W; k < 0; k += 5) { const u = x[S + k], v = x[E + k]; c += u * v; p += u * u; q += v * v; } const m = c / Math.sqrt(p * q + 1e-12) - d * 2 + Math.min(0.12, (E - S) / sr * 0.05); if (!best || m > best[0]) best = [m, S, c / Math.sqrt(p * q + 1e-12)]; } });
+    const S = best[1], cor = Math.max(0, best[2]), L = Math.min(X * H, S), buf = AC.createBuffer(b.numberOfChannels, E, sr);
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const y = b.getChannelData(c), o = buf.getChannelData(c); o.set(y.subarray(0, E));
+      for (let i = 0; i < L; i++) { const w = i / L, a = 1 - w, k = 1 / Math.sqrt(a * a + w * w + 2 * cor * a * w); o[E - L + i] = (y[E - L + i] * a + y[S - L + i] * w) * k; }
+    }
+    return (b.hold = { buf, start: S / sr, end: E / sr });
+  }
+  function letGo(n, t) { try { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, 0.07); n.src.stop(t + 0.6); } catch (e) { /* already over */ } }
+  function dropHeld(part, t) {
+    if (part == null) { Object.keys(HELD).forEach(p => dropHeld(p, t)); return; }
+    const H = HELD[part]; if (!H) return; delete HELD[part]; H.notes.forEach(n => letGo(n, t != null ? t : AC.currentTime));
+  }
+  // called on every step for each held part: keep, move or lift the fingers
+  function holdChord(s, part, c, vol, t, dest) {
+    const sig = [J.style, J.variant, J.root, c.sf].join('|'); let H = HELD[part]; if (H && H.sig !== sig) { dropHeld(part, t); H = null; }
+    const o = SF[c.sf]; if (!o || o.state !== 'ready') return;
+    if (!H) { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = part === 'pad' ? 18000 : 4400; lp.connect(dest); H = HELD[part] = { sig, out: lp, notes: new Map() }; }
+    const want = voiced(s, part, c, J.bar, J.step);
+    H.notes.forEach((n, m) => { if (!want.includes(m)) { letGo(n, t); H.notes.delete(m); } });
+    want.forEach((m, i) => {
+      const old = H.notes.get(m); if (old && t < old.until) return;
+      const k = nearestKey(o, m), b = o.bufs.get(k); if (!b) { decodeKey(o, k); return; }
+      const L = loopOf(b), src = AC.createBufferSource(), g = AC.createGain(), n = want.length, rate = Math.pow(2, (m - Math.round(k)) / 12 + (Math.random() - 0.5) * 0.004) * SET.a4 / 440;
+      src.buffer = L ? L.buf : b; src.playbackRate.value = rate; if (L) { src.loop = true; src.loopStart = L.start; src.loopEnd = L.end; }
+      // a note that has to be renewed (no steady part to go round in, or a very long chord) swells in under the one that leaves
+      const at = t + (old ? 0 : 0.002 + Math.random() * 0.006), rise = old ? 0.45 : 0.03, life = L ? 60 : (b.duration - (b.lead || 0)) / rate - 0.7;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + rise); src.connect(g);
+      if (AC.createStereoPanner) { const pn = AC.createStereoPanner(); pn.pan.value = n > 1 ? (i / (n - 1) - 0.5) * 0.45 : 0; g.connect(pn); pn.connect(H.out); } else g.connect(H.out);
+      src.start(at, b.lead || 0); src.stop(at + (L ? 90 : life + 0.7)); src.onended = () => { try { src.disconnect(); g.disconnect(); } catch (e) { /* gone */ } };
+      if (old) { try { old.g.gain.setTargetAtTime(0, t + 0.15, 0.18); old.src.stop(t + 1.6); } catch (e) { /* over */ } }
+      H.notes.set(m, { src, g, at, until: at + Math.max(0.5, life) });
+    });
+  }
   function scheduleStep(grid) {
     const s = styleOf(), B = busses(), tight = onGrid(s);
     J.sway = tight ? 0 : Math.max(-0.006, Math.min(0.006, (J.sway || 0) * 0.92 + (Math.random() - 0.5) * 0.0028));
@@ -6443,8 +6500,13 @@ html.night {
         if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, B.drums, s.kitForce));
       });
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
+      // held parts: see holdChord. Whatever this style does not hold any more is let go
+      const held = {}; if (heldPad(s.pad) && !muted('pad')) held.pad = [s.pad, s.pad.vol || 0.2];
+      [['comp', s.comp], ['comp2', s.comp2]].forEach(([p, c]) => { if (heldComp(s, c) && !muted(p)) held[p] = [c, c.hits[0][2]]; });
+      Object.keys(HELD).forEach(p => { if (!held[p]) dropHeld(p, t); });
+      Object.keys(held).forEach(p => holdChord(s, p, held[p][0], held[p][1], t, B.comp));
       // a steel pad swells in on each chord and pushes the third up from a whole step below, the pedal-steel cry
-      if (s.pad && J.step === 0 && !muted('pad')) { const third = inRange(ch.pc, s.pad.lo) + degInfo(ch.def.deg[1]).semis;
+      if (s.pad && !heldPad(s.pad) && J.step === 0 && !muted('pad')) { const third = inRange(ch.pc, s.pad.lo) + degInfo(ch.def.deg[1]).semis;
         voiced(s, 'pad', s.pad, J.bar, J.step).forEach(m => sampleAt(s.pad.sf, m, t, s.pad.vol || 0.2, s.steps / s.spb * beatLen, B.comp,
           s.pad.steel ? { attack: 0.22, bend: (m - third) % 12 === 0 ? 2 : 0, bendAt: 0.12, bendDur: 0.32 } : { alive: true })); }
       if (!muted('bass')) bassEvents(s, ch, nx, J.step, J.bar).forEach(([m, dur]) => {
@@ -6454,7 +6516,7 @@ html.night {
         if (!sampleAt(s.bassSf, m, t + late, (s.bassVol || 0.9) * v, dur * beatLen * hold, B.bass, { alive: true, rel: 0.09, cents: (Math.random() - 0.5) * 5 })) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9, B.bass);
       });
       [['comp', s.comp], ['comp2', s.comp2]].forEach(([part, c]) => {
-        if (!c || muted(part)) return;
+        if (!c || muted(part) || heldComp(s, c)) return;
         const ccyc = Math.max(1, Math.ceil((Math.max(...c.hits.map(x => x[0])) + 1) / s.steps)), cpos = (J.bar % ccyc) * s.steps + J.step;
         c.hits.forEach(([st, dur, vol]) => {
           if (st !== cpos) return;
@@ -6759,7 +6821,7 @@ html.night {
   window.addEventListener('hashchange', () => { if (!$('view-jam').hidden && !J.playing) warmStyle(); });
   async function restart() {
     J.step = 0; J.bar = 0; J.queue = []; J.shown.step = -1; J.shown.chordKey = '';
-    clearTimeout(J.timer);
+    clearTimeout(J.timer); if (AC) dropHeld();
     // a newer start (a quick stop and play, or a style change while loading) wins; an older one that finishes
     // loading later must not start a second scheduler on top of it
     const gen = J.gen = (J.gen || 0) + 1;
@@ -7745,7 +7807,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v102' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v103' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
@@ -8228,11 +8290,15 @@ html.night {
       root.classList.toggle('is-full', on); document.documentElement.classList.toggle('dk-locked', on);
       full.setAttribute('aria-pressed', String(on)); lbl.textContent = on ? T('יציאה ממסך מלא') : T('מסך מלא');
       if (pic) pic.setAttribute('d', on ? 'M6 6l12 12M18 6L6 18' : picD);  // open: an X, closed: the four corners
+      // for a screen reader the open stage is a window of its own; the page behind it is hidden
+      if (on) { root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('מסך מלא')); } else ['role', 'aria-modal', 'aria-label'].forEach(a => root.removeAttribute(a));
       if (on) {
         back = document.activeElement;
         if (by !== 'turn' && !TURNER) {
-          const fe = root.requestFullscreen || root.webkitRequestFullscreen, lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no lock */ } };
-          if (fe) { try { const p = fe.call(root); if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) { /* not allowed */ } }
+          // the whole page goes full screen, not the stage alone: browsers forbid turning a full-screen element, and a phone that
+          // refuses to turn its screen still needs the stage drawn sideways
+          const page = document.documentElement, fe = page.requestFullscreen || page.webkitRequestFullscreen, lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no lock */ } };
+          if (fe) { try { const p = fe.call(page); if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) { /* not allowed */ } }
         }
         say(T('מסך מלא. Escape או הכפתור יוצאים.')); full.focus({ preventScroll: true });
       } else {
@@ -8258,7 +8324,7 @@ html.night {
   let drums = null;
   function openDrums() {
     if (drums) { drums.prepare(); return; }
-    const go = () => { if (!window.SoniqDrums || drums) return; drums = window.SoniqDrums.mount($('drums-host'), { audio, dest: () => liveBus(0), T, lefty: SET.lefty, stage: playStage }); drums.prepare(); stageIfSideways(); };
+    const go = () => { if (!window.SoniqDrums || drums) return; drums = window.SoniqDrums.mount($('drums-host'), { audio, dest: () => liveBus(0), T, lefty: SET.lefty, stage: playStage, pocket: POCKET }); drums.prepare(); stageIfSideways(); };
     if (window.SoniqDrums) return go();
     const sc = document.createElement('script'); sc.src = 'drums.js'; sc.onload = go; document.head.appendChild(sc);
   }
@@ -8661,6 +8727,14 @@ html.night {
     render();
     return { prepare: () => prepare(false), stop: () => { stg.set(false); if (AC) ring.forEach((v, i) => { if (v && !v.dead) { v.dead = true; try { v.g.gain.setValueAtTime(v.vol, AC.currentTime); v.g.gain.linearRampToValueAtTime(0, AC.currentTime + 0.05); v.src.stop(AC.currentTime + 0.06); } catch (e) { /* stopped */ } } }); } };
   }
+  // v103: on a phone an instrument that needs the width (drums, bass, keys, guitar) opens sideways the moment its picture is tapped,
+  // with no full-screen button to look for. The beats stay upright, where their pads fit
+  const POCKET = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  function openWide(k, tries) {
+    if (!POCKET || k === 'beats' || instNow !== k || $('tool-inst').hidden || !$('tool-inst').offsetParent) return;
+    const host = $('play-' + k), st = stages.find(x => host.contains(x.root));
+    if (st) st.set(true); else if ((tries || 0) < 60) setTimeout(() => openWide(k, (tries || 0) + 1), 60);
+  }
   // the instruments tab: drums, beats, bass, keys, guitar; one at a time
   const INSTS = [['drums', T('תופים')], ['beats', T('ביטים')], ['bass', T('בס')], ['keys', T('קלידים')], ['gtr', T('גיטרה')]];
   let instNow = 'drums';
@@ -8675,7 +8749,7 @@ html.night {
     ({ drums: openDrums, beats: openBeats, bass: openBass, keys: openKeys, gtr: openGtr })[instNow]();
     stageIfSideways();
   }
-  seg($('inst-pick'), INSTS, instNow, v => { instNow = v; try { localStorage.setItem('soniq-inst', v); } catch (e) { /* no storage */ } wake(); if (TU.mic) stopMic(); openInst(); });
+  seg($('inst-pick'), INSTS, instNow, v => { instNow = v; try { localStorage.setItem('soniq-inst', v); } catch (e) { /* no storage */ } wake(); if (TU.mic) stopMic(); openInst(); openWide(v); });
   // a picture for each instrument, so the row reads like a set of instruments and not a list of words
   const INST_ICO = {
     drums: '<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9M4 12.5l4 1.6M20 12.5l-4 1.6M9 3l3 4M15 3l-3 4"/>',
