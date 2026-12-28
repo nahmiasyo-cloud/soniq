@@ -19,9 +19,10 @@
     { id: 'tom-mid',   name: 'טום אמצעי',  kind: 'drum', x: 62.6, y: 23.0, w: 15.8, h: 28.87, key: 'KeyR', pan: 0.1 },
     { id: 'ride',      name: 'רייד',       kind: 'cym', x: 82.0, y: 25.5, w: 22.33, h: 41.98, key: 'KeyT', pan: 0.35, bell: 0.3 },
     { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 13.6, y: 63.01, w: 16.6, h: 29.58, key: 'KeyA', pan: -0.4, hat: true },
-    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 32.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.76 },
-    // the metal shell under the head: a rimshot of its own, a real button, so keys and screen readers have it too
-    { id: 'rimshot',   name: 'רים-שוט',    kind: 'rim',  x: 32.6, y: 87.7, w: 17.4, h: 15.4, key: 'KeyD', pan: -0.12 },
+    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 32.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12 },
+    // the metal shell under the head: a rimshot of its own, a real button, so keys and screen readers have it too.
+    // v103: the shell in the picture is deeper (tools/snare-deep.py), and the whole head is only snare, so the two are easy to tell apart
+    { id: 'rimshot',   name: 'רים-שוט',    kind: 'rim',  x: 32.6, y: 88.4, w: 17.4, h: 16.6, key: 'KeyD', pan: -0.12 },
     { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 54.2, y: 76.88, w: 23.5, h: 42.24, key: 'KeyB', pan: 0, alt: 'KeyV' },
     { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 79.0, y: 68.42, w: 20.6, h: 36.71, key: 'KeyF', pan: 0.28 },
     { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 13.6, y: 91.5, w: 12.6, h: 8.6, key: 'KeyZ', pan: -0.4, hat: true }
@@ -54,8 +55,8 @@
     });
   }
   const KITS = {
-    rock: { name: 'רוק', src: 'sounds/drum-pad-mp3.js', data: () => window.SONIQ_PADKIT },
     studio: { name: 'אולפן', src: 'sounds/pad_studio-mp3.js', data: () => (window.KLIVOX_PADS || {}).studio },
+    rock: { name: 'רוק', src: 'sounds/drum-pad-mp3.js', data: () => window.SONIQ_PADKIT },
     jazz: { name: "ג'אז", src: 'sounds/pad_jazz-mp3.js', data: () => (window.KLIVOX_PADS || {}).jazz }
   };
   // a load that failed (offline) is forgotten, so choosing or opening the kit again tries again
@@ -86,9 +87,25 @@
     }));
   }
 
+  /* where a touch belongs. x, y in % of the picture, as the right-handed kit is drawn. A finger covers far more than the point the
+     phone reports, so the drum nearest to that point plays, up to `reach` (in % of the width) outside its edge: no dead gaps.
+     The metal side of the snare starts at its hoop and goes down to the floor; the whole head above it is snare. */
+  const gap = (p, x, y) => {
+    const dx = x - p.x, dy = (y - p.y) / 2, a = p.w / 2, b = p.h / 4;
+    if (p.kind === 'pedal') { const l = x < p.x ? 13 : a, ex = Math.abs(dx) - l, ey = Math.abs(dy) - b; return Math.max(ex, ey) <= 0 ? Math.max(ex, ey) : Math.hypot(Math.max(ex, 0), Math.max(ey, 0)); }
+    const k = Math.hypot(dx / a, dy / b); return k <= 1 ? (k - 1) * Math.min(a, b) : Math.hypot(dx, dy) * (1 - 1 / k);
+  };
+  function padAt(x, y, reach) {
+    const sn = PADS.find(p => p.id === 'snare'), rim = PADS.find(p => p.id === 'rimshot'); let best = null, bd = Infinity;
+    for (const p of PADS) { if (p === rim) continue; const d = gap(p, x, y); if (d < bd) { bd = d; best = p; } }
+    const dx = (x - sn.x) / (sn.w / 2), hoop = sn.y + (Math.abs(dx) < 1 ? sn.h / 2 * Math.sqrt(1 - dx * dx) - 1.4 : 4);
+    if (Math.abs(dx) < 1.14 && y > hoop && (best === sn || bd > 0.6)) return rim;
+    return bd <= reach ? best : null;
+  }
+
   function mount(host, opt) {
     const T = opt.T || (s => s), audio = opt.audio;
-    let kit = 'rock'; try { const v = localStorage.getItem('klivox-drums-kit'); if (KITS[v]) kit = v; } catch (e) { /* no storage */ }
+    let kit = 'studio'; try { const v = localStorage.getItem('klivox-drums-kit'); if (KITS[v]) kit = v; } catch (e) { /* no storage */ }
     // side of the kit: 1 = right-handed (hi-hat on the left), -1 = left-handed (mirrored). Saved on this device
     let side = opt.lefty ? -1 : 1;
     try { const v = localStorage.getItem('soniq-drums-side'); if (v === 'left') side = -1; else if (v === 'right') side = 1; } catch (e) { /* no storage */ }
@@ -164,16 +181,17 @@
     // r: 0 at the centre of the drum, 1 at its edge. null = keyboard or screen reader
     function hit(pad, r) {
       if (!wake()) return;
-      let hard = r == null || r < 0.6, gain = r == null ? 0.92 : 1 - 0.38 * r * r;
+      // on a small screen few fingers land in the exact middle, so most of the head is a full stroke
+      let hard = r == null || r < 0.8, gain = r == null ? 0.95 : 1 - 0.25 * r * r;
       let name = pad.id;
-      if (pad.kind === 'rim' || (pad.rim && r != null && r > pad.rim)) { name = 'rimshot'; hard = true; gain = 0.95; }
+      if (pad.kind === 'rim') { hard = true; gain = 0.95; }
       if (pad.bell && r != null && r < pad.bell) name = 'ride-bell';
       const base = 'dk-' + name, w = { pad, kit, key: base + (hard ? '' : '-soft'), base, gain, at: performance.now() };
       if (!fire(w)) {
         waiting = waiting.filter(x => x.pad !== pad); waiting.push(w); // one waiting hit per drum: a burst of the same sample would only be louder
         if (!buf[kit + ':' + base]) want(ac, kit, base).then(flush);
       }
-      flash(name === 'rimshot' ? byId('rimshot') : pad);
+      flash(pad);
     }
 
     /* ---------- the stage ---------- */
@@ -199,6 +217,7 @@
       stage.appendChild(b); btns[p.id] = b;
     });
     root.appendChild(stage);
+    setTimeout(() => ['red', 'pearl', 'champagne'].forEach(c => { new Image().src = 'brand/play/kit-' + c + '.webp'; }), 1500); // so a change of kit shows at once
 
     const bar = el('div', 'dk-bar');
     const full = el('button', 'dk-full'); full.type = 'button'; full.setAttribute('aria-pressed', 'false');
@@ -206,7 +225,7 @@
     const fullLbl = full.querySelector('span');
     const status = el('p', 'status-line dk-status'); status.setAttribute('role', 'status');
     const tip = el('p', 'desc dk-tip');
-    tip.textContent = T('מרכז חזק, קצה רך. קצה הסנר או הדופן המתכתית שלו: רים-שוט. מרכז הרייד: פעמון.');
+    tip.textContent = T('מרכז חזק, קצה רך. הדופן המתכתית של הסנר: רים-שוט. מרכז הרייד: פעמון.');
     const flip = el('button', 'dk-side'); flip.type = 'button';
     flip.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h12l-3-3M17 17H5l3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
     function setSide(v, announce) {
@@ -218,29 +237,17 @@
       if (announce) say(v < 0 ? T('המערכת הפוכה: הייהט מימין.') : T('המערכת רגילה: הייהט משמאל.'));
     }
     flip.addEventListener('click', () => setSide(-side, true));
-    // the wrap of the shells: four vintage finishes, each a render of its own (loaded when chosen), remembered on this device
-    const FIN = [['red', T('אדום נוצץ')], ['oyster', T('צדפה שחורה')], ['champagne', T('שמפניה מנצנצת')], ['pearl', T('פנינה לבנה')]];
-    let fin = 'red'; try { const v = localStorage.getItem('klivox-drums-finish'); if (FIN.some(x => x[0] === v)) fin = v; } catch (e) { /* no storage */ }
-    const finBtn = el('button', 'dk-side'); finBtn.type = 'button';
-    finBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span></span>';
-    function setFin(v, announce) {
-      fin = v; stage.dataset.finish = v; const name = FIN.find(x => x[0] === v)[1];
-      finBtn.querySelector('span').textContent = T('גימור') + ': ' + name;
-      try { localStorage.setItem('klivox-drums-finish', v); } catch (e) { /* no storage */ }
-      if (announce) say(T('גימור') + ': ' + name);
-    }
-    finBtn.addEventListener('click', () => { const i = FIN.findIndex(x => x[0] === fin); setFin(FIN[(i + 1) % FIN.length][0], true); });
-    setFin(fin, false);
+    try { localStorage.removeItem('klivox-drums-finish'); } catch (e) { /* no storage */ } // v103: the colour belongs to the kit
     // the sound of the kit: three clear choices on the page; in full screen, where only icons fit, one button that moves to the next
     const sound = el('div', 'dk-kits'), sndLab = el('span', 'seg-label'), sndSeg = el('div', 'seg'), sndBtn = el('button', 'dk-side dk-next'), kitBtns = {};
     sndLab.id = 'dk-kits-label'; sndLab.textContent = T('סאונד המערכת'); sndSeg.setAttribute('role', 'group'); sndSeg.setAttribute('aria-labelledby', 'dk-kits-label');
     Object.keys(KITS).forEach(k => { const b = el('button'); b.type = 'button'; b.dataset.kit = k; b.textContent = T(KITS[k].name); b.addEventListener('click', () => setKit(k)); sndSeg.appendChild(b); kitBtns[k] = b; });
     sndBtn.type = 'button'; sndBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
     sndBtn.addEventListener('click', () => { const n = Object.keys(KITS); setKit(n[(n.indexOf(kit) + 1) % n.length]); });
-    const showKit = () => { Object.keys(KITS).forEach(k => kitBtns[k].setAttribute('aria-pressed', String(k === kit))); sndBtn.querySelector('span').textContent = T('סאונד המערכת') + ': ' + T(KITS[kit].name); };
+    const showKit = () => { stage.dataset.kit = kit; Object.keys(KITS).forEach(k => kitBtns[k].setAttribute('aria-pressed', String(k === kit))); sndBtn.querySelector('span').textContent = T('סאונד המערכת') + ': ' + T(KITS[kit].name); };
     function setKit(k) { if (k === kit) return; kit = k; showKit(); try { localStorage.setItem('klivox-drums-kit', k); } catch (e) { /* no storage */ } prepare(); }
     showKit(); sound.appendChild(sndLab); sound.appendChild(sndSeg); root.appendChild(sound);
-    bar.appendChild(full); bar.appendChild(flip); bar.appendChild(finBtn); bar.appendChild(sndBtn); root.appendChild(bar); root.appendChild(tip); root.appendChild(status);
+    bar.appendChild(full); bar.appendChild(flip); bar.appendChild(sndBtn); root.appendChild(bar); root.appendChild(tip); root.appendChild(status);
     host.appendChild(root);
 
     function place(b, p) { const x = side < 0 ? 100 - p.x : p.x; b.style.left = (x - p.w / 2) + '%'; }
@@ -258,16 +265,22 @@
     let lastIn = -1e9;
     const mark = () => { lastIn = performance.now(); };
     stage.addEventListener('pointerdown', e => {
-      const b = e.target.closest('.dk-pad'); if (!b || e.button !== 0) return; // left button, finger or pen tip only
-      e.preventDefault(); mark();
-      const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      // seen from the stool a round head is a slightly flat circle; measured by its own width and height it works in every orientation
-      const dist = Math.min(1, Math.hypot((e.clientX - cx) / (r.width / 2), (e.clientY - cy) / (r.height / 2)));
-      b.style.setProperty('--hx', e.offsetX + 'px'); b.style.setProperty('--hy', e.offsetY + 'px');
-      hit(byId(b.dataset.pad), dist);
+      const on = e.target.closest('.dk-pad'), wide = root.classList.contains('is-full'); if (e.button !== 0 || (!on && !wide) || (opt.pocket && !wide)) return; // left button, finger or pen tip only
+      const q = stage.getBoundingClientRect(), turned = q.height > q.width; // the picture is 2:1, so a tall box means it is drawn sideways
+      const u = (turned ? (e.clientY - q.top) / q.height : (e.clientX - q.left) / q.width) * 100, v = (turned ? (q.right - e.clientX) / q.width : (e.clientY - q.top) / q.height) * 100;
+      const x = side < 0 ? 100 - u : u, p = padAt(x, v, wide ? 3000 / Math.max(q.width, q.height) : 0.5); if (!p) return;
+      const b = btns[p.id]; e.preventDefault(); mark();
+      const dist = p.kind === 'rim' || p.kind === 'pedal' ? 0 : Math.min(1, Math.hypot((x - p.x) / (p.w / 2), (v - p.y) / (p.h / 2)));
+      const px = side < 0 ? 100 - p.x : p.x; // the light of the hit starts under the finger
+      b.style.setProperty('--hx', ((u - px) / p.w * 100 + 50).toFixed(1) + '%'); b.style.setProperty('--hy', ((v - p.y) / p.h * 100 + 50).toFixed(1) + '%');
+      hit(p, dist);
     });
     // a long press ends long after it began: count from the lift too, so its click is still known as the same hit
     stage.addEventListener('pointerup', mark); stage.addEventListener('pointercancel', mark);
+    // on a phone the small kit on the page is a picture to tap: it opens sideways, big enough to play. A drag over it scrolls the page
+    const small = () => opt.pocket && !root.classList.contains('is-full'); let down = null;
+    stage.addEventListener('pointerdown', e => { down = small() ? [e.clientX, e.clientY] : null; });
+    stage.addEventListener('pointerup', e => { if (down && small() && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 12) { mark(); stg.set(true); } down = null; });
     // screen readers, switch and voice control send a click with no finger before it
     stage.addEventListener('click', e => {
       const b = e.target.closest('.dk-pad'); if (!b || performance.now() - lastIn < 700) return;
@@ -283,7 +296,7 @@
     stage.addEventListener('contextmenu', e => e.preventDefault());
     // iPhone zooms on fast repeated taps even with touch-action: stop the browser's own touch handling on the kit.
     // Pointer events still arrive, so playing is unaffected; pinch zoom stays available on the rest of the page.
-    const noZoom = e => { if (e.cancelable) e.preventDefault(); };
+    const noZoom = e => { if (e.cancelable && !small()) e.preventDefault(); };
     stage.addEventListener('touchstart', noZoom, { passive: false });
     // touchend is also what unlocks sound on iPhone, so it is left alone until sound runs
     stage.addEventListener('touchend', e => { if (ac && ac.state === 'running') noZoom(e); }, { passive: false });
