@@ -25,6 +25,11 @@
 - בדיקות: tools/check.py, test-all-styles.py, test-drums-touch.py, test-open-sideways.py, test-held-chords.py, test-stop.py, test-jam-layout.py, rec-jam.py (הקלטת הג'אם ומדידה). חלק מהסקריפטים מניחים נתיבים ב-/tmp ושרת tools/srv.py על 8811.
 - צלילים: tools/jam-drs.py (תופי הג'אם), drum-padkits.py + pad-balance.py (כלי התופים), jam-sounds.py (בס וגיטרות). מקורות הדגימות לא בריפו: לשכפל מחדש מ-GitHub (sfzinstruments).
 
+## 29.12 – דף הצטרפות לבודקים (מחכה לאישור של יונתן, לא באתר החי)
+- מקור: ענף join-page, תיקיית join/. עותק בדיקה: https://nahmiasyo-cloud.github.io/soniq/test/join/ (ב-gh-pages/test/join, עם ../ שהוחלף ב-../../). mktestdir.sh מוחק את test/, אז להעתיק שוב אחריו.
+- אחרי אישור: להעתיק join/ ל-main ול-gh-pages; הכתובת תהיה https://nahmiasyo-cloud.github.io/soniq/join/ .
+- הקישורים לגוגל עוברים דרך AccountChooser: מי שפותח את הקבוצה בלי להיות מחובר לא רואה כפתור הצטרפות. נבדק: נוחתים בקבוצה עם החשבון שנבחר. בתוך אינסטגרם באנדרואיד מוצג כפתור "פתיחה בכרום" (intent, לא נבדק בטלפון אמיתי).
+
 ## 29.12 – v104 (יונתן אישר 00:11; באתר ובבנייה לחנויות; גיבוי backup-v103-*): חלונות קופצים באייפד, אורגן בלי סוף, רוק מדברי
 - **"It looks like you are typing while in full screen":** אזהרה של אפל על כל דף במסך מלא של המערכת, אי אפשר לכבות. לכן באייפון ובאייפד (IOS_DEV) playStage לא קורא יותר ל-requestFullscreen; הבמה מכסה את הדף לבד. **לא להחזיר.** אנדרואיד כמו קודם.
 - **Copy / Look Up:** במסכי מגע אי אפשר לסמן טקסט, חוץ משדות הקלדה ומסך ההגדרות.
