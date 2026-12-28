@@ -8,7 +8,7 @@ canvas{position:absolute;inset:0}
 .t b{color:#FF9A4D}.w{display:inline-block;will-change:transform}
 #veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,12,.62),rgba(7,4,12,0) 34%,rgba(7,4,12,0) 74%,rgba(7,4,12,.55))}
 #cta{position:absolute;inset:0;opacity:0;color:#FBEFDF;font-family:O,H;text-align:center}
-#cta .bk{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 45%,rgba(24,13,40,.72),rgba(7,4,12,.90))}
+#cta .bk{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 45%,rgba(24,13,40,.85),rgba(7,4,12,.94))}
 #cta img{position:absolute;left:290px;top:236px;width:500px}
 #cta h2{position:absolute;left:40px;right:40px;top:425px;margin:0;font-weight:700;font-size:98px;line-height:1.08;letter-spacing:-1px}
 .card{position:absolute;left:70px;right:70px;border-radius:44px;padding:36px 44px 38px;background:linear-gradient(160deg,rgba(94,58,160,.62),rgba(38,22,62,.80));border:2.5px solid rgba(196,168,255,.55);text-align:right}
@@ -16,6 +16,13 @@ canvas{position:absolute;inset:0}
 .card p{margin:0;font-weight:500;font-size:46px;line-height:1.28}
 .card .u{direction:ltr;unicode-bidi:isolate;display:block;text-align:center;margin-top:20px;padding:17px 10px;border-radius:24px;background:#FBEFDF;color:#1B0F2B;font:700 45px/1.1 O;letter-spacing:0}
 #ft{position:absolute;left:60px;right:60px;top:1408px;font-weight:700;font-size:50px;line-height:1.3;color:#E3D3FF}
+#cta h2{font-size:100px!important;line-height:1.14!important;top:430px!important}#cta h2 b{color:#FF9A4D}
+.m{position:absolute;font-weight:700;padding:30px 52px;text-align:right;will-change:transform}
+.me{right:80px;top:745px;font-size:88px;line-height:1.1;background:#FF9A4D;color:#1B0F2B;border-radius:60px 60px 14px 60px;transform-origin:100% 100%}
+.he{left:80px;top:935px;font-size:60px;line-height:1.25;background:#FBEFDF;color:#1B0F2B;border-radius:60px 60px 60px 14px;transform-origin:0 100%}
+#ch{position:absolute;left:0;right:0;top:1205px;display:flex;gap:28px;justify-content:center}
+#ch span{font-weight:700;font-size:54px;line-height:1;padding:24px 48px 28px;border-radius:60px;border:3px solid #C4A8FF;background:rgba(94,58,160,.6);color:#FBEFDF}
+#ft{top:1345px!important;font-size:52px!important;color:#FBEFDF!important}
 </style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
 <div id="gl"></div><div id="veil"></div>
 <div class="t" data-a="-1" data-b="3.6">מחפשים <b>נסיינים</b><small>לאפליקציה חדשה למוזיקאים</small></div>
@@ -24,8 +31,10 @@ canvas{position:absolute;inset:0}
 <div class="t" data-a="11.9" data-b="15.6">תופים באצבעות<small>גם בס, קלידים וגיטרה</small></div>
 <div class="t" data-a="15.9" data-b="19.6">מכונת ביטים<small>לופר והקלטת צלילים משלכם</small></div>
 <div class="t" data-a="19.9" data-b="23.5">ג׳אם<small>ליווי בעשרות סגנונות</small></div>
-<div id="cta"><div class="bk"></div><img src="kliv/brand/klivox-logo.webp"><h2>בואו לנסות ראשונים</h2>
-<div class="card" id="c1" style="top:585px"><h3>אייפון</h3><p>נכנסים לקישור, מתקינים את TestFlight ומתחילים לנגן</p><span class="u">testflight.apple.com/join/Ekt2FeYw</span></div>
-<div class="card" id="c2" style="top:1010px"><h3>אנדרואיד</h3><p>שולחים לי כתובת Gmail ומקבלים הזמנה. נשארים רשומים 14 יום</p><span class="u">Instagram: @yonatino.wav</span></div>
-<div id="ft">בחינם · הקישור גם בתיאור</div></div>
+<div id="cta"><div class="bk"></div><img src="kliv/brand/klivox-logo.webp">
+<h2>כתבו לי <b>״טסט״</b><br>ותקבלו קישור והוראות</h2>
+<div class="m me" id="m1">טסט</div>
+<div class="m he" id="m2">מעולה! הנה הקישור<br>וההוראות להתקנה</div>
+<div id="ch"><span>אייפון</span><span>אנדרואיד</span></div>
+<div id="ft"><bdi dir="ltr">@yonatino.wav</bdi> · בחינם</div></div>
 <script type="module" src="film.js"></script></body></html>
