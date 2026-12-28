@@ -444,7 +444,7 @@
       wPlay.setAttribute('aria-label', W_.on ? T('עצירת החימום') : T('התחלת החימום'));
       wPrev.disabled = W_.i === 0; wNext.disabled = W_.i >= prog().length - 1;
     }
-    function warmStop() { W_.on = false; clearTimers(); wLive.textContent = ''; wLive.className = 'vx-live'; target = null; paintSteps(); }
+    function warmStop() { D.hush(); W_.on = false; clearTimers(); wLive.textContent = ''; wLive.className = 'vx-live'; target = null; paintSteps(); }
     function warmGo() {
       if (needVoice(warmGo)) return;
       D.prepare(); W_.on = true; paintSteps(); runStep();
@@ -549,7 +549,7 @@
     const qFeed = h('p', { class: 'vx-feed' });
     const modeGroup = radios(T('מה שרים'), [['note', T('צליל אחד')], ['iv', T('מרווח')], ['chord', T('צליל מתוך אקורד')]], V.mode, v => { V.mode = v; save(); quizStop(); paintQuiz(); });
     panels.match.append(qStage, qCtl, opts(modeGroup, tolGroup()));
-    function quizStop() { clearTimers(); listeners.delete('quiz'); Q.phase = 'idle'; target = null; }
+    function quizStop() { D.hush(); clearTimers(); listeners.delete('quiz'); Q.phase = 'idle'; target = null; }
     function paintQuiz() {
       qStage.textContent = ''; qCtl.textContent = '';
       if (Q.phase === 'idle') {

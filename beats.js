@@ -306,6 +306,7 @@
     function play() {
       if (playing) return; const a = wake(); if (!a) { say(T('הדפדפן הזה לא תומך בצליל.')); return; }
       if (rec) endRec(true);
+      if (opt.onPlay) opt.onPlay();
       playing = true; nextStep = 0; tickNo = 0; sched = []; vis = []; muted.clear(); nextTime = a.currentTime + 0.08;
       lpStart(); paintPlay(); pump(); raf = requestAnimationFrame(draw);
       say(recOn ? T('מנגן ומקליט. נגנו על הפדים.') : T('מנגן.') + ' ' + bpm + ' BPM' + (lp.layers.length ? '. ' + F('שכבות בלופ: {0}', lp.layers.length) : ''));
@@ -313,7 +314,8 @@
     function halt(quiet) {
       if (!playing) return; playing = false; clearTimeout(timer); cancelAnimationFrame(raf);
       // notes already handed to the audio clock but not yet heard are taken back
-      sched.forEach(e => Object.keys(e.v).forEach(i => { const v = e.v[i]; if (v.t > ac.currentTime) stopVoice(v, 0.005); }));
+      // and the ones still ringing are closed too, so stop is heard at once
+      sched.forEach(e => Object.keys(e.v).forEach(i => stopVoice(e.v[i], 0.012)));
       sched = []; vis = []; muted.clear(); setHead(-1); paintPlay(); lpQuiet();
       if (!quiet) say(T('נעצר.'));
     }

@@ -1048,7 +1048,7 @@ body[data-level="beginner"] .lvl-adv { display: none !important; }
 /* content levels: what a beginner does not need yet stays out of sight */
 body[data-level="beginner"] .rn { display: none; }
 /* beginners start with the essentials: the drone, the step grid and the subdivision wait for the next level */
-body[data-level="beginner"] #jam-more, body[data-level="beginner"] section.row:has(#h-groove) { display: none; }
+
 .seg > .cap-more, .chips > .cap-more { border-style: dashed; }
 .adv-set > summary { padding: var(--s4); cursor: pointer; font-weight: 600; }
 .lib-all { display: block; margin: var(--s4) auto 0; }
@@ -1822,6 +1822,100 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 @media (forced-colors: active) { .jam-art { display: none; } }
 .amp-panel .jam-tempo { flex-wrap: nowrap; gap: 6px; }
 .amp-panel .jam-tempo .tap-btn { white-space: nowrap; }
+/* v92: the jam screen, simple on purpose: the style, the chords and a big player. The rest is one tap away */
+.jam-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: stretch; margin-bottom: var(--s4); }
+.jam-hero-wrap { position: static; }
+.jam-hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); width: 100%; height: 100%; min-height: 116px; padding: var(--s3) var(--s4); border: 2px solid var(--accent); border-radius: var(--r2); overflow: hidden; background: #0B0711; color: #FFF6E8; text-align: start; cursor: pointer; }
+.jam-hero .jam-art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; object-fit: cover; }
+.jam-hero .jam-art { filter: brightness(1.35); }
+.jam-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(11, 7, 17, .9) 92%); }
+.jam-hero-t, .jam-hero .chev { position: relative; z-index: 1; }
+.jam-hero .seg-label { margin: 0; color: #E6DAF2; }
+.jam-hero strong { display: block; font-size: var(--fs-l); line-height: 1.15; }
+.jam-hero .chev { width: 28px; height: 28px; flex: none; }
+.jam-hero:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.jam-key { display: grid; align-content: end; }
+.jam-key .pick-btn { min-height: 64px; min-width: 84px; justify-content: center; border-radius: var(--r2); font-size: var(--fs-l); }
+.jam-chart-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; }
+#view-jam .jclick { margin: var(--s4) 0; }
+#jam-more .amp-panel { margin-bottom: var(--s4); }
+#jam-more .jam-tempo .tap-btn { min-height: 48px; margin: 0; }
+body[data-view="jam"] .bar .tempo { display: flex; direction: ltr; }
+body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; }
+.mixer-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }
+.mixer-btn svg { width: 24px; height: 24px; flex: none; }
+#jam-scales button { gap: 8px; }
+.chips.wrap button { white-space: normal; max-width: 100%; text-align: start; line-height: 1.25; padding-block: 6px; }
+.steps.chart .step.now .rn { opacity: 1; }
+@media (max-width: 600px) { #inst-switch button { min-width: 0; padding-inline: 6px; white-space: normal; line-height: 1.2; } .set-row, .set-row > * { min-width: 0; max-width: 100%; } }
+@media (max-width: 400px) {
+  body[data-view="jam"] .bar { padding-inline: 8px; }
+  body[data-view="jam"] .bar .tempo button { min-width: 44px; width: 44px; padding: 0; }
+  body[data-view="jam"] .bar .tempo output { min-width: 0; width: 44px; text-align: center; }
+  .jam-hero { padding-inline: 12px; } }
+@media (max-width: 360px) { .jam-hero strong { font-size: var(--fs-b); overflow-wrap: anywhere; } #mixer .strip label { font-size: 11px; } }
+@media (max-width: 350px) { body[data-view="jam"] .bar .tempo button { min-width: 38px; width: 38px; } }
+@media (max-width: 820px) {
+  body[data-view="jam"] { --bar: 84px; }
+  body[data-view="jam"] .bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  body[data-view="jam"] .bar-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body[data-view="jam"] .bar-center { display: contents; }
+  body[data-view="jam"] .bar .tempo { order: 1; justify-self: start; gap: 0; }
+  body[data-view="jam"] .bar .play-round { order: 2; width: 68px; height: 68px; }
+  body[data-view="jam"] .bar .play-round svg { width: 34px; height: 34px; }
+  body[data-view="jam"] .bar-end { order: 3; }
+  body[data-view="jam"] .bar .tempo output { min-width: 2.6em; white-space: normal; line-height: 1.1; font-size: var(--fs-b); }
+  body[data-view="jam"] .mixer-btn { flex-direction: column; gap: 2px; padding: 4px 10px; min-width: 64px; min-height: 60px; font-size: var(--fs-xs); border-radius: 14px; }
+}
+/* the mixer: upright faders */
+.mixer { width: min(440px, calc(100vw - 24px)); padding: var(--s3); }
+@media (max-width: 820px) { .mixer { inset-inline: 12px; width: auto; } }
+@media (max-height: 560px) { .mixer { max-height: calc(100vh - var(--bar) - var(--nav) - 16px); overflow-y: auto; gap: 4px; padding: 8px; } .mixer { --slot: clamp(72px, 22vh, 120px); } #mixer .strip output { display: none; } .mix-head { margin-block: -6px; } #mixer .strip-mute { min-height: 44px; height: 44px; } .strip { gap: 2px; padding-block: 4px; } .strip label { min-height: 0; } }
+.mix-head { display: flex; align-items: center; justify-content: space-between; }
+.mix-head .sheet-close { min-width: 44px; min-height: 44px; }
+.strips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.strip { display: grid; justify-items: center; align-content: start; gap: 6px; padding: var(--s2) 2px; border-radius: 14px; background: linear-gradient(#1C1520, #120D16); box-shadow: inset 0 0 0 1px rgba(246, 231, 212, .14); }
+.strip-ico svg { width: 26px; height: 26px; color: var(--accent-soft); display: block; }
+.strip label { font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; min-height: 2.4em; display: grid; place-items: center; overflow-wrap: anywhere; }
+.strip output { font: 600 var(--fs-s) var(--font-mono); color: var(--text); }
+.strip-slot { position: relative; width: 100%; height: var(--slot, clamp(120px, 26vh, 180px)); display: grid; place-items: center; container-type: size; }
+.strip input[type="range"] { -webkit-appearance: none; appearance: none; position: absolute; width: 100cqh; height: 48px; min-height: 0; margin: 0; background: transparent; transform: rotate(-90deg); touch-action: none; cursor: grab; }
+.strip input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--v), #4A3F55 var(--v)); }
+.strip input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--v), #4A3F55 var(--v)); }
+.strip input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 42px; margin-top: -17px; border-radius: 6px; border: 1px solid #24150B; background: linear-gradient(90deg, #E3D5B8, #F6EEDC 44%, #24150B 45% 55%, #F6EEDC 56%, #E3D5B8); box-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+.strip input::-moz-range-thumb { width: 26px; height: 42px; border-radius: 6px; border: 1px solid #24150B; background: linear-gradient(90deg, #E3D5B8, #F6EEDC 44%, #24150B 45% 55%, #F6EEDC 56%, #E3D5B8); }
+.strip input:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 10px; }
+.strip.muted .strip-slot, .strip.muted .strip-ico { opacity: .55; }
+.strip-mute { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.strip-mute svg { width: 24px; height: 24px; }
+.strip-mute[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.strip-mute:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) { .strip input { -webkit-appearance: auto; appearance: auto; } .strip-mute[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; } .jam-hero::after { display: none; } }
+/* first run: the three doors, and the pointer */
+#welcome .welcome-opts.doors button { grid-template-columns: auto minmax(0, 1fr); min-height: 84px; }
+#welcome .welcome-opts.doors strong { font-size: var(--fs-l); }
+.hint-ring { position: fixed; z-index: 90; pointer-events: none; box-shadow: 0 0 0 3px var(--action), 0 0 0 9999px rgba(8, 4, 14, .72); }
+.hint { position: fixed; z-index: 91; box-sizing: border-box; width: max-content; max-width: min(300px, calc(100vw - 24px)); display: grid; gap: var(--s2); justify-items: center; padding: var(--s3) var(--s4); border-radius: 14px; background: #F6EEDC; color: #24150B; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+.hint p { margin: 0; font-size: var(--fs-l); font-weight: 700; line-height: 1.25; }
+.hint-ok { min-height: 44px; padding: 0 var(--s4); border: 2px solid #24150B; border-radius: 999px; background: transparent; color: #24150B; font-weight: 700; cursor: pointer; }
+.hint-ok:focus-visible { outline: 3px solid #5B2BD9; outline-offset: 2px; }
+@media (forced-colors: active) { .hint { border: 2px solid CanvasText; } .hint-ring { outline: 3px solid Highlight; } }
+/* v91: the metronome inside the jam: a labelled switch (the knob moves and shows a tick, not color alone) and a dot per beat */
+.jclick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
+.jclick-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 var(--s3); border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; cursor: pointer; }
+.jclick-btn svg { width: 22px; height: 22px; flex: none; }
+.jclick-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.jclick-sw { position: relative; flex: none; width: 46px; height: 26px; border-radius: 999px; border: 2px solid var(--muted); }
+.jclick-sw::after { content: "" / ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; font: 700 13px/1 system-ui, sans-serif; }
+.jclick-btn[aria-checked="true"] { border-color: var(--accent); }
+.jclick-btn[aria-checked="true"] .jclick-sw { background: var(--accent); border-color: var(--accent); }
+.jclick-btn[aria-checked="true"] .jclick-sw::after { content: "\2713" / ""; inset-inline-start: 22px; background: var(--on-accent); color: var(--accent); }
+.jclick-dots { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.jclick-dots[hidden] { display: none; }
+.jclick-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); }
+.jclick-dots i:first-child { width: 18px; height: 18px; }
+.jclick-dots i.now { background: var(--accent); border-color: var(--accent); }
+@media (forced-colors: active) { .jclick-sw::after { background: ButtonText; } .jclick-btn[aria-checked="true"] .jclick-sw { background: Highlight; border-color: Highlight; forced-color-adjust: none; } .jclick-btn[aria-checked="true"] .jclick-sw::after { background: HighlightText; color: Highlight; } .jclick-dots i.now { background: Highlight; forced-color-adjust: none; } }
 .amp-panel #row-variants { padding-bottom: var(--s3); border-bottom: 1px solid rgba(201,118,58,.35); }
 .amp-panel .seg-label { color: var(--text); font-weight: 600; }
 .amp-panel #jtempo-out { direction: ltr; unicode-bidi: isolate; min-width: 0; padding: 6px 10px; border-radius: 8px; background: linear-gradient(#F6EEDC, #E3D5B8); color: #24150B; font-weight: 700; text-align: center; box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 0 0 2px #3A190B; }
@@ -1842,8 +1936,22 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 .set-row > .seg:not(.inst-tiles) > button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 @media (forced-colors: active) { .set-row > .seg:not(.inst-tiles) { border: 1px solid CanvasText; } }
 .set-main .seg.inst-tiles > button, #inst-pick > button { font-size: clamp(12px, 3.5vw, 15px); overflow-wrap: anywhere; }
+/* night mode: the same Klivox, quieter. Black ground, softer cream, calmer purple and orange. Every text pair stays above 4.5:1 */
+html.night {
+  --bg: #000000; --surface: #100D12; --surface-2: #19151C; --hover: #231D27; --border: #3A3340;
+  --text: #DDD2C2; --muted: #A89DB0; --accent: #8E74CF; --accent-hover: #A189DC; --accent-soft: #B6A3DE; --on-accent: #08050D;
+  --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --focus: #DDB05A;
+}
+.night body, .night .main, .night main { background: #000; }
+.night .steps.chart .step { background: linear-gradient(#2B262E, #211C24); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.night .steps.chart .step .bn { color: var(--muted); }
+.night .steps.chart .step.now { background: var(--accent); color: var(--on-accent); box-shadow: none; } .night .steps.chart .step.now .bn { color: var(--on-accent); }
+.night .hint { background: #2B262E; color: var(--text); } .night .hint button { color: var(--text); border-color: var(--text); }
+.night :is(.jam-art, .style-list img, .inst-ph, .p-cats img) { filter: brightness(.8); }
+.night :is(.jam-hero strong, .jam-hero .seg-label) { color: var(--text); }
 </style>
 <script>
+  try { if (JSON.parse(localStorage.getItem('mapat-settings') || '{}').night) document.documentElement.classList.add('night'); } catch (e) { /* storage unavailable */ }
   (function () {
     var l = '';
     try { l = (JSON.parse(localStorage.getItem('mapat-settings') || '{}').lang) || ''; } catch (e) { /* no storage */ }
@@ -1889,7 +1997,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           אלתור
         </a>
         <a href="#settings" data-view="settings">
-          <svg class="nav-ico" viewBox="520 522 1012 1012" width="24" height="24" aria-hidden="true" focusable="false"><mask id="kx-settings-m" maskUnits="userSpaceOnUse" x="520" y="522" width="1012" height="1012"><rect x="520" y="522" width="1012" height="1012" fill="#fff"/><g fill="#000" stroke="#fff" stroke-width="10" stroke-linejoin="round"><path d="M 732 1069 C 778 1066 817 1100 821 1145 C 824 1191 790 1230 744 1234 C 699 1237 659 1203 656 1157 C 653 1112 687 1072 732 1069 z"/><path d="M 1016 776 C 1061 770 1101 802 1107 847 C 1112 892 1080 933 1035 939 C 991 944 950 912 944 867 C 939 822 971 781 1016 776 z"/><path d="M 1304 1107 C 1348 1103 1388 1136 1392 1180 C 1395 1225 1362 1264 1317 1268 C 1273 1271 1234 1238 1231 1194 C 1227 1150 1260 1111 1304 1107 z"/></g></mask><g mask="url(#kx-settings-m)" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"><path d="M 730 576 C 732 576 734 576 737 576 C 752 575 770 587 771 604 C 772 619 772 634 772 649 L 771 734 L 771 1009 C 823 1026 863 1058 878 1111 C 889 1148 884 1188 866 1221 C 844 1259 813 1282 772 1293 C 772 1317 774 1440 769 1453 C 764 1464 756 1469 746 1473 C 736 1475 729 1474 720 1468 C 702 1457 704 1437 704 1419 C 704 1409 704 1399 704 1389 L 705 1293 C 692 1289 680 1284 668 1278 C 634 1260 610 1229 599 1193 C 589 1157 592 1116 610 1083 C 633 1043 661 1022 705 1010 L 705 745 L 705 658 C 705 642 704 627 705 611 C 705 594 715 583 730 576 z"/><path d="M 1021 576 C 1023 576 1024 576 1026 576 C 1064 576 1058 619 1058 644 C 1058 668 1058 692 1057 716 C 1073 723 1083 724 1099 733 C 1132 752 1156 784 1166 821 C 1175 858 1169 898 1149 931 C 1130 964 1096 988 1058 998 C 1060 1017 1059 1048 1059 1068 L 1058 1193 L 1058 1354 C 1058 1382 1058 1410 1058 1438 C 1058 1457 1050 1467 1032 1473 C 1030 1473 1028 1473 1026 1474 C 1016 1474 1008 1470 1001 1464 C 987 1449 991 1410 991 1390 L 991 1298 L 991 999 C 943 982 906 955 889 905 C 876 867 879 827 897 791 C 917 750 950 730 991 716 L 991 646 C 991 618 984 582 1021 576 z"/><path d="M 1304 577 C 1305 577 1307 577 1309 577 C 1353 575 1345 622 1345 651 L 1345 737 L 1345 1047 C 1357 1050 1369 1055 1380 1060 C 1413 1078 1438 1108 1449 1144 C 1460 1180 1457 1220 1439 1253 C 1418 1293 1386 1315 1344 1327 C 1346 1342 1344 1365 1345 1381 C 1345 1400 1345 1420 1345 1439 C 1344 1457 1336 1467 1319 1473 C 1307 1475 1296 1472 1287 1463 C 1283 1459 1280 1453 1278 1446 C 1276 1437 1277 1413 1277 1402 C 1278 1376 1278 1351 1277 1326 C 1227 1313 1188 1277 1173 1226 C 1162 1190 1167 1150 1186 1117 C 1206 1080 1238 1059 1278 1047 L 1278 761 L 1278 665 C 1278 645 1275 614 1281 595 C 1284 586 1295 580 1304 577 z"/></g></svg>
+          <svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 1 1-4 0v-.09A1.650 1.650 0 0 0 7.200 19.700l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.650 1.650 0 0 0 3.200 14H3a2 2 0 1 1 0-4h.09A1.650 1.650 0 0 0 4.300 7.200l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.650 1.650 0 0 0 10 3.200V3a2 2 0 1 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.650 1.650 0 0 0 20.800 10H21a2 2 0 1 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/></g></svg>
           הגדרות
         </a>
       </nav>
@@ -1952,7 +2060,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           <section class="inst" id="inst-piano" aria-labelledby="h-piano"><h3 id="h-piano">פסנתר · <span lang="en" dir="ltr">C3–B4</span></h3><div class="scroll" id="host-piano"></div></section>
           <div class="legend" aria-hidden="true"><span><i class="lr"></i>טוניקה</span><span><i class="lt"></i>שאר הצלילים</span><span id="lg-ext" hidden><i class="le"></i>מחוץ לצורת האקורד</span><span id="lg-ghost" hidden><i class="lg"></i>מחוץ לפוזיציה</span></div>
         </div>
-        <div class="first-hint" id="first-hint" role="note" hidden><p>נסו: הקישו על נקודה כלשהי על הכלי כדי לשמוע אותה, או על "השמעה יחד" לשמוע את האקורד כולו.</p><button type="button" id="first-hint-x" aria-label="סגירה">×</button></div>
         <p class="sr-only" role="status" id="map-status"></p>
 
         <div class="toolbar">
@@ -2088,6 +2195,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             <label class="sr-only" for="metro-range">טמפו</label>
             <input type="range" id="metro-range" min="30" max="300" dir="ltr">
             <div class="beats" id="metro-beats" dir="ltr" role="group" aria-label="פעמות: לחיצה מחליפה הדגשה, רגילה או שקט"></div>
+            <p class="sr-only" id="metro-status" role="status"></p>
             <div class="metro-ctl">
               <button type="button" class="btn-quiet metro-tap" id="metro-tap">טאפ טמפו</button>
               <button type="button" class="play-round metro-go" id="metro-play" aria-pressed="false" aria-label="הפעלת המטרונום"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path id="metro-icon" d="M8 5l12 7-12 7z" fill="currentColor"/></svg></button>
@@ -2138,23 +2246,10 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
 
       <section class="view" id="view-jam" aria-labelledby="jam-title" hidden>
         <div class="deco-layer deco-jam" aria-hidden="true"></div>
-        <div class="view-head">
-          <div>
-            <p class="eyebrow">אלתור</p>
-            <h2 class="view-title" id="jam-title"></h2>
-            <p class="desc" id="jam-meta"></p>
-          </div>
-          <div class="jam-side"><img class="jam-art" id="jam-art" alt="" width="360" height="150" decoding="async" hidden><p class="now-chord" id="jam-chord"></p></div>
-        </div>
-        <div class="toolbar">
-          <div class="pop-wrap">
-            <span class="seg-label" id="l-jroots">טוניקה</span>
-            <button type="button" class="pick-btn" id="jroots-btn" aria-expanded="false" aria-controls="jroots-pop" aria-labelledby="l-jroots jroots-val"><span id="jroots-val"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <div class="pop" id="jroots-pop" hidden><div class="note-grid mono" id="jam-roots" dir="ltr" role="group" aria-labelledby="l-jroots"></div></div>
-          </div>
-          <div class="pop-wrap">
-            <span class="seg-label" id="l-jstyle">סגנון</span>
-            <button type="button" class="pick-btn" id="jstyle-btn" aria-expanded="false" aria-controls="jstyle-pop" aria-labelledby="l-jstyle jstyle-val"><span id="jstyle-val"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h2 class="sr-only" id="jam-title"></h2>
+        <div class="jam-top">
+          <div class="pop-wrap jam-hero-wrap">
+            <button type="button" class="jam-hero" id="jstyle-btn" aria-expanded="false" aria-controls="jstyle-pop" aria-labelledby="l-jstyle jstyle-val"><img class="jam-art" id="jam-art" alt="" width="360" height="150" decoding="async" hidden><span class="jam-hero-t"><span class="seg-label" id="l-jstyle">סגנון</span><strong id="jstyle-val"></strong></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="pop pop-wide pop-styles" id="jstyle-pop" hidden>
               <label class="sr-only" for="jstyle-q">חיפוש סגנון</label>
               <input type="search" id="jstyle-q" class="lib-search" autocomplete="off" spellcheck="false" aria-describedby="jstyle-count">
@@ -2164,21 +2259,36 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
               <div class="style-list" id="jam-world" hidden></div>
             </div>
           </div>
+          <div class="pop-wrap jam-key">
+            <span class="seg-label" id="l-jroots">מפתח</span>
+            <button type="button" class="pick-btn" id="jroots-btn" aria-expanded="false" aria-controls="jroots-pop" aria-labelledby="l-jroots jroots-val"><span id="jroots-val"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="pop" id="jroots-pop" hidden><div class="note-grid mono" id="jam-roots" dir="ltr" role="group" aria-labelledby="l-jroots"></div></div>
+          </div>
+        </div>
+        <section class="row" aria-labelledby="h-groove">
+          <div class="jam-chart-h"><h3 class="row-label" id="h-groove">המקצב</h3><p class="now-chord" id="jam-chord"></p></div>
+          <div class="steps" id="jam-steps" dir="ltr" role="group" aria-labelledby="h-groove" tabindex="0"></div>
+        </section>
+            <div class="jclick">
+              <button type="button" class="jclick-btn" id="jam-click" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6l4 18H5zM12 16l5-10M7 16h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>מטרונום</span><span class="jclick-sw" aria-hidden="true"></span></button>
+              <span class="jclick-dots" id="jam-dots" dir="ltr" aria-hidden="true" hidden></span>
+            </div>
+        <details class="more" id="jam-more">
+          <summary><span>עוד אפשרויות</span> <span class="more-val" id="jam-more-val"></span></summary>
+          <p class="desc" id="jam-meta"></p>
           <div class="amp-panel" id="amp-panel">
           <div id="row-variants"><span class="seg-label" id="l-variants">גרוב</span><div class="seg" id="jam-variants" role="group" aria-labelledby="l-variants"></div></div>
-          <div><span class="seg-label" id="l-jtempo">טמפו</span>
-            <div class="tempo jam-tempo" role="group" aria-labelledby="l-jtempo">
-              <button type="button" id="jtempo-down" aria-label="האטה">−</button>
-              <output id="jtempo-out"></output>
-              <button type="button" id="jtempo-up" aria-label="האצה">+</button>
-              <button type="button" class="tap-btn" id="jam-tap" aria-describedby="jam-tap-hint">טאפ טמפו</button>
-            </div>
+          <div class="jam-tempo"><button type="button" class="tap-btn" id="jam-tap" aria-describedby="jam-tap-hint">טאפ טמפו</button>
             <p class="sr-only" id="jam-tap-hint">הקישו בקצב כדי לקבוע טמפו</p>
             <p class="sr-only" role="status" id="jam-tap-status"></p>
           </div>
           </div>
-          <div class="push share-wrap"><p class="share-msg" id="jam-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="jam-share" aria-label="שיתוף האלתור הזה בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>שיתוף</button></div>
-        </div>
+          <div class="toolbar">
+            <div id="jam-drone-field"></div>
+            <div id="jam-inst-field"></div>
+            <div class="push share-wrap"><p class="share-msg" id="jam-share-msg" role="status"></p><button type="button" class="btn-quiet btn-ico" id="jam-share" aria-label="שיתוף האלתור הזה בקישור"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="12" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="19" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>שיתוף</button></div>
+          </div>
+        </details>
         <section class="card" id="custom-card" aria-labelledby="h-custom" hidden>
           <h3 id="h-custom">בקינג טראק משלי</h3>
           <div class="toolbar" style="margin-bottom: var(--s3)">
@@ -2195,17 +2305,6 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             </div>
             <div id="custom-groove-field"><span class="seg-label" id="l-cgroove">גרוב</span><div class="seg" id="custom-grooves" role="group" aria-labelledby="l-cgroove"></div></div>
           </div>
-        </section>
-        <details class="more" id="jam-more">
-          <summary><span>דרון וכלי הקשה</span> <span class="more-val" id="jam-more-val"></span></summary>
-          <div class="toolbar">
-            <div id="jam-drone-field"></div>
-            <div id="jam-inst-field"></div>
-          </div>
-        </details>
-        <section class="row" aria-labelledby="h-groove">
-          <h3 class="row-label" id="h-groove">המקצב</h3>
-          <div class="steps" id="jam-steps" dir="ltr"></div>
         </section>
         <div class="jam-grid">
           <section class="card" aria-labelledby="h-improv">
@@ -2267,7 +2366,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       </div>
     </div>
     <div class="bar-end">
-      <button type="button" class="btn-quiet" id="mixer-btn" aria-expanded="false" aria-controls="mixer">מיקסר</button>
+      <button type="button" class="btn-quiet mixer-btn" id="mixer-btn" aria-expanded="false" aria-controls="mixer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v18M12 3v18M18 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M3.5 15h5M9.5 8h5M15.5 12.5h5" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg><span>מיקסר</span></button>
     </div>
   </div>
   <dialog class="welcome" id="welcome" aria-labelledby="h-welcome" aria-describedby="welcome-desc">
@@ -2307,8 +2406,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     </div>
   </dialog>
   <section class="mixer" id="mixer" aria-labelledby="h-mixer" hidden>
-    <h2 id="h-mixer">מיקסר</h2>
-    <div id="jam-mix" class="row"></div>
+    <div class="mix-head"><h2 id="h-mixer">מיקסר</h2><button type="button" class="sheet-close" id="mixer-x" aria-label="סגירה">✕</button></div>
+    <div id="jam-mix" class="strips" dir="ltr"></div>
   </section>
 </div>
 
@@ -2400,6 +2499,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   /* more drills */
   Object.assign(EN, {"אוקטבות על הצוואר": "Octaves on the neck", "מוצאים את אותו צליל במקום אחר": "Find the same note in another place", "שמיעה: סולמות": "Ear: scales", "שומעים סולם ומזהים את הצבע שלו": "Hear a scale and name its colour", "שמיעה: דרגות": "Ear: degrees", "שומעים טוניקה ואקורד ומזהים את הדרגה": "Hear the tonic and a chord, name the degree", "בונים מרווח": "Build an interval", "איזה צליל נמצא במרווח מעל תו נתון": "Which note is a given interval above a note", "צלילי האקורד": "Chord tones", "מאילו צלילים בנוי כל אקורד": "Which notes make up each chord", "אוקטבה למעלה, ממיתרי השורש": "Octave up, from the root strings", "אוקטבה למעלה, מכל המיתרים": "Octave up, from every string", "ועוד פנטטוני מינור": "Plus minor pentatonic", "ועוד מינור הרמוני, דורי ומיקסולידי": "Plus harmonic minor, Dorian and Mixolydian", "כל המודוסים והבלוז": "All the modes and the blues", "ועוד vi": "Plus vi", "ועוד ii ו-iii": "Plus ii and iii", "כל 7 הדרגות": "All 7 degrees", "ועוד m3, M2 ו-M6": "Plus m3, M2 and M6", "כל המרווחים, שורשים טבעיים": "All intervals, natural roots", "כל המרווחים, כל 12 השורשים": "All intervals, all 12 roots", "מז'ור ומינור, שורשים טבעיים": "Major and minor, natural roots", "כל המשולשים, כל 12 השורשים": "All triads, all 12 roots", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למטה.": "This is {0}. Tap the same note one octave lower.", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למעלה.": "This is {0}. Tap the same note one octave higher.", ", הצליל הנתון": ", the given note", "לחצתם על {0}. ": "You tapped {0}. ", "איזה סולם שמעתם?": "Which scale did you hear?", "זה {0}: {1}.": "That is {0}: {1}.", "קודם הטוניקה (I), ואחריה אקורד מהסולם. על איזו דרגה הוא יושב?": "First the tonic (I), then a chord from the key. Which degree is it on?", "רק הטוניקה": "Tonic only", "זו דרגה {0}. בסולם {1} מז'ור זה {2}.": "That is degree {0}. In {1} major it is {2}.", "איזה צליל נמצא {0} מעל {1}?": "Which note is {0} above {1}?", "{0} ({1}) מעל {2}: {3}, {4} חצאי טונים.": "{0} ({1}) above {2}: {3}, {4} semitones.", "מאילו צלילים בנוי {0}?": "Which notes make up {0}?", "{0} ({1}): {2}, {3}.": "{0} ({1}): {2}, {3}."});
   Object.assign(EN, {"רישיונות וקרדיטים":"Licenses and credits"});
+  Object.assign(EN, {"מפתח": "Key", "מראה": "Appearance", "מצב לילה: כהה ורך יותר לעיניים": "Night mode: darker and easier on the eyes", "לילה": "Night", "עוד אפשרויות": "More options", "השתקה: {0}": "Mute: {0}", "מושתק": "Muted", "מה עושים עכשיו?": "What now?", "לכוון את הכלי": "Tune my instrument", "לנגן עם להקה": "Play with a band", "ללמוד ולתרגל": "Learn and practice", "לחצו ונגנו מיתר אחד": "Tap, then play one string", "לחצו, והלהקה מתחילה": "Tap and the band starts", "מתחילים כאן. 10 שאלות קצרות": "Start here. 10 short questions", "לחצו ושמעו. גם כל נקודה על הכלי מנגנת": "Tap to hear it. Every dot plays too", "הבנתי": "Got it"});
+  Object.assign(EN, {"המטרונום נעצר.":"Metronome stopped.","האלתור נעצר.":"Jam stopped."});
   // a line never breaks right after a hyphen ("ל-Klivox", "1-3-5", "16-step"): a word joiner glues the hyphen to what follows.
   // Markup, links and addresses are left untouched.
   function noBreakHyphen(x) {
@@ -2680,7 +2781,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const sfUrl = name => LOCAL_SF[name] || SF_BASE + name + '-mp3.js';
   const SF_NAME = { piano: 'acoustic_grand_piano', guitar: 'electric_guitar_clean', bass: 'electric_bass_finger' };
   try { const saved = JSON.parse(localStorage.getItem('mapat-sf') || 'null'); if (saved) Object.assign(SF_NAME, saved); } catch (e) { /* storage unavailable */ }
-  let AC = null, master = null, revSend = null, NOISE = null;
+  let AC = null, master = null, revSend = null, NOISE = null, ROOM = null;
   const bufCache = new Map();
   // the shared room. Plain white noise that fades out sounds hissy and metallic; a real room answers with a few early echoes,
   // then a dense tail whose highs die faster than its lows, slightly different in each ear
@@ -2703,7 +2804,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
       AC = new C(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
       master = AC.createGain(); master.gain.value = SET.master / 100; master.connect(comp); comp.connect(AC.destination);
-      const conv = AC.createConvolver(); conv.buffer = makeIR(AC, 2.2);
+      const conv = AC.createConvolver(); conv.buffer = ROOM = makeIR(AC, 2.2);
       revSend = AC.createGain(); revSend.gain.value = 1; revSend.connect(conv);
       const wet = AC.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(master);
       NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
@@ -2773,10 +2874,20 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     sat.curve = c; sat.oversample = '2x'; trim.gain.value = 0.92;
     lo.connect(mid); mid.connect(hi); hi.connect(sat); sat.connect(trim); trim.connect(out); return lo;
   }
-  function bus(level, rev, warm) {
-    audio(); const g = AC.createGain(); g.gain.value = level; g.connect(warm ? warmChain(master) : master);
-    if (rev) { const s = AC.createGain(); s.gain.value = rev; g.connect(s); s.connect(revSend); }
+  function bus(level, rev, warm, out, send) {
+    audio(); const g = AC.createGain(); g.gain.value = level; g.connect(warm ? warmChain(out || master) : out || master);
+    if (rev) { const s = AC.createGain(); s.gain.value = rev; g.connect(s); s.connect(send || revSend); }
     return g;
+  }
+  // Stop means stop. Notes are handed to the audio clock ahead of time and ring on with their room, so clearing the timer alone
+  // leaves sound behind. Whatever a stop button controls plays through a gate; stopping closes the gate within 12 ms (short
+  // enough to feel instant, long enough not to click) and throws it away with everything still queued behind it
+  function gate() { audio(); const g = AC.createGain(); g.connect(master); return g; }
+  function roomOf(out) { const c = AC.createConvolver(), w = AC.createGain(); c.buffer = ROOM; w.gain.value = 0.32; c.connect(w); w.connect(out); return c; }
+  function cut(g) {
+    if (!g || !AC) return; const t = AC.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.012);
+    setTimeout(() => { try { g.disconnect(); } catch (e) { /* gone */ } }, 80);
   }
 
   /* what the player's own fingers play (pads, drums, bass, keys, guitar) goes out by a shorter road than the backing tracks:
@@ -2921,9 +3032,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (peak > 0) for (let i = 0; i < L; i++) d[i] /= peak;
     bufCache.set(key, buf); return buf;
   }
-  function synthNote(midi, kind, t, vol) {
+  function synthNote(midi, kind, t, vol, dest) {
     if (kind === 'piano') {
-      const f = mtof(midi), g = AC.createGain(); g.connect(master);
+      const f = mtof(midi), g = AC.createGain(); g.connect(dest || master);
       [[1, 1, 1.8], [2, 0.35, 1.1], [3, 0.15, 0.7], [4.02, 0.08, 0.4]].forEach(([mul, amp, dec]) => {
         const o = AC.createOscillator(), og = AC.createGain(); o.frequency.value = f * mul;
         og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(vol * amp, t + 0.006); og.gain.exponentialRampToValueAtTime(0.0001, t + dec);
@@ -2931,7 +3042,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       });
     } else {
       const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = pluckBuffer(midi, kind);
-      g.gain.value = vol * 0.8; src.connect(g); g.connect(master); src.start(t);
+      g.gain.value = vol * 0.8; src.connect(g); g.connect(dest || master); src.start(t);
     }
   }
   // interactive note: sample if loaded (decoding on demand), else synth
@@ -3546,13 +3657,28 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   document.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('.chips')) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   /* ---------- views ---------- */
   const VIEWS = ['map', 'practice', 'tools', 'jam', 'settings'];
-  // shown once, after the welcome; it goes away after the first sound or when closed
-  function firstHint() {
-    const el = $('first-hint'); if (!el || SET.hinted || !SET.onboarded) return;
-    el.hidden = false;
-    const done = () => { if (SET.hinted) return; SET.hinted = true; saveSettings(); el.hidden = true; };
-    $('first-hint-x').addEventListener('click', () => { done(); $('play-chord').focus(); });
-    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#view-map .cell, #view-map .piano button, #play-chord, #play-seq')) done(); }, true);
+  /* one pointer per screen, the first time only: the rest dims, one button is lit and one line says what it does. Pressing the
+     button itself, "got it", Escape or leaving the screen closes it. Nothing is forced, and everything keeps working under it. */
+  const HINTS = { tools: ['.tuner-listen button', () => T('לחצו ונגנו מיתר אחד')], jam: ['#jam-play', () => T('לחצו, והלהקה מתחילה')],
+    practice: ['.path-next', () => T('מתחילים כאן. 10 שאלות קצרות')], map: ['#play-seq', () => T('לחצו ושמעו. גם כל נקודה על הכלי מנגנת')] };
+  let hintOff = null;
+  function showHint(v) {
+    if (hintOff) hintOff();
+    if (!HINTS[v] || !SET.onboarded || SET.hinted || (SET.hints || []).includes(v) || document.querySelector('dialog[open]')) return;
+    const el = document.querySelector('#view-' + v + ' ' + HINTS[v][0]) || document.querySelector(HINTS[v][0]); if (!el || !el.checkVisibility || !el.checkVisibility()) return;
+    const ok = h('button', { type: 'button', class: 'hint-ok' }, T('הבנתי')), tip = h('div', { class: 'hint', role: 'status' }, h('p', null, HINTS[v][1]())), ring = h('div', { class: 'hint-ring', 'aria-hidden': 'true' });
+    document.body.append(ring, tip); tip.appendChild(ok);
+    const place = () => {
+      const r = el.getBoundingClientRect(), p = 6; if (!r.width) { off(); return; }
+      ring.style.cssText = `left:${r.left - p}px;top:${r.top - p}px;width:${r.width + 2 * p}px;height:${r.height + 2 * p}px;border-radius:${getComputedStyle(el).borderRadius}`;
+      const w = tip.offsetWidth, below = r.top < innerHeight / 2;
+      tip.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (below ? r.bottom + 18 : r.top - tip.offsetHeight - 18) + 'px';
+    };
+    const seen = () => { SET.hints = (SET.hints || []).concat(v); saveSettings(); off(); }, key = e => { if (e.key === 'Escape') seen(); };
+    function off() { hintOff = null; ring.remove(); tip.remove(); el.removeEventListener('click', seen); document.removeEventListener('keydown', key); removeEventListener('scroll', place, true); removeEventListener('resize', place); }
+    hintOff = off; ok.addEventListener('click', () => { seen(); el.focus({ preventScroll: true }); }); el.addEventListener('click', seen);
+    document.addEventListener('keydown', key); addEventListener('scroll', place, true); addEventListener('resize', place); place();
   }
   function showView(v, focus) {
     if (!VIEWS.includes(v)) return;
@@ -3562,7 +3688,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (focus) { window.scrollTo(0, 0); $('main').focus({ preventScroll: true }); }
     if (SET.last !== v) { SET.last = v; saveSettings(); }
-    if (v === 'map' && !firstHint.ran) { firstHint.ran = true; firstHint(); }
+    if (hintOff) hintOff(); setTimeout(() => { if (document.body.dataset.view === v) showHint(v); }, 700);
   }
   window.addEventListener('hashchange', () => showView(location.hash.slice(1), true));
   // every launch opens on the tuner, the tool players reach for first; a link with a place in it (#map, a shared map or jam) goes there
@@ -4871,7 +4997,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   // overdriven amp for rock: plucked strings through a waveshaper and a speaker-cabinet filter
   // a spring tank: noise that decays over two seconds, fed back through a short delay so it "drips" and boings,
   // band-limited like the real springs (no deep lows, no airy highs)
-  let SPRING = null;
+  let SPRING = null, SPRING_IR = null;
   const SOFT_SF = new Set(['brass_section', 'electric_piano_1']);
   let SOFT = null;
   function softBus(dest) {
@@ -4882,8 +5008,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   }
   function springBus(dest) {
     if (SPRING && SPRING.dest === dest) return SPRING.input;
-    const sr = AC.sampleRate, L = Math.floor(sr * 2.2), ir = AC.createBuffer(2, L, sr), tap = Math.floor(sr * 0.031);
-    for (let c = 0; c < 2; c++) {
+    const sr = AC.sampleRate, L = Math.floor(sr * 2.2), ir = SPRING_IR || AC.createBuffer(2, L, sr), tap = Math.floor(sr * 0.031);
+    for (let c = 0; c < 2 && !SPRING_IR; c++) {
       const x = ir.getChannelData(c); let lp = 0, hp = 0, prev = 0;
       for (let i = 0; i < L; i++) {
         let v = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.55));
@@ -4892,7 +5018,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       }
     }
     const input = AC.createGain(), conv = AC.createConvolver(), wet = AC.createGain();
-    conv.buffer = ir; wet.gain.value = 0.55; input.connect(dest); input.connect(conv); conv.connect(wet); wet.connect(dest);
+    SPRING_IR = ir; conv.buffer = ir; wet.gain.value = 0.55; input.connect(dest); input.connect(conv); conv.connect(wet); wet.connect(dest);
     SPRING = { dest, input }; return input;
   }
   // the rock amp. Measured on a rendered riff, the old chain sent almost nothing above 2 kHz and half its energy into the boxy
@@ -5927,7 +6053,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const SYL = { D: T('דום'), d: T('דום'), T: T('טק'), t: T('טק'), K: T('קה'), k: T('קה'), S: T('סלאפ'), '.': '·' };
 
   const J = { root: 'E', style: 'blues', variant: 'shuffle', droneType: 'off', inst: 'darbuka', bpm: 80, scale: 'blues', jamNeck: SET.main === 'bass' || SET.main === 'piano' ? SET.main : 'guitar',
-    vol: { drone: 0.7, perc: 0.8, drums: 0.8, bass: 0.75, comp: 0.6 }, playing: false, step: 0, bar: 0, next: 0, timer: null, queue: [], busses: null, shown: { step: -1, bar: -1 } };
+    vol: { drone: 0.7, perc: 0.8, drums: 0.8, bass: 0.75, comp: 0.6, click: 0.6 }, playing: false, step: 0, bar: 0, next: 0, timer: null, queue: [], busses: null, shown: { step: -1, bar: -1 } };
   let styleOf = () => {
     const base = STYLES.find(s => s.id === J.style);
     const v = base.variants && (base.variants.find(x => x.id === J.variant) || base.variants[0]);
@@ -5936,8 +6062,15 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const rootPc = () => parseNote(J.root).pc;
   function busses() {
     if (J.busses) return J.busses; audio();
-    J.busses = { drone: bus(J.vol.drone, 0.5), perc: bus(J.vol.perc, 0.15), drums: bus(J.vol.drums, 0.08), bass: bus(J.vol.bass, 0.05), comp: bus(J.vol.comp, 0.34, true) };
+    // the jam has its own room behind its own gate, so the echo stops with the band
+    const out = gate(), room = roomOf(out);
+    J.busses = { out, drone: bus(lv('drone'), 0.5, false, out, room), perc: bus(lv('perc'), 0.15, false, out, room), drums: bus(lv('drums'), 0.08, false, out, room),
+      bass: bus(lv('bass'), 0.05, false, out, room), comp: bus(lv('comp'), 0.34, true, out, room), click: bus(lv('click'), 0, false, out) };
     return J.busses;
+  }
+  function cutBusses() {
+    if (!J.busses) return; cut(J.busses.out); J.busses = null;
+    SOFT = SPRING = null; Object.keys(AMPS).forEach(k => { delete AMPS[k]; });
   }
   function chordAt(bar, step) {
     const s = styleOf(), p = s.prog[bar % s.prog.length];
@@ -6107,7 +6240,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         voicing(ch, s.pad).forEach(m => sampleAt(s.pad.sf, m, t, s.pad.vol || 0.2, s.steps / s.spb * beatLen, B.comp,
           s.pad.steel ? { attack: 0.22, bend: (m - third) % 12 === 0 ? 2 : 0, bendAt: 0.12, bendDur: 0.32 } : null)); }
       if (!muted('bass')) bassEvents(s, ch, nx, J.step, J.bar).forEach(([m, dur]) => {
-        if (!sampleAt(s.bassSf, m, t, s.bassVol || 0.9, dur * beatLen, B.bass)) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9);
+        if (!sampleAt(s.bassSf, m, t, s.bassVol || 0.9, dur * beatLen, B.bass)) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9, B.bass);
       });
       [['comp', s.comp], ['comp2', s.comp2]].forEach(([part, c]) => {
         if (!c || muted(part)) return;
@@ -6125,7 +6258,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
             const n = vo.length, top = n > 1 && i === n - 1 ? 1.07 : 1, vv = v * top * (0.9 + Math.random() * 0.14);
             const at = tt + (c.strum ? i * 0.012 : 0) + (Math.random() - 0.5) * 0.008 + (c.strum ? 0 : i * 0.002);
             const fx = { pan: n > 1 ? (i / (n - 1) - 0.5) * 0.45 : 0, cents: (Math.random() - 0.5) * 6 };
-            if (!sampleAt(c.sf, m, Math.max(AC.currentTime + 0.002, at), vv, dur * beatLen, out, fx)) synthNote(m, 'piano', tt, v * 0.5);
+            if (!sampleAt(c.sf, m, Math.max(AC.currentTime + 0.002, at), vv, dur * beatLen, out, fx)) synthNote(m, 'piano', tt, v * 0.5, B.comp);
           });
           const tc = t + (c.push || 0); hit(tc, vol); echo(c.echo, (te, g) => hit(te + (c.push || 0), vol * g));
         });
@@ -6136,12 +6269,21 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
           if (st !== pos) return; const m = riffBase(R, ch) + semis;
           if (R.amp && SET.rockGtr === 'amp') { ampChord([m], t, dur * beatLen, vol * 1.6, B.comp, 'riff'); return; }
           const out = R.spring ? springBus(B.comp) : B.comp;
-          const one = (tt, v) => { if (!sampleAt(R.sf, m, tt, v, dur * beatLen, out)) synthNote(m, 'piano', tt, v * 0.5); };
+          const one = (tt, v) => { if (!sampleAt(R.sf, m, tt, v, dur * beatLen, out)) synthNote(m, 'piano', tt, v * 0.5, B.comp); };
           one(t, vol); echo(R.echo, (te, g) => one(te, vol * g));
         });
       }
     }
-    J.queue.push({ t, step: J.step, bar: J.bar });
+    const beat = SET.jamClick ? clickSteps(s).indexOf(J.step) : -1;
+    if (beat >= 0) click(t, beat ? 1 : 0, B.click);
+    J.queue.push({ t, step: J.step, bar: J.bar, beat });
+  }
+  // the steps of the bar the metronome clicks on: every beat, or each group in uneven meters (9/8 as 2+2+2+3)
+  function clickSteps(s) {
+    if (!s.steps) return [0, 1, 2, 3];
+    const spb = s.spb || 2, g = s.groups, uneven = s.steps % spb || (/\/8$/.test(s.meter || '') && g && new Set(g).size > 1);
+    if (uneven && g) { const at = []; let k = 0; g.forEach(n => { at.push(k); k += n; }); if (k === s.steps) return at; }
+    const at = []; for (let k = 0; k < s.steps; k += spb) at.push(k); return at;
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -6163,6 +6305,13 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
         J.next += dur; J.step++;
         if (J.step >= s.steps) { J.step = 0; J.bar++; }
       }
+    } else {  // a drone alone has no groove: the metronome counts four beats over it
+      const dur = 60 / J.bpm;
+      while (J.next < AC.currentTime - 0.03) { J.next += dur; J.step = (J.step + 1) % 4; }
+      while (J.next < horizon) {
+        if (SET.jamClick) { click(J.next, J.step ? 1 : 0, busses().click); J.queue.push({ t: J.next, beat: J.step }); }
+        J.next += dur; J.step = (J.step + 1) % 4;
+      }
     }
     J.timer = setTimeout(tick, 25);
   }
@@ -6170,6 +6319,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     if (!J.playing) return;
     while (J.queue.length && J.queue[0].t <= AC.currentTime) {
       const e = J.queue.shift();
+      if (e.beat >= 0) jamDot(e.beat);
+      if (e.step == null) continue;
       if (styleOf().fam === 'world' && e.step !== J.shown.step) { stepEls.forEach((el, i) => el.classList.toggle('now', i === e.step)); J.shown.step = e.step; }
       if (styleOf().fam === 'west') { const ch = chordAt(e.bar, e.step), key = e.bar + ':' + ch.name; if (key !== J.shown.chordKey) { J.shown.chordKey = key; showBar(e.bar, e.step); } }
     }
@@ -6199,15 +6350,24 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     J.bpm = Math.max(40, Math.min(240, Math.round(60000 / avg))); updateTempo();
     $('jam-tap-status').textContent = J.bpm + ' BPM';
   });
-  $('jtempo-down').addEventListener('click', () => nudgeTempo(-2));
-  $('jtempo-up').addEventListener('click', () => nudgeTempo(2));
   $('tempo-down').addEventListener('click', () => nudgeTempo(-2));
   $('tempo-up').addEventListener('click', () => nudgeTempo(2));
+  // the metronome inside the jam runs on the band's own clock, so it always follows the tempo and the meter
+  const clickBtn = $('jam-click'), clickDots = $('jam-dots'); let dotEls = [];
+  function jamDot(i) { dotEls.forEach((d, k) => d.classList.toggle('now', k === i)); }
+  function paintClick() {
+    clickBtn.setAttribute('aria-checked', String(!!SET.jamClick)); clickDots.hidden = !SET.jamClick; clickDots.textContent = '';
+    dotEls = SET.jamClick ? clickSteps(styleOf()).map(() => clickDots.appendChild(h('i'))) : [];
+  }
+  clickBtn.addEventListener('click', () => {
+    setMute('click', !!SET.jamClick); renderMix();
+  });
   const mixBtn = $('mixer-btn'), mixer = $('mixer');
   function setMixer(open) { mixer.hidden = !open; mixBtn.setAttribute('aria-expanded', String(open)); }
   mixBtn.addEventListener('click', () => setMixer(mixer.hidden));
+  $('mixer-x').addEventListener('click', () => { setMixer(false); mixBtn.focus(); });
   mixer.addEventListener('keydown', e => { if (e.key === 'Escape') { setMixer(false); mixBtn.focus(); } });
-  document.addEventListener('click', e => { if (!mixer.hidden && !mixer.contains(e.target) && e.target !== mixBtn) setMixer(false); });
+  document.addEventListener('click', e => { if (!mixer.hidden && !e.composedPath().includes(mixer) && !e.composedPath().includes(mixBtn)) setMixer(false); });
   let stepEls = [];
   function showBar(bar, step) {
     const s = styleOf(), i = bar % s.prog.length;
@@ -6241,7 +6401,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   }
   function renderTitle() {
     const s = styleOf();
-    $('jam-title').innerHTML = (s.id === 'custom' ? '' : en(J.root, 'nt') + ' · ') + s.he;
+    $('jam-title').innerHTML = T('אלתור') + ' · ' + (s.id === 'custom' ? '' : en(J.root, 'nt') + ' · ') + s.he;
     $('pb-title').innerHTML = (s.id === 'custom' ? '' : en(J.root) + ' · ') + s.he;
     try { const art = $('jam-art'), id = STYLE_ART.has(s.id) ? s.id : null; art.hidden = !id; if (id && !art.src.endsWith('/' + id + '.webp')) art.src = 'brand/styles/' + id + '.webp'; } catch (e) { /* the picture is decoration */ }
     if (!J.playing) jamStatus.textContent = T('מוכן. לחצו על הפעלה.');
@@ -6310,24 +6470,51 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       return { cls: 't', text: name, sr: name + T(', דרגה ') + degDisp(n.d) };
     });
   }
-  function mixRow(key, label) {
-    const id = 'mix-' + key;
-    const out = h('output', { for: id, id: id + '-o' }, Math.round(J.vol[key] * 100) + '%');
-    const inp = h('input', { type: 'range', id, min: '0', max: '100', value: String(Math.round(J.vol[key] * 100)) });
-    inp.addEventListener('input', () => { J.vol[key] = inp.value / 100; out.textContent = inp.value + '%'; if (J.busses) J.busses[key].gain.setTargetAtTime(J.vol[key], AC.currentTime, 0.05); });
-    return h('div', { class: 'mix-row' }, h('label', { for: id }, label), inp, out);
+  // the mixer looks and works like a mixer: one upright fader per player, up is louder, and a mute under it
+  const MIX_ICO = {
+    drums: '<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9M9 2l3 4.5M15 2l-3 4.5"/>',
+    bass: '<path d="M14.5 9.5l5-5M18 3l3 3M10.6 9.8c-1.3-1.6-4.1-1.6-5.7.4-1.4 1.8-.9 3.4-2.1 4.6-1.4 1.4.5 5.3 3.7 5.3 1.6 0 2.4-1.4 3.6-2.1 1.5-.9 3.5-.6 4.4-2.4.9-1.8-.2-3.5-1.7-4.3M8 16l6.5-6.5"/>',
+    comp: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 19v-6M12 19v-6M16 19v-6M7 5v8h2V5M15 5v8h2V5"/>',
+    drone: '<path d="M2 12c2.5-6 4.5-6 6.7 0s4.300 6 6.600 0S19.500 6 22 12"/>',
+    perc: '<path d="M6 4h12M6 4c0 3 3 5 3 8s-2 5-2 8h10c0-3-2-5-2-8s3-5 3-8"/>',
+    click: '<path d="M9 3h6l4 18H5zM12 16l5-10M7 16h10"/>'
+  };
+  const svgI = d => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const SPK = { on: '<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5"/>' };
+  J.mute = {};
+  const isMute = key => key === 'click' ? !SET.jamClick : !!J.mute[key], lv = key => isMute(key) ? 0 : J.vol[key];
+  function applyVol(key) { if (J.busses) J.busses[key].gain.setTargetAtTime(lv(key), AC.currentTime, 0.02); }
+  function setMute(key, on) {
+    if (key === 'click') { if (!!SET.jamClick === on) { SET.jamClick = !on; saveSettings(); paintClick(); } } else J.mute[key] = on;
+    applyVol(key);
+  }
+  function strip(key, label) {
+    const id = 'mix-' + key, pct = () => Math.round(J.vol[key] * 100);
+    const inp = h('input', { type: 'range', id, min: '0', max: '100', step: '5', value: String(pct()), dir: 'ltr', 'aria-orientation': 'vertical', 'aria-labelledby': id + '-l' });
+    const out = h('output', { for: id, 'aria-hidden': 'true' }), mute = h('button', { type: 'button', class: 'strip-mute', 'aria-label': T`השתקה: ${label}` });
+    const el = h('div', { class: 'strip' }), ico = h('span', { class: 'strip-ico', 'aria-hidden': 'true' }); ico.innerHTML = svgI(MIX_ICO[key]);
+    const paint = () => { const m = isMute(key); out.textContent = m ? '–' : pct(); inp.setAttribute('aria-valuetext', m ? T('מושתק') : pct() + '%'); inp.style.setProperty('--v', pct() + '%');
+      el.classList.toggle('muted', m); mute.setAttribute('aria-pressed', String(m)); mute.innerHTML = svgI(m ? SPK.off : SPK.on); };
+    // moving a silent fader brings the player back, the way anyone would expect
+    inp.addEventListener('input', () => { J.vol[key] = inp.value / 100; if (isMute(key)) setMute(key, false); else applyVol(key); paint(); });
+    mute.addEventListener('click', () => { setMute(key, !isMute(key)); paint(); });
+    el.append(ico, h('label', { for: id, id: id + '-l', lang: SET.lang, dir: 'auto' }, label), h('div', { class: 'strip-slot' }, inp), out, mute); el.paint = paint; paint(); return el;
+  }
+  function renderMix() {
+    const s = styleOf(), mix = $('jam-mix'), row = (k, l) => mix.appendChild(strip(k, l)); mix.textContent = '';
+    if (s.fam === 'world') { if (s.tokens) row('perc', T('כלי הקשה')); }
+    else { row('drums', T('תופים')); row('bass', T('בס')); row('comp', T('הרמוניה')); }
+    if (J.droneType !== 'off') row('drone', T('דרון'));
+    row('click', T('מטרונום'));
   }
   function renderControls() {
     const s = styleOf();
     $('jam-drone-field').replaceChildren(segField(T('דרון'), DRONES, J.droneType, v => {
-      J.droneType = v; updateMoreVal(); if (J.playing) { startDrone(v, rootPc(), busses().drone); if (drone) drone.next = AC.currentTime + 0.05; }
+      J.droneType = v; updateMoreVal(); renderMix(); if (J.playing) { startDrone(v, rootPc(), busses().drone); if (drone) drone.next = AC.currentTime + 0.05; }
     }));
     const instField = $('jam-inst-field'); instField.textContent = ''; updateMoreVal();
     if (s.fam === 'world' && s.tokens) instField.appendChild(segField(T('כלי הקשה'), [['darbuka', T('דרבוקה')], ['daf', T('דאף')], ['tabla', T('טבלה')]], J.inst, v => { J.inst = v; renderTitle(); updateMoreVal(); }));
-    const mix = $('jam-mix'); mix.textContent = '';
-    mix.appendChild(mixRow('drone', T('דרון')));
-    if (s.fam === 'world') { if (s.tokens) mix.appendChild(mixRow('perc', T('כלי הקשה'))); }
-    else { mix.appendChild(mixRow('drums', T('תופים'))); mix.appendChild(mixRow('bass', T('בס'))); mix.appendChild(mixRow('comp', T('הרמוניה'))); }
+    paintClick(); renderMix();
   }
   function updateMoreVal() {
     const s = styleOf(), d = DRONES.find(x => x[0] === J.droneType);
@@ -6345,7 +6532,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     ['jam-world', 'jam-west'].forEach(hid => $(hid).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id))));
     showFam(s.fam);
     // a cappella: the sung bass starts at half volume in the mixer; leaving the style gives back the previous level
-    const setBassVol = v => { J.vol.bass = v; if (J.busses) J.busses.bass.gain.setTargetAtTime(v, AC.currentTime, 0.05); };
+    const setBassVol = v => { J.vol.bass = v; applyVol('bass'); };
     if (id === 'acappella') { if (J.bassBeforeAca == null) J.bassBeforeAca = J.vol.bass; setBassVol(0.5); }
     else if (J.bassBeforeAca != null) { setBassVol(J.bassBeforeAca); J.bassBeforeAca = null; }
     renderTitle(); renderSteps(); renderControls(); renderScales(); paintJamNeck(null); updateTempo();
@@ -6363,7 +6550,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const ok = await Promise.race([prepareStyle().catch(() => false), new Promise(r => setTimeout(() => r(false), 6000))]);
     if (!J.playing || gen !== J.gen) return;
     clearTimeout(J.timer); wake();
-    jamStatus.textContent = ok ? T('מתנגן.') : T('מתנגן (חלק מהצלילים מסונתזים).');
+    jamStatus.textContent = (ok ? T('מתנגן.') : T('מתנגן (חלק מהצלילים מסונתזים).')) + (J.said || ''); J.said = '';
     startDrone(J.droneType, rootPc(), busses().drone);
     if (drone) drone.next = AC.currentTime + 0.05;
     J.next = AC.currentTime + 0.08;
@@ -6374,9 +6561,12 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     J.playing = on; document.body.classList.toggle('jamming', on); playBtn.setAttribute('aria-pressed', String(on));
     bgPlay('jam', on, T('אלתור'), setPlaying);
     playBtn.setAttribute('aria-label', on ? T('עצירת האלתור') : T('הפעלת האלתור')); $('pb-icon').setAttribute('d', on ? ICON_STOP : ICON_PLAY);
-    if (on) { wake(); busses(); restart(); }
-    else {
-      clearTimeout(J.timer); stopDrone(); J.queue = []; J.curChord = null; stepEls.forEach(el => el.classList.remove('now'));
+    if (on) {
+      // one tempo at a time: the separate metronome steps aside for the band
+      J.said = M.playing ? ' ' + T('המטרונום נעצר.') : ''; if (M.playing) metroPlay(false);
+      wake(); busses(); restart();
+    } else {
+      clearTimeout(J.timer); stopDrone(); cutBusses(); J.queue = []; jamDot(-1); J.curChord = null; stepEls.forEach(el => el.classList.remove('now'));
       jamStatus.textContent = T('נעצר.'); if (styleOf().fam === 'west') { $('jam-chord').textContent = ''; paintJamNeck(null); }
     }
   }
@@ -6742,6 +6932,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   setRow(T('שפה'), SET.lang === 'en' ? '' : 'Language', langSelect(h('select', { class: 'select lang-select', 'aria-label': LANG_LABEL() })), 'lang');
   setRow(T('רמה'), locksOn() ? T('מה מוצג במפה, בתרגול ובאלתור. ברמה מקצועית הכל פתוח במנוי Pro') : T('מה מוצג במפה, בתרגול ובאלתור'),
     setSeg(LEVEL_OPTS().map(([v, l]) => [v, l]), level(), v => { SET.level = v; saveSettings(); try { location.reload(); } catch (e) { /* ignore */ } }), 'names');
+  setRow(T('מראה'), T('מצב לילה: כהה ורך יותר לעיניים'), setSeg([['day', T('רגיל')], ['night', T('לילה')]], SET.night ? 'night' : 'day', v => { SET.night = v === 'night'; saveSettings(); document.documentElement.classList.toggle('night', SET.night); }), 'names');
   setRow(T('שמות תווים'), T('אותיות או דו-רה-מי, על הכלים וברשימות התווים'), setSeg([['letters', '<span lang="en" dir="ltr">C D E</span>'], ['solfege', T('דו רה מי')]], SET.names, v => { SET.names = v; saveSettings(); renderMap(); paintJamNeck(J.playing ? J.curChord : null); newQuestion(); }), 'names');
   setRow(T('יד מנגנת'), T('צוואר מהופך לנגנים שמאליים'), setSeg([['right', T('ימין')], ['left', T('שמאל')]], SET.lefty ? 'left' : 'right', v => { SET.lefty = v === 'left'; saveSettings(); rebuildMapNecks(); buildQNeck(); newQuestion(); buildJamNeck(); }), 'hand');
   setList.appendChild(h('h3', { class: 'set-head' }, T('צליל')));
@@ -6823,7 +7014,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const b = h('button', { type: 'button', 'data-main': v }); b.innerHTML = INST_ART[v]; b.append(label);
       // "other" says what it covers, so a violinist or a sax player knows this tile is theirs
       if (v === 'other') b.append(h('small', null, T('נשיפה, קשת ועוד')));
-      b.addEventListener('click', () => { SET.toured = false; if (v !== 'other') SET.main = v; levelStep(() => setMain(v)); });
+      b.addEventListener('click', () => { SET.toured = false; if (v !== 'other') SET.main = v; levelStep(() => setMain(v), true); });
       $('welcome-opts').appendChild(b);
     });
     $('welcome-skip').addEventListener('click', () => { SET.onboarded = true; SET.level = SET.level || 'beginner'; saveSettings(); welcome.close(); });
@@ -6838,7 +7029,18 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     try { welcome.showModal(); } catch (e) { /* ignore */ }
   }
   // second question: how much to show. Everything stays one tap away under "show all", and can be changed in Settings
-  function levelStep(done) {
+  // last question: three big doors, so the first minute is playing and not searching
+  function goStep(done) {
+    $('h-welcome').textContent = T('מה עושים עכשיו?'); $('welcome-desc').textContent = '';
+    const host = $('welcome-opts'); host.textContent = ''; host.classList.add('levels', 'doors');
+    [['tools', 'tuner', T('לכוון את הכלי')], ['jam', 'jam-wave', T('לנגן עם להקה')], ['practice', 'practice-target', T('ללמוד ולתרגל')]].forEach(([v, ico, label]) => {
+      const b = h('button', { type: 'button', 'data-go': v }, h('img', { src: 'icons/icon-' + ico + '.svg', alt: '', width: '48', height: '48' }), h('strong', null, label));
+      b.addEventListener('click', () => { welcome.close(); location.hash = v; done(); });
+      host.appendChild(b);
+    });
+    welcome.scrollTop = 0; $('h-welcome').focus();
+  }
+  function levelStep(done, fresh) {
     $('h-welcome').textContent = T('באיזו רמה אתם?');
     $('welcome-desc').textContent = T('ככל שהרמה גבוהה יותר, נפתחים באפליקציה עוד כלים ואפשרויות. אפשר לשנות בכל רגע בהגדרות.');
     const host = $('welcome-opts'); host.textContent = ''; host.classList.add('levels');
@@ -6846,7 +7048,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       // a small ladder beside each level: one, two or three steps lit, so "higher opens more" is seen as well as read
       const lad = h('span', { class: 'lvl-ladder', 'aria-hidden': 'true', dir: 'ltr' }); for (let k = 0; k < 3; k++) lad.append(h('i', k <= n ? { class: 'on' } : null));
       const b = h('button', { type: 'button', 'data-level': v }, h('span', { class: 'lvl-text' }, h('strong', null, label), h('small', null, sub)), lad);
-      b.addEventListener('click', () => { SET.level = v; SET.onboarded = true; saveSettings(); welcome.close(); done(); });
+      b.addEventListener('click', () => { SET.level = v; SET.onboarded = true; saveSettings(); if (fresh) goStep(done); else { welcome.close(); done(); } });
       host.appendChild(b);
     });
     welcome.scrollTop = 0;
@@ -7292,7 +7494,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v90' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v92' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       '---'].concat(TU.log).join('\n');
@@ -7645,8 +7847,9 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   const TERMS = [[40, 'Grave'], [60, 'Largo'], [66, 'Larghetto'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [156, 'Allegro'], [176, 'Vivace'], [200, 'Presto'], [999, 'Prestissimo']];
   const mGroups = () => METERS.find(x => x[0] === M.meter)[1];
   const eighthMeter = () => M.meter.endsWith('/8');
-  function click(t, level) {
-    const d = busses().perc, f = [1800, 1250, 850][level], v = [0.9, 0.6, 0.3][level];
+  // dry on purpose: a click with room on it is harder to lock to
+  function click(t, level, d) {
+    const f = [1800, 1250, 850][level], v = [0.9, 0.6, 0.3][level];
     const o = AC.createOscillator(); o.type = 'square'; o.frequency.value = f;
     const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 4;
     o.connect(bp); bp.connect(envGain(t, 0.001, v, 0.045, d)); o.start(t); o.stop(t + 0.06);
@@ -7666,7 +7869,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
       const subCount = eighthMeter() ? groups[M.beat] : M.sub;
       const dur = (eighthMeter() ? 60 / M.bpm : 60 / M.bpm / M.sub);
       const acc = M.acc[M.beat] != null ? M.acc[M.beat] : (M.beat === 0 ? 0 : 1), level = M.subIdx === 0 ? acc : 2;
-      if (acc !== 3) click(M.next, level);
+      if (acc !== 3) click(M.next, level, M.out);
       if (M.subIdx === 0) M.queue.push({ t: M.next, beat: M.beat });
       M.next += dur; M.subIdx++;
       if (M.subIdx >= subCount) { M.subIdx = 0; M.beat = (M.beat + 1) % groups.length; }
@@ -7718,7 +7921,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   document.body.appendChild(mChip);
   mChip.addEventListener('click', () => { metroPlay(false); $('main').focus({ preventScroll: true }); });
   function metroChip() {
-    const show = M.playing && document.body.dataset.view !== 'tools';
+    const show = M.playing && (document.body.dataset.view !== 'tools' || $('tool-metro').hidden);
     mChip.hidden = !show; document.body.classList.toggle('metro-on', show); if (!show) return;
     mChip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>';
     mChip.appendChild(h('span', null, T('מטרונום'))); mChip.appendChild(h('span', { lang: 'en', dir: 'ltr' }, M.bpm + ' BPM'));
@@ -7728,7 +7931,8 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     M.playing = on; const b = $('metro-play'); b.setAttribute('aria-pressed', String(on));
     bgPlay('metro', on, T('מטרונום'), metroPlay);
     b.setAttribute('aria-label', on ? T('עצירת המטרונום') : T('הפעלת המטרונום')); $('metro-icon').setAttribute('d', on ? ICON_STOP : ICON_PLAY);
-    if (on) { wake(); busses(); M.beat = 0; M.subIdx = 0; M.queue = []; M.swingT = null; M.side = -1; M.next = AC.currentTime + 0.06; mTick(); requestAnimationFrame(mDraw); }
+    cut(M.out); M.out = null;
+    if (on) { wake(); M.out = gate(); M.out.gain.value = 0.8; if (J.playing) { setPlaying(false); $('metro-status').textContent = T('האלתור נעצר.'); } M.beat = 0; M.subIdx = 0; M.queue = []; M.swingT = null; M.side = -1; M.next = AC.currentTime + 0.06; mTick(); requestAnimationFrame(mDraw); }
     else { clearTimeout(M.timer); M.swingT = null; armAngle(ARM_REST); $('metro-beats').querySelectorAll('.beat-dot').forEach(d => d.classList.remove('now')); }
     metroChip();
   }
@@ -7809,7 +8013,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   let beats = null;
   function openBeats() {
     if (beats) { beats.prepare(); return; }
-    const go = () => { if (!window.SoniqBeats || beats) return; beats = window.SoniqBeats.mount($('beats-host'), { audio, dest: () => liveBus(0), T, chain: 0, stage: playStage, native: NM ? nativeSource : null, compact: level() !== 'pro' }); beats.prepare(); stageIfSideways(); };
+    const go = () => { if (!window.SoniqBeats || beats) return; beats = window.SoniqBeats.mount($('beats-host'), { audio, dest: () => liveBus(0), T, chain: 0, stage: playStage, onPlay: () => { if (M.playing) metroPlay(false); if (J.playing) setPlaying(false); }, native: NM ? nativeSource : null, compact: level() !== 'pro' }); beats.prepare(); stageIfSideways(); };
     if (window.SoniqBeats) return go();
     const sc = document.createElement('script'); sc.src = 'beats.js'; sc.onload = go; document.head.appendChild(sc);
   }
@@ -7820,9 +8024,11 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
     const piano = SF_NAME.piano;
     const go = () => {
       if (!window.SoniqVoice || voice) return;
+      let VG = null;  // what the singing exercises play, behind a gate their stop button closes
       voice = window.SoniqVoice.mount($('voice-host'), {
         T, level, a4: () => SET.a4,
-        play: (m, delay, dur, vol) => { const ac = wake(); if (!ac) return; const t = ac.currentTime + 0.03 + (delay || 0), v = vol || 0.5; if (!sampleAt(piano, m, t, v * 1.3, dur)) synthNote(m, 'piano', t, v); },
+        hush: () => { if (VG) cut(VG.out); VG = null; },
+        play: (m, delay, dur, vol) => { const ac = wake(); if (!ac) return; if (!VG) { const out = gate(); VG = { out, in: bus(1, 0.25, false, out, roomOf(out)) }; } const t = ac.currentTime + 0.03 + (delay || 0), v = vol || 0.5; if (!sampleAt(piano, m, t, v * 1.3, dur, VG.in)) synthNote(m, 'piano', t, v, VG.in); },
         prepare: () => loadSF(piano).then(ok => { if (!ok) return; const o = SF[piano], ks = new Set(); for (let m = 33; m <= 91; m++) ks.add(nearestKey(o, m)); ks.forEach(k => decodeKey(o, k)); }),
         detect: (buf, sr) => detectPitch(buf, sr), detectReset: () => { TU.floor = 0.0008; },
         session: setSession, idleSession, native: NM ? nativeSource : null, health: micHealth,
@@ -8229,6 +8435,7 @@ html.bt-locked, html.bt-locked body { overflow: hidden; }
   $('inst-pick').querySelectorAll('button[data-v]').forEach(b => { const ic = INST_ICO[b.dataset.v]; if (ic) b.insertAdjacentHTML('afterbegin', '<img class="inst-ph" src="brand/inst/' + b.dataset.v + '.webp" alt="" width="56" height="56" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg>'); });
   seg($('tools-tabs'), [['tuner', T('טיונר')], ['metro', T('מטרונום')], ['voice', T('שירה')], ['inst', T('כלים')]], 'tuner', v => {
     $('tool-tuner').hidden = v !== 'tuner'; $('tool-metro').hidden = v !== 'metro'; $('tool-inst').hidden = v !== 'inst'; $('tool-voice').hidden = v !== 'voice';
+    metroChip();
     if (v !== 'inst') stopInst();
     if (v !== 'voice' && voice) voice.stop();
     // the singing tab has its own microphone: the tuner lets go of it there
