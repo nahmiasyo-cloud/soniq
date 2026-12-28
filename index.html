@@ -5086,13 +5086,14 @@ html.night {
   // v101: DRSKit's own snare plays everywhere (Yonatan's favourite). Where the band is so full that it drowns, X plays: the same
   // snare and the same strokes with more of its own wires and highs, the body exactly as loud (his idea). The styles were chosen by
   // measuring how much the other instruments fill 1-5 kHz (tools/jam-density.py).
+  // Both play 1.5 dB lower than the plain snare (Yonatan, by ear).
   // L = half as much of it, for bands that are full but not packed (blues, gospel and their like)
   const SNARE = { metal: 'X', punk: 'X', newwave: 'X', rock: 'X', 'soul:motown': 'X', 'soul:stax': 'X', 'funk:sexmachine': 'X', 'rock:math': 'L', 'newwave:skawave': 'L',
     blues: 'L', gospel: 'L', anadolu: 'L', 'anadolu:funk': '-', 'anadolu:kars': '-', 'anadolu:ankarai': '-', 'pop:axis': 'L', 'pop:ballad': 'L', 'jazz:fusion': 'L', 'surf:shadows': 'L', 'ska:twotone': 'L', 'country:csteel': 'L', 'ethiojazz:funk': 'L' };
   const snareOf = s => { if (!s) return ''; const id = ykitId(s), va = s.id === 'custom' ? String(J.feel || '').split(':')[1] : J.variant; const x = SNARE[id + ':' + va] || SNARE[id] || ''; return x === '-' ? '' : x; };
   const drsName = (s, v) => v === 'snare' && HITS.data['d-snare' + snareOf(s) + '~1'] ? 'd-snare' + snareOf(s) : 'd-' + v;
   function drsHit(voice, t, vol, d, style) {
-    const lim = DRS_SOFT[voice], nm = drsName(style, voice), v = style && !YKIT_STYLES.has(ykitId(style)) ? vol * (DRS_LVL[voice] || 1) : vol;
+    const lim = DRS_SOFT[voice], nm = drsName(style, voice), open = /snare[XL]$/.test(nm) ? 0.84 : 1, v = (style && !YKIT_STYLES.has(ykitId(style)) ? vol * (DRS_LVL[voice] || 1) : vol) * open;
     return !!(lim && vol < lim && playHit(nm + 'S', t, v, d)) || playHit(nm, t, v, d);
   }
   function kitHit(voice, t, vol, d, force, style) {
@@ -7744,7 +7745,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v101' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v102' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
