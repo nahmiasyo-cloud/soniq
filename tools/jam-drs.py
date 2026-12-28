@@ -25,16 +25,27 @@ if __name__=='__main__':
   'ride':art('Ride_tip',(8,9,10,11),rd,1.7,.5,h=300),'rideS':art('Ride_tip',(5,6,7),rd,1.4,.5,h=300),'bell':art('Ride_tip_bell',(6,7,8),rd,2,.5,h=300),
   'tom':art('Tom3',(12,13,14),(('Tom3',1),('OHL',.5),('OHR',.5)),1.1,.5,h=35),'tomS':art('Tom3',(7,8,9),(('Tom3',1),('OHL',.5),('OHR',.5)),.9,.5,h=35),
   'cross':art('Snare_rim',(7,8,9,10),(('Snare_top',1),('OHL',.6),('OHR',.6)),.3,h=110)}
- # more snares, picked per style (Frankensnare, Karoryfer, CC0): B birch 14x8 tuned low, A aluminium 14x8
- from snares import option
- for c,k in (('B','birch'),('A','alu')): S['snare'+c],S['snare'+c+'S']=option(k)
+ # X = the same snare, the same strokes, opened up for the dense styles (Yonatan's idea): more of its own snare wires (the bottom
+ # microphone, highs only) and more air. The body stays exactly as loud as in the plain snare, so it only gains on top
+ def opened(ids,L,h,wires,q):
+  o=[]
+  for i in ids:
+   a={m:sf.read(f'/tmp/src/{R}/{DB}/Snare/{i}-Snare-{m}.flac')[0][:int(2*SR)] for m in ('Snare_top','Snare_bottom','OHL','OHR')}; k=min(map(len,a.values())); a={m:v[:k] for m,v in a.items()}
+   base=a['Snare_top']+.4*a['Snare_bottom']+.6*a['OHL']+.6*a['OHR']; st=max(0,onset(base)-40); w=hp(a['Snare_bottom'],1500); x=base+wires*w
+   x=eq(hp(x,h),*q); y=hp(base,h); body=lambda v:np.sqrt((lp(hp(v[st:],120),900)[:int(.12*SR)]**2).mean()); x=x*body(y)/body(x); 
+   def cut(v): v=v[st:][:int(L*SR)].copy(); f=int(len(v)*.25); v[-f:]*=np.cos(np.linspace(0,np.pi/2,f))**2; return v
+   o.append((cut(x),cut(y)))
+  return o
+ EQX=(('pk',2600,3,.8),('pk',5000,5,.7),('hs',8000,5))
+ X={'snareX':opened((36,37,38,39),.8,90,1.4,EQX),'snareXS':opened((8,9,10,11),.45,110,1.0,EQX)}
  old={**dec('drum-kit-mp3.js'),**dec('klivox-kit-mp3.js'),**dec('drum_takes-mp3.js')}
  r=lambda x,L=.12:np.sqrt((x[onset(x):][:int(L*SR)]**2).mean())
  ref={'kick':'kick~1','snare':'yk-snare','hatC':'yk-hatC','hatO':'yk-hatO','ride':'yk-ride','bell':'yk-bell','tom':'yk-tom','cross':'kit-cross'}; alt={'kick':'jkick~1','snare':'kit-snare~1','hatC':'kit-hatC~1','hatO':'kit-hatO~1','ride':'kit-ride'}
  it=[]
+ for n,ts in X.items(): S[n]=[x/r(y) for x,y in ts]
  for n,ts in S.items():
      b=n[:-1] if n.endswith('S') else n; b='snare' if b.startswith('snare') else b; T=r(old[ref[b]])
-     for i,x in enumerate(ts): x=x*T/r(x); p=abs(x).max(); x=x if p<.9 else np.tanh(x/.9)*.9; it.append((f'd-{n}~{i+1}',x))
+     for i,x in enumerate(ts): x=x*T/(1 if n.startswith('snareX') else r(x)); p=abs(x).max(); x=x if p<.9 else np.tanh(x/.9)*.9; it.append((f'd-{n}~{i+1}',x))
      show(n,it[-1][1])
  print('level in the styles that used the other kit:',{k:round(float(r(old[v])/r(old[ref[k]])),2) for k,v in alt.items()})
  write('drums_drs',it,'DRSKit by DrumGizmo (drumgizmo.org), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; mixed to mono, equalized, trimmed and levelled for Klivox','96k')
