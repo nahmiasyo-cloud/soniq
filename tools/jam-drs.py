@@ -25,9 +25,9 @@ if __name__=='__main__':
   'ride':art('Ride_tip',(8,9,10,11),rd,1.7,.5,h=300),'rideS':art('Ride_tip',(5,6,7),rd,1.4,.5,h=300),'bell':art('Ride_tip_bell',(6,7,8),rd,2,.5,h=300),
   'tom':art('Tom3',(12,13,14),(('Tom3',1),('OHL',.5),('OHR',.5)),1.1,.5,h=35),'tomS':art('Tom3',(7,8,9),(('Tom3',1),('OHL',.5),('OHR',.5)),.9,.5,h=35),
   'cross':art('Snare_rim',(7,8,9,10),(('Snare_top',1),('OHL',.6),('OHR',.6)),.3,h=110)}
- # more snares, picked per style (Frankensnare, Karoryfer, CC0): M maple 14x6.5, B birch 14x8 tuned low, A aluminium 14x8
+ # more snares, picked per style (Frankensnare, Karoryfer, CC0): B birch 14x8 tuned low, A aluminium 14x8
  from snares import option
- for c,k in (('M','maple'),('B','birch'),('A','alu')): S['snare'+c],S['snare'+c+'S']=option(k)
+ for c,k in (('B','birch'),('A','alu')): S['snare'+c],S['snare'+c+'S']=option(k)
  old={**dec('drum-kit-mp3.js'),**dec('klivox-kit-mp3.js'),**dec('drum_takes-mp3.js')}
  r=lambda x,L=.12:np.sqrt((x[onset(x):][:int(L*SR)]**2).mean())
  ref={'kick':'kick~1','snare':'yk-snare','hatC':'yk-hatC','hatO':'yk-hatO','ride':'yk-ride','bell':'yk-bell','tom':'yk-tom','cross':'kit-cross'}; alt={'kick':'jkick~1','snare':'kit-snare~1','hatC':'kit-hatC~1','hatO':'kit-hatO~1','ride':'kit-ride'}

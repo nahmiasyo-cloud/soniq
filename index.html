@@ -5083,10 +5083,10 @@ html.night {
   const DRS_SOFT = { kick: 0.55, snare: 0.32, tom: 0.36, hatC: 0.17, ride: 0.2 };
   // the jazz, Latin and African grooves were balanced with a quieter bass drum than the rest
   const DRS_LVL = { kick: 0.84 };
-  // v99: a snare for each kind of music. DRSKit's own snare (Yonatan's favourite) is the default; the others are Karoryfer Frankensnare (CC0):
-  // M = maple 14x6.5, the all-round classic; B = birch 14x8 tuned low, warm and deep; A = aluminium 14x8, short and bright.
-  const SNARE = { gospel: 'M', country: 'M', surf: 'M', ska: 'M', jazz: 'M', blues: 'B', soul: 'B', ethiojazz: 'B', funk: 'A', punk: 'A', metal: 'A', reggae: 'A', dub: 'A', afrobeat: 'A', latin: 'A', dancehall: 'A',
-    'metal:stoner': 'B', 'metal:doom': 'B', 'metal:sludge': 'B', 'pop:ballad': 'B' };
+  // v100: DRSKit's own snare is the one Yonatan likes best, so it plays everywhere, except where the band is so full that it
+  // drowns. There a snare that cuts through takes over: A = aluminium 14x8, short and bright; B = birch 14x8 tuned low (both
+  // Karoryfer Frankensnare, CC0). Chosen by measuring how much the other instruments fill 1-5 kHz (tools/jam-density.py).
+  const SNARE = { metal: 'A', punk: 'A', 'rock:eighths': 'A', 'rock:half': 'A', 'rock:four': 'A', 'rock:classic': 'A', 'rock:prog': 'A', 'newwave:postpunk': 'A', 'soul:motown': 'B', 'soul:stax': 'B' };
   const snareOf = s => { if (!s) return ''; const id = ykitId(s), va = s.id === 'custom' ? String(J.feel || '').split(':')[1] : J.variant; return SNARE[id + ':' + va] || SNARE[id] || ''; };
   const drsName = (s, v) => v === 'snare' && HITS.data['d-snare' + snareOf(s) + '~1'] ? 'd-snare' + snareOf(s) : 'd-' + v;
   function drsHit(voice, t, vol, d, style) {
@@ -7742,7 +7742,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v99' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v100' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
