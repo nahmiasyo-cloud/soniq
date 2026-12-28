@@ -1,0 +1,60 @@
+/* a11y-menu.css: styles for the accessibility menu and the modes it switches on.
+   Uses the site's tokens: --bg, --surface, --cream, --muted, --mustard, --line, --font-body. */
+html { scroll-padding-bottom: 96px; }
+.yn-a11y-btn {
+  position: fixed; z-index: 60; bottom: 16px; inset-inline-start: 16px;
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--cream); color: #241338; border: 2px solid var(--bg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+}
+.yn-a11y-btn:hover { background: #fff; }
+.yn-a11y-panel {
+  width: min(92vw, 400px); max-height: min(88vh, 640px); overflow: auto;
+  padding: 20px; border: 2px solid var(--cream); border-radius: 10px;
+  background: var(--surface); color: var(--cream); font-family: var(--font-body);
+}
+.yn-a11y-panel::backdrop { background: rgba(0, 0, 0, .6); }
+.yn-a11y-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.yn-a11y-head h2 { margin: 0; font-family: var(--font-body); font-size: 1.25rem; font-weight: 700; }
+.yn-a11y-panel button, .yn-a11y-foot a {
+  font: inherit; font-size: 15px; font-weight: 500; min-height: 44px; padding: 8px 14px;
+  color: var(--cream); background: transparent; border: 1.5px solid var(--cream); border-radius: 8px; cursor: pointer;
+}
+.yn-a11y-panel button:hover { background: rgba(242, 227, 198, .14); }
+.yn-a11y-panel button[aria-pressed="true"] { background: var(--cream); color: var(--bg); }
+.yn-a11y-panel button[aria-pressed="true"]::before { content: "✓ "; }
+.yn-a11y-panel button:disabled { opacity: .55; cursor: not-allowed; }
+.yn-a11y-size { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.yn-a11y-label { width: 100%; color: var(--muted); font-size: 14px; }
+.yn-a11y-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.yn-a11y-toggle { text-align: start; }
+.yn-a11y-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+.yn-a11y-foot a { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; border-color: transparent; }
+.yn-a11y-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.yn-a11y-status { margin: 6px 0 0; min-height: 1.4em; color: var(--mustard); font-size: 14px; }
+@media (max-width: 360px) { .yn-a11y-grid { grid-template-columns: 1fr; } }
+@media print { .yn-a11y { display: none; } }
+
+/* text size: zoom the page content, not the menu */
+html.yn-zoom :is(body > header, body > main, body > footer) { zoom: var(--yn-zoom); }
+
+/* high contrast: black, white and yellow */
+html.yn-contrast { --bg:#000; --surface:#000; --surface-2:#000; --cream:#fff; --muted:#fff; --mustard:#ffd84d; --line:#fff; --accent:#ffd84d; --accent-hover:#fff; --accent-soft:#ffd84d; }
+html.yn-contrast .yn-a11y-btn { background:#ffd84d; color:#000; border-color:#000; }
+
+/* readable font: plain sans-serif everywhere */
+html.yn-font { --font-display: var(--font-body); --font-flair: var(--font-body); }
+html.yn-font h1, html.yn-font h2, html.yn-font h3, html.yn-font .sticker, html.yn-font .tape-band, html.yn-font .brand { font-weight: 700; letter-spacing: 0; }
+
+/* highlight links */
+html.yn-links a:not(.yn-a11y-btn) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 4px; }
+html.yn-links a:not(.yn-a11y-btn):not(.skip-link) { outline: 1px dashed currentColor; outline-offset: 2px; }
+html.yn-links a:focus-visible { outline: 3px solid var(--cream) !important; outline-offset: 3px; }
+
+/* text spacing (WCAG 1.4.12 values) */
+html.yn-spacing body * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }
+html.yn-spacing p { margin-bottom: 2em !important; }
+
+/* stop animations and transitions */
+html.yn-still *, html.yn-still *::before, html.yn-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
