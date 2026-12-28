@@ -12,16 +12,16 @@
   // the kit is one rendered picture (tools/render/drums.py). x, y: centre of each playable head or cymbal in % of the stage,
   // w, h: its size, as the renderer measured it. The stage is 2:1.
   const PADS = [
-    { id: 'hh-open',   name: 'הייהט פתוח', kind: 'cym', x: 8.6, y: 25.0, w: 13.55, h: 25.03, key: 'KeyQ', pan: -0.4 },
-    { id: 'crash',     name: 'קראש',       kind: 'cym', x: 25.2, y: 20.5, w: 18.5, h: 34.48, key: 'KeyW', pan: -0.3 },
-    { id: 'tom-hi',    name: 'טום גבוה',   kind: 'drum', x: 42.6, y: 22.63, w: 14.6, h: 26.67, key: 'KeyE', pan: -0.1 },
-    { id: 'tom-mid',   name: 'טום אמצעי',  kind: 'drum', x: 59.6, y: 23.0, w: 15.8, h: 28.87, key: 'KeyR', pan: 0.1 },
-    { id: 'ride',      name: 'רייד',       kind: 'cym', x: 82.6, y: 25.5, w: 22.33, h: 41.98, key: 'KeyT', pan: 0.35, bell: 0.3 },
-    { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 10.6, y: 63.01, w: 16.6, h: 29.58, key: 'KeyA', pan: -0.4, hat: true },
-    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 29.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.82 },
-    { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 51.2, y: 76.88, w: 23.5, h: 42.24, key: 'KeyB', pan: 0, alt: 'KeyV' },
-    { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 79.6, y: 68.42, w: 20.6, h: 36.71, key: 'KeyF', pan: 0.28 },
-    { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 10.6, y: 91.5, w: 12.6, h: 8.6, key: 'KeyZ', pan: -0.4, hat: true }
+    { id: 'hh-open',   name: 'הייהט פתוח', kind: 'cym', x: 11.6, y: 25.0, w: 13.55, h: 25.03, key: 'KeyQ', pan: -0.4 },
+    { id: 'crash',     name: 'קראש',       kind: 'cym', x: 28.2, y: 20.5, w: 18.5, h: 34.48, key: 'KeyW', pan: -0.3 },
+    { id: 'tom-hi',    name: 'טום גבוה',   kind: 'drum', x: 45.6, y: 22.63, w: 14.6, h: 26.67, key: 'KeyE', pan: -0.1 },
+    { id: 'tom-mid',   name: 'טום אמצעי',  kind: 'drum', x: 62.6, y: 23.0, w: 15.8, h: 28.87, key: 'KeyR', pan: 0.1 },
+    { id: 'ride',      name: 'רייד',       kind: 'cym', x: 82.0, y: 25.5, w: 22.33, h: 41.98, key: 'KeyT', pan: 0.35, bell: 0.3 },
+    { id: 'hh-closed', name: 'הייהט סגור', kind: 'cym', x: 13.6, y: 63.01, w: 16.6, h: 29.58, key: 'KeyA', pan: -0.4, hat: true },
+    { id: 'snare',     name: 'סנר',        kind: 'drum', x: 32.6, y: 64.49, w: 17.4, h: 30.72, key: 'KeyS', pan: -0.12, rim: 0.82 },
+    { id: 'kick',      name: 'בס דראם',    kind: 'kick', x: 54.2, y: 76.88, w: 23.5, h: 42.24, key: 'KeyB', pan: 0, alt: 'KeyV' },
+    { id: 'tom-floor', name: 'טום רצפה',   kind: 'drum', x: 79.0, y: 68.42, w: 20.6, h: 36.71, key: 'KeyF', pan: 0.28 },
+    { id: 'hh-pedal',  name: 'פדל הייהט',  kind: 'pedal', x: 13.6, y: 91.5, w: 12.6, h: 8.6, key: 'KeyZ', pan: -0.4, hat: true }
   ];
   const keyLabel = code => code.replace('Key', '');
   // decode order: the drums a first tap is most likely to land on, loud layer before soft

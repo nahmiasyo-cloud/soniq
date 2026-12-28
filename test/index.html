@@ -1243,11 +1243,11 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 /* ---------- drum kit (drums.js) ---------- */
 #tool-inst { grid-column: 1 / -1; }
 .dk-stage { position: relative; width: 100%; aspect-ratio: 2 / 1; container-type: inline-size; border-radius: var(--r3); overflow: hidden; background: #1a0f0a;
-  --kit: url(../brand/play/kit-red.webp); box-shadow: inset 0 0 0 1px var(--border); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  --kit: url(brand/play/kit-red.webp); box-shadow: inset 0 0 0 1px var(--border); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   touch-action: manipulation; /* a finger that lands between two drums may scroll the page, but fast taps never zoom it */ }
-.dk-stage[data-finish="oyster"] { --kit: url(../brand/play/kit-oyster.webp); }
-.dk-stage[data-finish="champagne"] { --kit: url(../brand/play/kit-champagne.webp); }
-.dk-stage[data-finish="pearl"] { --kit: url(../brand/play/kit-pearl.webp); }
+.dk-stage[data-finish="oyster"] { --kit: url(brand/play/kit-oyster.webp); }
+.dk-stage[data-finish="champagne"] { --kit: url(brand/play/kit-champagne.webp); }
+.dk-stage[data-finish="pearl"] { --kit: url(brand/play/kit-pearl.webp); }
 .dk-photo { position: absolute; inset: 0; background: var(--kit) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .dk-photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 85% at 48% 46%, transparent 55%, rgba(8, 4, 8, .62)); }
 .is-lefty .dk-photo { transform: scaleX(-1); }
@@ -2788,8 +2788,8 @@ html.night {
     drawbar_organ: '../sounds/organ_farfisa-mp3.js',                    // v90: Farfisa-style combo organ from CC0 Unitra B-11 (Karoryfer)
     organ_psych: '../sounds/organ_psych-mp3.js',                        // v90: dreamy Rick Wright-style organ, same source
     eguitar_di: '../sounds/eguitar_di-mp3.js',                          // FreePats FSBS Direct: a real guitar for the amp model
-    bass_flat: '../sounds/bass_flat-mp3.js',                            // v93 jam bass: Karoryfer Swagbass, old flatwounds, 3 takes per note
-    bass_double: '../sounds/bass_double-mp3.js',                        // v93 jam double bass: Karoryfer Meatbass, 3 takes per note
+    bass_flat: 'sounds/bass_flat-mp3.js',                            // v93 jam bass: Karoryfer Swagbass, old flatwounds, 3 takes per note
+    bass_double: 'sounds/bass_double-mp3.js',                        // v93 jam double bass: Karoryfer Meatbass, 3 takes per note
     guitar_combo: '../sounds/guitar_combo-mp3.js',                      // v93 jam clean guitar: FreePats FSBS soft takes through a small amp
     guitar_acoustic: '../sounds/guitar_acoustic-mp3.js',                // v93 jam acoustic guitar: Karoryfer Shinyguitar
     electric_guitar_muted: '../sounds/electric_guitar_muted-mp3.js',    // palm mute made from FreePats FSBS clean
@@ -4848,7 +4848,7 @@ html.night {
   // recorded one-shots: darbuka and frame drum (VCSL) and the drum kit (Karoryfer Big Rusty Drums), all CC0;
   // the synth voices stay as the fallback until they load
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
-  const HIT_FILES = [['../sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['../sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['../sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['../sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['../sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP']];
+  const HIT_FILES = [['../sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['../sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['../sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['../sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['../sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES']];
   function loadHits() {
     if (HITS.promise) return HITS.promise;
     return (HITS.promise = Promise.all(HIT_FILES.map(([src, key]) => window[key] ? true : new Promise(res => {
@@ -4858,11 +4858,14 @@ html.night {
     }))).then(r => { if (r.every(Boolean)) HITS.state = 'ready'; else HITS.promise = null; return r.every(Boolean); }));  // a file that did not arrive is asked for again
   }
   // the sounds a groove needs. Decoding every drum and every loop slice of every style before the first note kept a slow phone silent for seconds
+  // v96: a rounder bass drum in four takes, and more takes of the snare and the hats, so no two strokes are the same recording
+  const TAKE_OF = { 'yk-kick': 'kick', 'kit-kick': 'jkick' };
+  const takeKeys = name => { const b = TAKE_OF[name] || name, n = []; for (let i = 1; HITS.data[b + '~' + i]; i++) n.push(b + '~' + i); return n; };
   function hitsFor(s) {
     const n = []; if (s.kit) s.kit.forEach(([v]) => ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)));
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
-    return [...new Set(n)];
+    return [...new Set(n.concat(...n.map(takeKeys)))];
   }
   function decodeHits(names) {
     if (!AC) return Promise.resolve();
@@ -4873,10 +4876,20 @@ html.night {
       return (HITS.pend[k] = new Promise(res => { const end = () => { delete HITS.pend[k]; res(); }; AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); if (k.startsWith('yl-')) ylPrep(k, b); HITS.bufs[k] = b; end(); }, end); }));
     }));
   }
+  /* a drummer's hand: while a groove plays (HUM), every stroke differs a little in strength, brightness and tuning, harder
+     strokes are brighter, and one recording never follows itself. A metronome or a pad under a finger stays exact. */
+  let HUM = null; const lastTake = {};
   function playHit(name, t, v, d, rate) {
-    const b = HITS.bufs[name]; if (!b) { decodeHits([name]); return false; }
+    let key = name; const takes = takeKeys(name).filter(k => HITS.bufs[k]);
+    if (takes.length) { const pool = takes.filter(k => k !== lastTake[name]), from = pool.length ? pool : takes; key = lastTake[name] = from[Math.floor(Math.random() * from.length)]; }
+    const b = HITS.bufs[key]; if (!b) { decodeHits([name].concat(takeKeys(name))); return false; }
     const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; g.gain.value = v; if (rate) src.playbackRate.value = rate;
-    src.connect(g); g.connect(d); src.start(t, b.lead || 0); return true;
+    if (HUM) {
+      const low = /kick/.test(name), r = Math.random() * 2 - 1, f = AC.createBiquadFilter();
+      g.gain.value = v * (1 + r * (low ? 0.05 : 0.1)); src.playbackRate.value = (rate || 1) * (1 + (Math.random() * 2 - 1) * (low ? 0.004 : 0.008));
+      f.type = 'highshelf'; f.frequency.value = low ? 1500 : 3500; f.gain.value = r * (low ? 1.2 : 2) + (HUM.accent - 1) * 9; src.connect(f); f.connect(g);
+    } else src.connect(g);
+    g.connect(d); src.start(t, b.lead || 0); return true;
   }
   // The recorded darbuka grooves are cut into strokes. Each cut ran 23 ms past the next stroke and faded there, and the ring
   // under it stopped dead: at the recorded tempo the next stroke hid both, but slower you heard a ghost of the next stroke and
@@ -6362,12 +6375,29 @@ html.night {
     return r.every(Boolean);
   }
   function stepTime(s) { return 60 / J.bpm / (s.spb || 2); }
-  function scheduleStep(t) {
-    const s = styleOf(), B = busses();
+  // v96: the band breathes. All players share a slow drift of a few milliseconds, so bass and drums stay locked; each has a small
+  // looseness of his own; and strokes follow the beat: the hats speak on the beat and whisper between, the snare sits a hair late.
+  // Machine music (house, techno, psytrance, drum and bass, rhythm boxes) stays on the grid, as it should.
+  const GRID = new Set(['house', 'techno', 'psytrance', 'rave', 'dnb', 'rbox', 'reggaeton']);
+  const onGrid = s => s.kitForce === 'vintage' || GRID.has(s.id) || J.variant === 'dance' || isSyn(s.bassSf);
+  function strokeFeel(s, v, step) {
+    const spb = s.spb || 4, beat = step % spb === 0, half = spb % 2 === 0 && step % (spb / 2) === 0, rnd = () => Math.random() + Math.random() - 1;
+    if (/^(hat|ride|shaker|bell|guiro|cowbell)/.test(v)) { const a = beat ? 1.06 : half ? 0.86 : 0.7; return { accent: a * (1 + rnd() * 0.06), dt: rnd() * 0.005 }; }
+    if (/^(snare|cross)/.test(v)) return { accent: 1 + rnd() * 0.05, dt: 0.003 + rnd() * 0.003 };
+    if (v === 'kick') return { accent: (step === 0 ? 1.04 : beat ? 0.98 : 0.9) * (1 + rnd() * 0.03), dt: rnd() * 0.002 };
+    return { accent: (beat ? 1.03 : 0.9) * (1 + rnd() * 0.07), dt: rnd() * 0.005 };
+  }
+  function scheduleStep(grid) {
+    const s = styleOf(), B = busses(), tight = onGrid(s);
+    J.sway = tight ? 0 : Math.max(-0.006, Math.min(0.006, (J.sway || 0) * 0.92 + (Math.random() - 0.5) * 0.0028));
+    const t = Math.max(AC.currentTime + 0.002, grid + J.sway), kh = (v, tt, vol, d, force) => {
+      if (tight) { kitHit(v, tt, vol, d, force, s); return; }
+      const f = strokeFeel(s, v, J.step); HUM = f; try { kitHit(v, Math.max(AC.currentTime + 0.002, tt + f.dt), vol * f.accent, d, force, s); } finally { HUM = null; }
+    };
     if (s.fam === 'world') {
       if (s.yloop) yloopStep(s, t, B.perc);
-      if (s.kit) s.kit.forEach(([v, steps, vol]) => { if (steps.includes(J.step)) kitHit(v, t, vol, B.drums, null, s); });
-      else if (s.tokens) { const tok = s.tokens[J.step]; if (tok !== '.') hand(J.inst, tok, t, B.perc); }
+      if (s.kit) s.kit.forEach(([v, steps, vol]) => { if (steps.includes(J.step)) kh(v, t, vol, B.drums, null); });
+      else if (s.tokens) { const tok = s.tokens[J.step]; if (tok !== '.') { const f = strokeFeel(s, 'hand', J.step); HUM = f; try { hand(J.inst, tok, t + Math.max(0, f.dt + 0.004), B.perc); } finally { HUM = null; } } }
     } else {
       const ch = chordAt(J.bar, J.step), nx = chordAt(J.bar + 1, 0), beatLen = 60 / J.bpm;
       // dub: some parts drop out on given bars of the progression
@@ -6380,8 +6410,8 @@ html.night {
         const cyc = Math.max(1, Math.ceil((Math.max(...steps) + 1) / s.steps)), pos = (J.bar % cyc) * s.steps + J.step;
         if (!steps.includes(pos)) return;
         const tk = Math.max(AC.currentTime + 0.005, t + (push || 0) + (loose ? (Math.random() * 2 - 1) * loose : 0));
-        kitHit(v, tk, vol, B.drums, s.kitForce, s);
-        if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kitHit(v, te, vol * g, B.drums, s.kitForce, s));
+        kh(v, tk, vol, B.drums, s.kitForce);
+        if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, B.drums, s.kitForce));
       });
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
       // a steel pad swells in on each chord and pushes the third up from a whole step below, the pedal-steel cry
@@ -6390,9 +6420,9 @@ html.night {
           s.pad.steel ? { attack: 0.22, bend: (m - third) % 12 === 0 ? 2 : 0, bendAt: 0.12, bendDur: 0.32 } : { alive: true })); }
       if (!muted('bass')) bassEvents(s, ch, nx, J.step, J.bar).forEach(([m, dur]) => {
         // a bass player leans on the downbeat, touches the short notes lightly, sits a hair behind the kick, and lifts each note off
-        const spb = s.spb || 4, v = (J.step === 0 ? 1.04 : J.step % spb === 0 ? 0.95 : 0.86) * (dur <= 0.2 ? 0.86 : 1) * (0.94 + Math.random() * 0.12);
+        const spb = s.spb || 4, v = (J.step === 0 ? 1.04 : J.step % spb === 0 ? 0.96 : 0.86) * (dur <= 0.2 ? 0.82 : 1) * (0.9 + Math.random() * 0.18), hold = tight ? 1 : 0.9 + Math.random() * 0.14;
         const late = isSyn(s.bassSf) ? 0 : 0.003 + Math.random() * 0.007;
-        if (!sampleAt(s.bassSf, m, t + late, (s.bassVol || 0.9) * v, dur * beatLen, B.bass, { alive: true, rel: 0.09, cents: (Math.random() - 0.5) * 5 })) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9, B.bass);
+        if (!sampleAt(s.bassSf, m, t + late, (s.bassVol || 0.9) * v, dur * beatLen * hold, B.bass, { alive: true, rel: 0.09, cents: (Math.random() - 0.5) * 5 })) synthNote(m, 'bass', t, 0.5 * (s.bassVol || 0.9) / 0.9, B.bass);
       });
       [['comp', s.comp], ['comp2', s.comp2]].forEach(([part, c]) => {
         if (!c || muted(part)) return;
@@ -6436,7 +6466,7 @@ html.night {
       }
     }
     const beat = SET.jamClick ? clickSteps(s).indexOf(J.step) : -1;
-    if (beat >= 0) click(t, beat ? 1 : 0, B.click);
+    if (beat >= 0) click(grid, beat ? 1 : 0, B.click);
     J.queue.push({ t, step: J.step, bar: J.bar, beat });
   }
   // the steps of the bar the metronome clicks on: every beat, or each group in uneven meters (9/8 as 2+2+2+3)
@@ -7686,7 +7716,7 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v95' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v96' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
       'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
