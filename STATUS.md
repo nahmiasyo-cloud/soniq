@@ -547,3 +547,8 @@ niq.teach@gmail.com.
 - Next: Yonatan sets GitHub secret ANDROID_KEY_PASS himself, then signed AAB -> closed test (12 testers x 14 days).
 - 28 Dec 2026: ANDROID_KEY_PASS is set and opens the 27 Nov key (app/upload.jks.enc). The pasted secret has extra characters around it; tools/clean_pass.sh strips them in the build. Signed Android build 1.0.39 (v90) = Klivox.aab in the android-build release. No new key was made. Branch android-key (one-time check) can be deleted.
 - Next: Play Console app content declarations with Yonatan, upload Klivox.aab to a closed test, 12 testers x 14 days.
+
+## Play Console app content: draft answers (28 Dec 2026, waiting for Yonatan's OK; nothing submitted)
+Checked on Klivox-test.apk 1.0.39: permissions INTERNET, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS only; no AD_ID, no analytics, LOCKS_ON=false, targetSdk 36.
+1 Privacy policy: https://nahmiasyo-cloud.github.io/soniq/privacy.html | 2 Ads: no | 3 Sign-in details: nothing restricted | 4 Content rating: all No (utility/education), email soniq.teach@gmail.com | 5 Target audience: 9-12, 13-15, 16-17, 18+ (to confirm) | 6 Data safety: no data collected or shared (mic processed on device) | 7 Advertising ID: no | 8 Government: no | 9 Financial: none | 10 Health: none | 11 Trader: yes, applies to this app
+Update 2, 3, 6 when ads/Pro/accounts arrive.
