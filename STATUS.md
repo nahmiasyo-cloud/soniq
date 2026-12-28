@@ -7,7 +7,7 @@
 - נשמר ב-Play Console: קטגוריה Music & audio, מייל ציבורי soniq.teach@gmail.com, דף חנות en-GB (ברירת מחדל) + iw-IL עם טקסטים, אייקון, באנר ו-5 צילומים לכל שפה (סדר 1–5).
 - Closed testing (Alpha): טיוטת גרסה 39 (1.0.39), הערות גרסה he/en, מדינה: ישראל בלבד.
 - יונתן אישר: 13 תמונות החנות סומנו כנוצרו/נערכו ב-AI; רשימת נסיינים 'Klivox testers' (כתובת ראשונה: שלו); נשלח ב-28.12 ואושר באותו יום: Closed testing פעיל עם 39 (1.0.39). קישור הצטרפות: https://play.google.com/apps/testing/com.yonatino.klivox (רק למי שברשימה). 0 מצטרפים כרגע.
-- נסיינים דרך קבוצת Google פתוחה להצטרפות (רשימת חברים מוסתרת): https://groups.google.com/g/klivox-testers , מחליפה את רשימת המיילים; השינוי נשלח לגוגל 28.12.
+- נסיינים דרך קבוצת Google פתוחה להצטרפות (רשימת חברים מוסתרת): https://groups.google.com/g/klivox-testers , מחליפה את רשימת המיילים; פעיל. נבדק מקצה לקצה עם nahmiasyo@gmail.com (הצטרפות לקבוצה, Become a tester, כפתור Install בחנות). לקח: 'Who can view conversations' חייב להיות Anyone on the web, אחרת אין כפתור הצטרפות.
 - הבא: 12+ נסיינים שהצטרפו לקבוצה ולבדיקה (12+ למשך 14 יום ברצף), ואחרי אישור גוגל לקחת את קישור ההצטרפות מ-Closed testing > Testers.
 - העלאה בדפדפן המובנה: fetch מ-raw.githubusercontent + DataTransfer ל-input. קובץ גדול: להוריד במקטעי Range. הענף aab-upload הוא זמני ולא מזיק.
 - גם: דף החנות של אפל עוד לא מולא. הדמיות: Google/Apple he+en נשלחו.
