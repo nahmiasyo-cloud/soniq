@@ -1,0 +1,26 @@
+name: Jam lab
+on:
+  push:
+    branches: [jam-lab]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: gh-pages, path: live }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright numpy && python -m playwright install webkit
+      - name: Run
+        run: |
+          (python lab/wk.py live live; python lab/wk.py . new) 2>&1 | tee lab.txt
+      - name: Publish
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view jam-lab >/dev/null 2>&1 || gh release create jam-lab --prerelease --title "Jam lab" --notes "test logs"
+          gh release upload jam-lab lab.txt --clobber
