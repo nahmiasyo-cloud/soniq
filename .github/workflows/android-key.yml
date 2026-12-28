@@ -1,0 +1,40 @@
+name: Android key (one time)
+on:
+  push:
+    branches: [android-key]
+permissions:
+  contents: write
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: app, path: a }
+      - uses: actions/checkout@v4
+        with: { path: k }
+      - shell: bash
+        run: |
+          set -euo pipefail
+          [ -n "$ANDROID_KEY_PASS" ] || { echo "RESULT no secret"; exit 1; }
+          source k/tools/clean_pass.sh
+          [ "$KP" = "$ANDROID_KEY_PASS" ] && echo "secret was clean" || echo "secret had extra characters around it"
+          [ ${#KP} -ge 16 ] || { echo "RESULT password too short"; exit 1; }
+          cd a; FOUND=
+          for f in app/upload.jks.enc app/upload-klivox-lost-pass.jks.enc app/upload-klivox2-no-pass.jks.enc; do
+            for v in ANDROID_KEY_PASS KP; do
+              if openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in $f -out /tmp/t.jks -pass env:$v 2>/dev/null && keytool -list -keystore /tmp/t.jks -storepass:env $v >/dev/null 2>&1; then echo "OPENS $f with $v"; FOUND=$f; break 2; fi
+            done
+          done
+          rm -f /tmp/t.jks
+          [ -z "$FOUND" ] || { echo "RESULT existing key works"; exit 0; }
+          keytool -genkeypair -keystore /tmp/n.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=Yonatan Nahmias, O=Klivox, C=IL" -storepass:env KP -keypass:env KP
+          git mv app/upload.jks.enc app/upload-klivox-27nov.jks.enc
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in /tmp/n.jks -out app/upload.jks.enc -pass env:KP
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/upload.jks.enc -pass env:KP | cmp - /tmp/n.jks
+          keytool -list -keystore /tmp/n.jks -storepass:env KP | grep -i sha
+          rm -f /tmp/n.jks
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app && git commit -qm "Android: new upload key from ANDROID_KEY_PASS; 27 Nov key kept aside [skip ci]" && git push -q origin HEAD:app
+          echo "RESULT new key created"
