@@ -555,3 +555,7 @@ Update 2, 3, 6 when ads/Pro/accounts arrive.
 - 28 Dec 2026, 03:30: Yonatan chose ages 13+ and approved. Privacy policy updated on the site (13 and up). In Play Console 10 of 11 declarations are saved (not yet sent for review). Left: Content ratings questionnaire, needs his OK to accept the IARC Terms of Use.
 - 28 Dec 2026, 03:35: content rating submitted (IARC terms accepted with Yonatan's OK). Answers: all No, educational = Yes. Ratings: 3+ / Everyone / PEGI 3 / USK all ages. Redo the questionnaire when Pro purchases arrive ("purchase digital goods" becomes Yes).
 - Next: store listing (texts, icon, feature graphic, screenshots; shot 5 in the new look), then Klivox.aab to closed testing.
+
+## 28 Dec 2026, 04:20: store page drafts + testers reel (waiting for Yonatan's OK)
+- Google Play drafts, NOT yet saved in Play Console: app/store-listing/google-1320x2640 (5 he + 5 en, shot 5 = new instruments), play-icon-512.png, play-feature-{he,en}.png. Texts in the Doc https://claude.ai/artifact/Jugyu4JwfFNFGwALsg9JWg (map wording updated). apple-1320x2868 regenerated too; the iPad set was not.
+- Testers reel (19.4 s, 1080x1920, Hebrew): source in tools/reel (three.js film + soundtrack from Klivox's own samples). iPhone: TestFlight public link (iOS 16+). Android: Gmail by Instagram DM @yonatino.wav; the closed test is not open yet.
