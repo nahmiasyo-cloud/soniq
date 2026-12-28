@@ -3,6 +3,30 @@
 עודכן: 26 בדצמבר 2026 · גרסה באתר: soniq-v88
 אתר: https://nahmiasyo-cloud.github.io/soniq/
 
+## 28.12 – v92 (בעותק הבדיקה, מחכה לאישור יונתן; לא לפרסם לפני): פישוט לפי הערות גלרט + מצב לילה
+- ג'אם: תמונת סגנון + מפתח + אקורדים + ניגון גדול + טמפו בסרגל התחתון; כל השאר תחת "עוד אפשרויות".
+- מיקסר: פיידרים עומדים, אייקון והשתקה לכל כלי. תוקן: לחיצה על השתקה סגרה את המיקסר (composedPath).
+- הגדרות: אייקון גלגל שיניים. פתיחה: שלב שלישי עם שלוש דלתות. הסבר של שורה אחת בכניסה ראשונה לכל מסך (רק למשתמשים חדשים, SET.hints).
+- הגדרות > מראה > לילה: html.night, דריסת משתני צבע. המראה הרגיל לא השתנה (תואם לסרטון שפורסם).
+- תוקנה גלישה לרוחב במסך צר בשפות ארוכות (מפה, ג'אם).
+- נסיין אנדרואיד קיבל "Something went wrong on our end" בהתקנה, כשעתיים אחרי הפרסום (13:39). הגדרות המסלול תקינות; ממתינים לניסיון חוזר.
+
+## 28.12 – v91 (בעותק הבדיקה, מחכה לאישור): מטרונום בג'אם, קליק יבש, עצירה מיידית
+- מתג "מטרונום" בפאנל הג'אם (role=switch, נקודות פעמה, עוצמה במיקסר, נשמר ב-SET.jamClick). רץ על שעון הליווי; clickSteps(): כל פעמה, או לפי קבוצות במשקלים לא שווים. נבדק על 281 גרובים.
+- קצב אחד בכל רגע: ג'אם/מכונת ביטים עוצרים את המטרונום הרגיל, ולהפך. במפה ובתרגול הוא ממשיך; כפתור העצירה הצף מופיע עכשיו גם בלשוניות הכלים.
+- הקליק עבר דרך perc עם ריוורב (0.15). עכשיו יש לו יציאה יבשה משלו.
+- עצירה: gate()/cut() סוגרים את הכול תוך 12ms, כולל ההדהוד. נמדד: ג'אם 0.8–1.5 שנ' ← עד 26ms.
+- עותק בדיקה: tools/mktestdir.sh <gh-pages worktree>.
+
+## 28.12 – Google Play: דף חנות וגרסת בדיקה (נשלח לבדיקת גוגל)
+- נשמר ב-Play Console: קטגוריה Music & audio, מייל ציבורי soniq.teach@gmail.com, דף חנות en-GB (ברירת מחדל) + iw-IL עם טקסטים, אייקון, באנר ו-5 צילומים לכל שפה (סדר 1–5).
+- Closed testing (Alpha): טיוטת גרסה 39 (1.0.39), הערות גרסה he/en, מדינה: ישראל בלבד.
+- יונתן אישר: 13 תמונות החנות סומנו כנוצרו/נערכו ב-AI; רשימת נסיינים 'Klivox testers' (כתובת ראשונה: שלו); נשלח ב-28.12 ואושר באותו יום: Closed testing פעיל עם 39 (1.0.39). קישור הצטרפות: https://play.google.com/apps/testing/com.yonatino.klivox (רק למי שברשימה). 0 מצטרפים כרגע.
+- נסיינים דרך קבוצת Google פתוחה להצטרפות (רשימת חברים מוסתרת): https://groups.google.com/g/klivox-testers , מחליפה את רשימת המיילים; פעיל. נבדק מקצה לקצה עם nahmiasyo@gmail.com (הצטרפות לקבוצה, Become a tester, כפתור Install בחנות). לקח: 'Who can view conversations' חייב להיות Anyone on the web, אחרת אין כפתור הצטרפות.
+- הבא: 12+ נסיינים שהצטרפו לקבוצה ולבדיקה (12+ למשך 14 יום ברצף), ואחרי אישור גוגל לקחת את קישור ההצטרפות מ-Closed testing > Testers.
+- העלאה בדפדפן המובנה: fetch מ-raw.githubusercontent + DataTransfer ל-input. קובץ גדול: להוריד במקטעי Range. הענף aab-upload הוא זמני ולא מזיק.
+- גם: דף החנות של אפל עוד לא מולא. הדמיות: Google/Apple he+en נשלחו.
+
 ## 26.12 ערב – v87 (עלה יחד עם v88)
 - **במת נגינה אחת לכל הכלים (playStage ב-index.html):** מסובבים את הטלפון = הכלי ממלא את המסך, מחזירים = נסגר. הכפתור פותח גם בלי סיבוב: באפליקציה דרך @capacitor/screen-orientation (נוסף ל-app-build.yml), בדפדפן הבמה מצוירת לרוחב. תוקן: הסרגל התחתון כיסה את הכלי במסך מלא. גיטרה קיבלה מסך מלא.
 - **קלידים:** קליד לבן לפחות ~71pt (היה ~49): 8/10/12/15 קלידים לבנים לפי הרוחב.
@@ -540,3 +564,22 @@ niq.teach@gmail.com.
 - Backing tracks: organ, brass and electric piano in the high harmony part (and any harmony from G4 up) go through a darker filter (lowpass 2.3 kHz, -4 dB shelf) and play 28% quieter. Piano, guitars and the special styles (violin etc.) untouched. Yonatan: "all except the piano" were annoying.
 - v90 also: electric piano = jRhodes GM (CC0, Jeff Learman, from sfzinstruments/Discord-SFZ-GM-Bank; NOT the CC-BY-NC full jRhodes3d), brass = VSCO 2 CE trumpet+trombone+horn (CC0), darkened. Credits in licenses.html. Organ stays synthesized (no clean-licence Hammond found; VCSL has CC0 pipe/reed organ only).
 - v90 also: organ. drawbar_organ name now loads sounds/organ_farfisa-mp3.js (Farfisa-style, built from CC0 Karoryfer Caveman Cosmonaut Unitra B-11 reedy stops + drive + vibrato; builder /tmp/mkorg3.py idea: violin+trompette stops). The 7 organ pads use organ_psych (flutes+tremolo stops, dark, phaser/rotary/chorus). Old synthesized sounds/drawbar_organ-mp3.js kept in repo but unused. Organ removed from the v90 soft filter. Harmonium drone: waiting for Yonatan to download the CC0 Freesound file (donyaquick 330410).
+
+## Google Play (28 Dec 2026)
+- Device verification (friend's phone) and both phone numbers verified. Account fully verified.
+- App created in Play Console: "Klivox: Music Toolbox", com.yonatino.klivox, App, Free (Pro via in-app purchases later), Play app signing accepted. App id 4972142634940462772.
+- Next: Yonatan sets GitHub secret ANDROID_KEY_PASS himself, then signed AAB -> closed test (12 testers x 14 days).
+- 28 Dec 2026: ANDROID_KEY_PASS is set and opens the 27 Nov key (app/upload.jks.enc). The pasted secret has extra characters around it; tools/clean_pass.sh strips them in the build. Signed Android build 1.0.39 (v90) = Klivox.aab in the android-build release. No new key was made. Branch android-key (one-time check) can be deleted.
+- Next: Play Console app content declarations with Yonatan, upload Klivox.aab to a closed test, 12 testers x 14 days.
+
+## Play Console app content: draft answers (28 Dec 2026, waiting for Yonatan's OK; nothing submitted)
+Checked on Klivox-test.apk 1.0.39: permissions INTERNET, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS only; no AD_ID, no analytics, LOCKS_ON=false, targetSdk 36.
+1 Privacy policy: https://nahmiasyo-cloud.github.io/soniq/privacy.html | 2 Ads: no | 3 Sign-in details: nothing restricted | 4 Content rating: all No (utility/education), email soniq.teach@gmail.com | 5 Target audience: 9-12, 13-15, 16-17, 18+ (to confirm) | 6 Data safety: no data collected or shared (mic processed on device) | 7 Advertising ID: no | 8 Government: no | 9 Financial: none | 10 Health: none | 11 Trader: yes, applies to this app
+Update 2, 3, 6 when ads/Pro/accounts arrive.
+- 28 Dec 2026, 03:30: Yonatan chose ages 13+ and approved. Privacy policy updated on the site (13 and up). In Play Console 10 of 11 declarations are saved (not yet sent for review). Left: Content ratings questionnaire, needs his OK to accept the IARC Terms of Use.
+- 28 Dec 2026, 03:35: content rating submitted (IARC terms accepted with Yonatan's OK). Answers: all No, educational = Yes. Ratings: 3+ / Everyone / PEGI 3 / USK all ages. Redo the questionnaire when Pro purchases arrive ("purchase digital goods" becomes Yes).
+- Next: store listing (texts, icon, feature graphic, screenshots; shot 5 in the new look), then Klivox.aab to closed testing.
+
+## 28 Dec 2026, 04:20: store page drafts + testers reel (waiting for Yonatan's OK)
+- Google Play drafts, NOT yet saved in Play Console: app/store-listing/google-1320x2640 (5 he + 5 en, shot 5 = new instruments), play-icon-512.png, play-feature-{he,en}.png. Texts in the Doc https://claude.ai/artifact/Jugyu4JwfFNFGwALsg9JWg (map wording updated). apple-1320x2868 regenerated too; the iPad set was not.
+- Testers reel (19.4 s, 1080x1920, Hebrew): source in tools/reel (three.js film + soundtrack from Klivox's own samples). Ending: "write me טסט and get a link and instructions" (@yonatino.wav), then he replies with the iPhone or Android text; the closed test is not open yet.
