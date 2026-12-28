@@ -6,6 +6,8 @@
 ## ★ מתחילים כאן: "קליווקס ממשיכים" (עודכן 28.12, 23:35)
 **מצב:** v103 באתר. אנדרואיד: בילד 43 אושר ופעיל אצל הנסיינים. אייפון: 42 מאושר ב-TestFlight, 43 נשלח לבדיקת אפל (28.12, 22:45). אין עותק בדיקה פתוח ואין עבודה תלויה באוויר.
 
+**פתוח: v104 בעותק הבדיקה** (nahmiasyo-cloud.github.io/soniq/test/, ענף play-mode), מחכה ל"כן" של יונתן לפני אתר וחנויות. רוק מדברי (סעיף 3) כבר בפנים.
+
 **הבא, לפי הסדר (צעד אחד קטן בכל פעם, בעברית, בקצרה):**
 1. **נסייני אנדרואיד: 5 מתוך 12** (Play Console > Dashboard, 28.12 23:32). צריך 12 שמצטרפים ל-14 יום ברצף, ואז "Apply for production". לבדוק את המספר ולהציע ליונתן הודעה מוכנה. קישורים: קבוצה https://groups.google.com/g/klivox-testers , הצטרפות https://play.google.com/apps/testing/com.yonatino.klivox , אייפון https://testflight.apple.com/join/Ekt2FeYw (8 התקינו).
 2. **יונתן בודק באייפון 12:** סנר מול רים-שוט, גודל התופים, אורגן כפד (טזטה 6/8). עוד לא נבדק בטלפון אמיתי.
@@ -22,6 +24,15 @@
 - אנדרואיד: Klivox.aab מ-release android-build (gh api עם Accept: application/octet-stream) ← ענף aab-upload ← בדפדפן המובנה: Closed testing > Create new release, fetch במקטעי Range עם בדיקת SHA-256 ו-DataTransfer ל-input ← הערות en-GB + iw-IL ← Next ← Save ← Publishing overview ← Submit ← Send. אזהרת deobfuscation לא מזיקה.
 - בדיקות: tools/check.py, test-all-styles.py, test-drums-touch.py, test-open-sideways.py, test-held-chords.py, test-stop.py, test-jam-layout.py, rec-jam.py (הקלטת הג'אם ומדידה). חלק מהסקריפטים מניחים נתיבים ב-/tmp ושרת tools/srv.py על 8811.
 - צלילים: tools/jam-drs.py (תופי הג'אם), drum-padkits.py + pad-balance.py (כלי התופים), jam-sounds.py (בס וגיטרות). מקורות הדגימות לא בריפו: לשכפל מחדש מ-GitHub (sfzinstruments).
+
+## 28.12 – v104 (בעותק בדיקה, עוד לא באתר): חלונות קופצים באייפד, אורגן בלי סוף, רוק מדברי
+- **"It looks like you are typing while in full screen":** אזהרה של אפל על כל דף במסך מלא של המערכת, אי אפשר לכבות. לכן באייפון ובאייפד (IOS_DEV) playStage לא קורא יותר ל-requestFullscreen; הבמה מכסה את הדף לבד. **לא להחזיר.** אנדרואיד כמו קודם.
+- **Copy / Look Up:** במסכי מגע אי אפשר לסמן טקסט, חוץ משדות הקלדה ומסך ההגדרות.
+- פס השעה והסוללה באייפד לרוחב כבר לא עולה על הלשוניות (body::before גם ל-any-pointer: coarse).
+- **אורגן בקלידים:** הדגימה (2.6 שנ') מסתובבת בלופ כל עוד הקליד לחוץ (loopOf, גם בג'אם). דגימות אורגן מיושרות בעוצמה (even) כדי שהלופ לא יפעם: מ-2dB ל-0.5dB לכל היותר. releaseAll/late: שום צליל לא נשאר תקוע.
+- סטונר ← רוק מדברי ב-8 שפות.
+- תמונת התופים הקטנה באייפון (20:54) היא מלפני v103; ב-v103 המערכת ממלאת את המסך.
+- בדיקות: tools/test-ipad.py, tools/test-organ-hold.py. לא נבדק על אייפד אמיתי ולא באוזן.
 
 ## 28.12 – v103 (יונתן אישר 22:04: "תעלה הכל בכל מקום"; באתר ובבנייה לחנויות; גיבוי backup-v102-*): אורגן כפד, תופים גדולים ולרוחב מראש, צבע לכל מערכת
 - חנויות: בילד 43. אנדרואיד Alpha: 42 אושר 28.12 21:00, 43 אושר ופעיל מ-28.12 22:37. TestFlight Students: 43 נשלח. בניית iOS בוטלה פעם אחת כי לא היה מק פנוי ב-GitHub; הרצה חוזרת (rerun-failed-jobs) עברה.
