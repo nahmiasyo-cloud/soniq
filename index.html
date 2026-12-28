@@ -1847,13 +1847,14 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 #jam-scales button { gap: 8px; }
 .chips.wrap button { white-space: normal; max-width: 100%; text-align: start; line-height: 1.25; padding-block: 6px; }
 .steps.chart .step.now .rn { opacity: 1; }
-@media (max-width: 600px) { #inst-switch button { min-width: 0; padding-inline: 6px; white-space: normal; line-height: 1.2; } .set-row, .set-row > * { min-width: 0; } }
+@media (max-width: 600px) { #inst-switch button { min-width: 0; padding-inline: 6px; white-space: normal; line-height: 1.2; } .set-row, .set-row > * { min-width: 0; max-width: 100%; } }
 @media (max-width: 400px) {
   body[data-view="jam"] .bar { padding-inline: 8px; }
-  body[data-view="jam"] .bar .tempo button { min-width: 38px; width: 38px; padding: 0; }
-  body[data-view="jam"] .bar .tempo output { min-width: 34px; }
-  .jam-hero { padding-inline: 12px; } .jam-hero strong { font-size: var(--fs-b); overflow-wrap: anywhere; }
-}
+  body[data-view="jam"] .bar .tempo button { min-width: 44px; width: 44px; padding: 0; }
+  body[data-view="jam"] .bar .tempo output { min-width: 0; width: 44px; text-align: center; }
+  .jam-hero { padding-inline: 12px; } }
+@media (max-width: 360px) { .jam-hero strong { font-size: var(--fs-b); overflow-wrap: anywhere; } #mixer .strip label { font-size: 11px; } }
+@media (max-width: 350px) { body[data-view="jam"] .bar .tempo button { min-width: 38px; width: 38px; } }
 @media (max-width: 820px) {
   body[data-view="jam"] { --bar: 84px; }
   body[data-view="jam"] .bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
@@ -1869,6 +1870,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 /* the mixer: upright faders */
 .mixer { width: min(440px, calc(100vw - 24px)); padding: var(--s3); }
 @media (max-width: 820px) { .mixer { inset-inline: 12px; width: auto; } }
+@media (max-height: 560px) { .mixer { max-height: calc(100vh - var(--bar) - var(--nav) - 16px); overflow-y: auto; gap: 4px; padding: 8px; } .mixer { --slot: clamp(72px, 22vh, 120px); } #mixer .strip output { display: none; } .mix-head { margin-block: -6px; } #mixer .strip-mute { min-height: 44px; height: 44px; } .strip { gap: 2px; padding-block: 4px; } .strip label { min-height: 0; } }
 .mix-head { display: flex; align-items: center; justify-content: space-between; }
 .mix-head .sheet-close { min-width: 44px; min-height: 44px; }
 .strips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
@@ -1876,7 +1878,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 .strip-ico svg { width: 26px; height: 26px; color: var(--accent-soft); display: block; }
 .strip label { font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; min-height: 2.4em; display: grid; place-items: center; overflow-wrap: anywhere; }
 .strip output { font: 600 var(--fs-s) var(--font-mono); color: var(--text); }
-.strip-slot { position: relative; width: 100%; height: clamp(120px, 26vh, 180px); display: grid; place-items: center; container-type: size; }
+.strip-slot { position: relative; width: 100%; height: var(--slot, clamp(120px, 26vh, 180px)); display: grid; place-items: center; container-type: size; }
 .strip input[type="range"] { -webkit-appearance: none; appearance: none; position: absolute; width: 100cqh; height: 48px; min-height: 0; margin: 0; background: transparent; transform: rotate(-90deg); touch-action: none; cursor: grab; }
 .strip input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--v), #4A3F55 var(--v)); }
 .strip input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--v), #4A3F55 var(--v)); }
@@ -1934,8 +1936,22 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 .set-row > .seg:not(.inst-tiles) > button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 @media (forced-colors: active) { .set-row > .seg:not(.inst-tiles) { border: 1px solid CanvasText; } }
 .set-main .seg.inst-tiles > button, #inst-pick > button { font-size: clamp(12px, 3.5vw, 15px); overflow-wrap: anywhere; }
+/* night mode: the same Klivox, quieter. Black ground, softer cream, calmer purple and orange. Every text pair stays above 4.5:1 */
+html.night {
+  --bg: #000000; --surface: #100D12; --surface-2: #19151C; --hover: #231D27; --border: #3A3340;
+  --text: #DDD2C2; --muted: #A89DB0; --accent: #8E74CF; --accent-hover: #A189DC; --accent-soft: #B6A3DE; --on-accent: #08050D;
+  --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --focus: #DDB05A;
+}
+.night body, .night .main, .night main { background: #000; }
+.night .steps.chart .step { background: linear-gradient(#2B262E, #211C24); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.night .steps.chart .step .bn { color: var(--muted); }
+.night .steps.chart .step.now { background: var(--accent); color: var(--on-accent); box-shadow: none; } .night .steps.chart .step.now .bn { color: var(--on-accent); }
+.night .hint { background: #2B262E; color: var(--text); } .night .hint button { color: var(--text); border-color: var(--text); }
+.night :is(.jam-art, .style-list img, .inst-ph, .p-cats img) { filter: brightness(.8); }
+.night :is(.jam-hero strong, .jam-hero .seg-label) { color: var(--text); }
 </style>
 <script>
+  try { if (JSON.parse(localStorage.getItem('mapat-settings') || '{}').night) document.documentElement.classList.add('night'); } catch (e) { /* storage unavailable */ }
   (function () {
     var l = '';
     try { l = (JSON.parse(localStorage.getItem('mapat-settings') || '{}').lang) || ''; } catch (e) { /* no storage */ }
@@ -2251,7 +2267,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
         </div>
         <section class="row" aria-labelledby="h-groove">
           <div class="jam-chart-h"><h3 class="row-label" id="h-groove">המקצב</h3><p class="now-chord" id="jam-chord"></p></div>
-          <div class="steps" id="jam-steps" dir="ltr"></div>
+          <div class="steps" id="jam-steps" dir="ltr" role="group" aria-labelledby="h-groove" tabindex="0"></div>
         </section>
             <div class="jclick">
               <button type="button" class="jclick-btn" id="jam-click" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6l4 18H5zM12 16l5-10M7 16h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>מטרונום</span><span class="jclick-sw" aria-hidden="true"></span></button>
@@ -2483,7 +2499,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
   /* more drills */
   Object.assign(EN, {"אוקטבות על הצוואר": "Octaves on the neck", "מוצאים את אותו צליל במקום אחר": "Find the same note in another place", "שמיעה: סולמות": "Ear: scales", "שומעים סולם ומזהים את הצבע שלו": "Hear a scale and name its colour", "שמיעה: דרגות": "Ear: degrees", "שומעים טוניקה ואקורד ומזהים את הדרגה": "Hear the tonic and a chord, name the degree", "בונים מרווח": "Build an interval", "איזה צליל נמצא במרווח מעל תו נתון": "Which note is a given interval above a note", "צלילי האקורד": "Chord tones", "מאילו צלילים בנוי כל אקורד": "Which notes make up each chord", "אוקטבה למעלה, ממיתרי השורש": "Octave up, from the root strings", "אוקטבה למעלה, מכל המיתרים": "Octave up, from every string", "ועוד פנטטוני מינור": "Plus minor pentatonic", "ועוד מינור הרמוני, דורי ומיקסולידי": "Plus harmonic minor, Dorian and Mixolydian", "כל המודוסים והבלוז": "All the modes and the blues", "ועוד vi": "Plus vi", "ועוד ii ו-iii": "Plus ii and iii", "כל 7 הדרגות": "All 7 degrees", "ועוד m3, M2 ו-M6": "Plus m3, M2 and M6", "כל המרווחים, שורשים טבעיים": "All intervals, natural roots", "כל המרווחים, כל 12 השורשים": "All intervals, all 12 roots", "מז'ור ומינור, שורשים טבעיים": "Major and minor, natural roots", "כל המשולשים, כל 12 השורשים": "All triads, all 12 roots", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למטה.": "This is {0}. Tap the same note one octave lower.", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למעלה.": "This is {0}. Tap the same note one octave higher.", ", הצליל הנתון": ", the given note", "לחצתם על {0}. ": "You tapped {0}. ", "איזה סולם שמעתם?": "Which scale did you hear?", "זה {0}: {1}.": "That is {0}: {1}.", "קודם הטוניקה (I), ואחריה אקורד מהסולם. על איזו דרגה הוא יושב?": "First the tonic (I), then a chord from the key. Which degree is it on?", "רק הטוניקה": "Tonic only", "זו דרגה {0}. בסולם {1} מז'ור זה {2}.": "That is degree {0}. In {1} major it is {2}.", "איזה צליל נמצא {0} מעל {1}?": "Which note is {0} above {1}?", "{0} ({1}) מעל {2}: {3}, {4} חצאי טונים.": "{0} ({1}) above {2}: {3}, {4} semitones.", "מאילו צלילים בנוי {0}?": "Which notes make up {0}?", "{0} ({1}): {2}, {3}.": "{0} ({1}): {2}, {3}."});
   Object.assign(EN, {"רישיונות וקרדיטים":"Licenses and credits"});
-  Object.assign(EN, {"מפתח": "Key", "עוד אפשרויות": "More options", "השתקה: {0}": "Mute: {0}", "מושתק": "Muted", "מה עושים עכשיו?": "What now?", "לכוון את הכלי": "Tune my instrument", "לנגן עם להקה": "Play with a band", "ללמוד ולתרגל": "Learn and practice", "לחצו ונגנו מיתר אחד": "Tap, then play one string", "לחצו, והלהקה מתחילה": "Tap and the band starts", "מתחילים כאן. 10 שאלות קצרות": "Start here. 10 short questions", "לחצו ושמעו. גם כל נקודה על הכלי מנגנת": "Tap to hear it. Every dot plays too", "הבנתי": "Got it"});
+  Object.assign(EN, {"מפתח": "Key", "מראה": "Appearance", "מצב לילה: כהה ורך יותר לעיניים": "Night mode: darker and easier on the eyes", "לילה": "Night", "עוד אפשרויות": "More options", "השתקה: {0}": "Mute: {0}", "מושתק": "Muted", "מה עושים עכשיו?": "What now?", "לכוון את הכלי": "Tune my instrument", "לנגן עם להקה": "Play with a band", "ללמוד ולתרגל": "Learn and practice", "לחצו ונגנו מיתר אחד": "Tap, then play one string", "לחצו, והלהקה מתחילה": "Tap and the band starts", "מתחילים כאן. 10 שאלות קצרות": "Start here. 10 short questions", "לחצו ושמעו. גם כל נקודה על הכלי מנגנת": "Tap to hear it. Every dot plays too", "הבנתי": "Got it"});
   Object.assign(EN, {"המטרונום נעצר.":"Metronome stopped.","האלתור נעצר.":"Jam stopped."});
   // a line never breaks right after a hyphen ("ל-Klivox", "1-3-5", "16-step"): a word joiner glues the hyphen to what follows.
   // Markup, links and addresses are left untouched.
@@ -6916,6 +6932,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
   setRow(T('שפה'), SET.lang === 'en' ? '' : 'Language', langSelect(h('select', { class: 'select lang-select', 'aria-label': LANG_LABEL() })), 'lang');
   setRow(T('רמה'), locksOn() ? T('מה מוצג במפה, בתרגול ובאלתור. ברמה מקצועית הכל פתוח במנוי Pro') : T('מה מוצג במפה, בתרגול ובאלתור'),
     setSeg(LEVEL_OPTS().map(([v, l]) => [v, l]), level(), v => { SET.level = v; saveSettings(); try { location.reload(); } catch (e) { /* ignore */ } }), 'names');
+  setRow(T('מראה'), T('מצב לילה: כהה ורך יותר לעיניים'), setSeg([['day', T('רגיל')], ['night', T('לילה')]], SET.night ? 'night' : 'day', v => { SET.night = v === 'night'; saveSettings(); document.documentElement.classList.toggle('night', SET.night); }), 'names');
   setRow(T('שמות תווים'), T('אותיות או דו-רה-מי, על הכלים וברשימות התווים'), setSeg([['letters', '<span lang="en" dir="ltr">C D E</span>'], ['solfege', T('דו רה מי')]], SET.names, v => { SET.names = v; saveSettings(); renderMap(); paintJamNeck(J.playing ? J.curChord : null); newQuestion(); }), 'names');
   setRow(T('יד מנגנת'), T('צוואר מהופך לנגנים שמאליים'), setSeg([['right', T('ימין')], ['left', T('שמאל')]], SET.lefty ? 'left' : 'right', v => { SET.lefty = v === 'left'; saveSettings(); rebuildMapNecks(); buildQNeck(); newQuestion(); buildJamNeck(); }), 'hand');
   setList.appendChild(h('h3', { class: 'set-head' }, T('צליל')));
