@@ -15,12 +15,14 @@ with sync_playwright() as p:
     b=p.webkit.launch(); c=b.new_context(viewport={'width':390,'height':844},has_touch=True); g=c.new_page(); g.on('pageerror',lambda e:print('ERR',str(e)[:300],flush=True)); g.on('console',lambda m:m.type=='error' and print('CON',m.text[:200],flush=True))
     g.add_init_script(INIT); g.goto(f'http://127.0.0.1:{S.server_port}/index.html#jam'); g.wait_for_timeout(2500)
     solo="k=>{document.querySelectorAll('#jam-mix input').forEach(i=>{const id=i.id.replace('mix-','');if(id==='click')return;const v=k==='all'?70:id===k?70:0;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))})}"
-    for st in ('blues','soul','country','reggae','jazz','rock','pop','funk','bossa' ,'maqsum'):
+    for st in ('blues','country','jazz','rock','maqsum','ankarayk'):
         g.evaluate("id=>{const b=[...document.querySelectorAll('.style-list button[data-id]')].find(x=>x.dataset.id===id);b&&b.click()}",st); g.wait_for_timeout(300)
         g.evaluate(solo,'all'); g.evaluate("window.__e=[];window.__t=performance.now()"); g.click('#jam-play'); g.wait_for_timeout(9000); rep(g,st+' all')
-        for k in ('comp','bass','drums'):
+        for k in ():
             g.evaluate(solo,k); g.wait_for_timeout(400); g.evaluate("window.__e=[];window.__t=performance.now()"); g.wait_for_timeout(5000); rep(g,st+' '+k)
         g.click('#jam-play'); g.wait_for_timeout(250)
+    # the phone takes the sound away while playing
+    g.evaluate(solo,'all'); g.click('#jam-play'); g.wait_for_timeout(1800); g.evaluate('window.__ac.suspend()'); g.wait_for_timeout(1500); g.evaluate('window.__e=[];window.__t=performance.now()'); g.wait_for_timeout(4000); print('   clock after cut'); rep(g,'after a cut'); g.click('#jam-play'); g.wait_for_timeout(300)
     # quick stop/start and style changes while playing
     g.evaluate(solo,'all')
     for i in range(5): g.click('#jam-play'); g.wait_for_timeout(350)
