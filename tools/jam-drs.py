@@ -24,13 +24,17 @@ S={'kick':kick((15,16,17,18),'Kdrum_with_contact'),'kickS':kick((9,10,11,12),'Kd
  'ride':art('Ride_tip',(8,9,10,11),rd,1.7,.5,h=300),'rideS':art('Ride_tip',(5,6,7),rd,1.4,.5,h=300),'bell':art('Ride_tip_bell',(6,7,8),rd,2,.5,h=300),
  'tom':art('Tom3',(12,13,14),(('Tom3',1),('OHL',.5),('OHR',.5)),1.1,.5,h=35),'tomS':art('Tom3',(7,8,9),(('Tom3',1),('OHL',.5),('OHR',.5)),.9,.5,h=35),
  'cross':art('Snare_rim',(7,8,9,10),(('Snare_top',1),('OHL',.6),('OHR',.6)),.3,h=110)}
+SN=os.environ.get('SNARE')
+if SN:
+    from snares import option
+    S['snare'],S['snareS']=option(SN)
 old={**dec('drum-kit-mp3.js'),**dec('klivox-kit-mp3.js'),**dec('drum_takes-mp3.js')}
 r=lambda x,L=.12:np.sqrt((x[onset(x):][:int(L*SR)]**2).mean())
 ref={'kick':'kick~1','snare':'yk-snare','hatC':'yk-hatC','hatO':'yk-hatO','ride':'yk-ride','bell':'yk-bell','tom':'yk-tom','cross':'kit-cross'}; alt={'kick':'jkick~1','snare':'kit-snare~1','hatC':'kit-hatC~1','hatO':'kit-hatO~1','ride':'kit-ride'}
 it=[]
 for n,ts in S.items():
     b=n[:-1] if n.endswith('S') else n; T=r(old[ref[b]])
-    for i,x in enumerate(ts): x=x*T/r(x); p=abs(x).max(); x=x if p<.9 else np.tanh(x*1.0/.9)*.9; it.append((f'd-{n}~{i+1}',x))
+    for i,x in enumerate(ts): x=x*T/r(x); p=abs(x).max(); x=x if p<.9 else np.tanh(x/.9)*.9; it.append((f'd-{n}~{i+1}',x))
     show(n,it[-1][1])
 print('level in the styles that used the other kit:',{k:round(float(r(old[v])/r(old[ref[k]])),2) for k,v in alt.items()})
 write('drums_drs',it,'DRSKit by DrumGizmo (drumgizmo.org), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; mixed to mono, equalized, trimmed and levelled for Klivox','96k')
