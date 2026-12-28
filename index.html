@@ -2806,7 +2806,7 @@ html.night {
   function audio() {
     if (!AC) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      AC = new C(); const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+      AC = new C(); AC.onstatechange = () => { if (AC.state !== 'running') revive('state ' + AC.state); }; const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
       master = AC.createGain(); master.gain.value = SET.master / 100; master.connect(comp); comp.connect(AC.destination);
       const conv = AC.createConvolver(); conv.buffer = ROOM = makeIR(AC, 2.2);
       revSend = AC.createGain(); revSend.gain.value = 1; revSend.connect(conv);
@@ -2822,6 +2822,34 @@ html.night {
     const ac = audio(); if (!ac || ac.state === 'running') return ac;
     try { const p = ac.state === 'interrupted' ? ac.suspend().then(() => ac.resume()) : ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ }
     return ac;
+  }
+  /* v94: sound that starts and dies a second later. When the tuner's microphone closes, or headphones, a call or another app
+     come in, iOS moves the audio session a moment after our first notes and leaves the engine "interrupted" (or "running" with
+     a clock that stands still). Nobody woke it, so the jam looked as if it played and nothing was heard until the next tap.
+     While something plays, this looks four times a second and wakes the engine by itself. */
+  const revival = { busy: false, ct: -1, still: 0, n: 0, log: [] };
+  const micOpen = () => { try { return !!TU.mic; } catch (e) { return false; } };
+  function revive(why) {
+    if (!AC || revival.busy || document.hidden || (micOpen() && !keepAlive.size)) return;
+    revival.busy = true; revival.n++; revival.log.push((performance.now() / 1000).toFixed(1) + ' ' + why); if (revival.log.length > 20) revival.log.shift();
+    const done = () => { revival.busy = false; revival.still = 0; };
+    const guard = setTimeout(done, 900);  // iOS can leave the promise hanging: the next look tries again
+    try {
+      const p = AC.state === 'suspended' ? AC.resume() : AC.suspend().catch(() => {}).then(() => AC.resume());
+      p.then(() => { clearTimeout(guard); done(); }, () => { clearTimeout(guard); setTimeout(done, 250); });
+    } catch (e) { clearTimeout(guard); done(); }
+  }
+  setInterval(() => {
+    if (!AC || !keepAlive.size || document.hidden) { revival.ct = -1; revival.still = 0; return; }
+    if (silentLoop && silentLoop.paused && !nmLive && !SET.mixOthers) { try { const p = silentLoop.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* needs a touch */ } }
+    if (AC.state !== 'running') { revive('state ' + AC.state); return; }
+    if (AC.currentTime === revival.ct) { if (++revival.still > 1) revive('clock stopped'); } else revival.still = 0;
+    revival.ct = AC.currentTime;
+  }, 250);
+  // resolves when the engine really runs (its clock moves), or after a second at most
+  function running() {
+    if (!AC) return Promise.resolve(false); const c0 = AC.currentTime, t0 = performance.now();
+    return new Promise(res => { (function look() { if (AC.state === 'running' && AC.currentTime > c0) return res(true); if (performance.now() - t0 > 1000) return res(false); setTimeout(look, 15); })(); });
   }
   /* iPhone: Web Audio plays on the "ambient" channel, which the ring/silent switch mutes, so on a phone in silent mode
      the app seemed broken. The page declares itself a player (navigator.audioSession "playback", Safari 16.4+), and on
@@ -2855,7 +2883,9 @@ html.night {
       } else { ms.playbackState = 'paused'; }
       const any = () => [...keepAlive.values()].pop() || toggle;
       ms.setActionHandler('play', () => { toggle(true); playThrough(); });
-      ms.setActionHandler('pause', () => { any()(false); });
+      // iOS also sends "pause" by itself when the audio route moves right after a start: only a real press counts
+      if (on) keepAlive.at = performance.now();
+      ms.setActionHandler('pause', () => { if (!document.hidden && performance.now() - (keepAlive.at || 0) < 2500) { revive('pause sent at start'); return; } any()(false); });
       try { ms.setActionHandler('stop', () => { any()(false); }); } catch (e) { /* not on every browser */ }
     } catch (e) { /* no media session */ }
   }
@@ -2935,7 +2965,7 @@ html.night {
     const o = SF[name] = { state: 'loading', data: {}, bufs: new Map(), pend: new Map() };
     o.promise = new Promise(res => {
       const s = document.createElement('script'); s.src = sfUrl(name); s.async = true;
-      const fail = why => { o.state = 'fail'; o.why = why; res(false); };
+      const fail = why => { o.state = 'fail'; o.why = why; if (SF[name] === o) delete SF[name]; s.remove(); res(false); };  // the next play tries again
       const timer = setTimeout(() => fail('timeout'), 30000);
       s.onload = () => {
         clearTimeout(timer);
@@ -2983,7 +3013,7 @@ html.night {
     audio();
     const b64 = o.data[k].split(',')[1], bin = atob(b64), arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    const p = new Promise(res => AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); o.bufs.set(k, b); res(b); }, () => res(null)));
+    const p = new Promise(res => AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); o.bufs.set(k, b); o.pend.delete(k); res(b); }, () => { o.pend.delete(k); res(null); }));
     o.pend.set(k, p); return p;
   }
   // make sure the notes are decoded before a groove starts
@@ -4801,27 +4831,33 @@ html.night {
   // recorded one-shots: darbuka and frame drum (VCSL) and the drum kit (Karoryfer Big Rusty Drums), all CC0;
   // the synth voices stay as the fallback until they load
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
+  const HIT_FILES = [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP']];
   function loadHits() {
-    if (HITS.state !== 'idle') return; HITS.state = 'loading';
-    let left = 5;
-    [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP']].forEach(([src, key]) => {
-      const s = document.createElement('script'); s.src = src; s.async = true;
-      const done = () => { Object.assign(HITS.data, window[key] || {}); if (--left === 0) { HITS.state = 'ready'; decodeHits(); } };
-      s.onload = done; s.onerror = done;
-      document.head.appendChild(s);
-    });
+    if (HITS.promise) return HITS.promise;
+    return (HITS.promise = Promise.all(HIT_FILES.map(([src, key]) => window[key] ? true : new Promise(res => {
+      const sc = document.createElement('script'); sc.src = src; sc.async = true;
+      sc.onload = () => { Object.assign(HITS.data, window[key] || {}); res(true); }; sc.onerror = () => { sc.remove(); res(false); };
+      document.head.appendChild(sc);
+    }))).then(r => { if (r.every(Boolean)) HITS.state = 'ready'; else HITS.promise = null; return r.every(Boolean); }));  // a file that did not arrive is asked for again
   }
-  function decodeHits() {
-    if (!AC || !Object.keys(HITS.data).length) return Promise.resolve();
-    return Promise.all(Object.keys(HITS.data).map(k => {
-      if (HITS.bufs[k] || HITS.pend[k]) return HITS.pend[k];
+  // the sounds a groove needs. Decoding every drum and every loop slice of every style before the first note kept a slow phone silent for seconds
+  function hitsFor(s) {
+    const n = []; if (s.kit) s.kit.forEach(([v]) => ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)));
+    if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
+    if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
+    return [...new Set(n)];
+  }
+  function decodeHits(names) {
+    if (!AC) return Promise.resolve();
+    return Promise.all(names.filter(k => HITS.data[k]).map(k => {
+      if (HITS.bufs[k]) return true; if (HITS.pend[k]) return HITS.pend[k];
       const bin = atob(HITS.data[k].split(',')[1]), arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return (HITS.pend[k] = new Promise(res => AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); if (k.startsWith('yl-')) ylPrep(k, b); HITS.bufs[k] = b; res(); }, () => res())));
+      return (HITS.pend[k] = new Promise(res => { const end = () => { delete HITS.pend[k]; res(); }; AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); if (k.startsWith('yl-')) ylPrep(k, b); HITS.bufs[k] = b; end(); }, end); }));
     }));
   }
   function playHit(name, t, v, d, rate) {
-    const b = HITS.bufs[name]; if (!b) { decodeHits(); return false; }
+    const b = HITS.bufs[name]; if (!b) { decodeHits([name]); return false; }
     const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; g.gain.value = v; if (rate) src.playbackRate.value = rate;
     src.connect(g); g.connect(d); src.start(t, b.lead || 0); return true;
   }
@@ -4900,7 +4936,7 @@ html.night {
   function ylPrep(name, b) { b.lead = 0; b.end = ylEnd(name, b) / b.sampleRate; b.ext = ringOn(b, Math.round(b.end * b.sampleRate)); }
   // one stroke of a recorded groove, rung out or stopped so that it lasts until the next stroke, gap seconds later
   function playSlice(name, t, v, d, gap) {
-    const b0 = HITS.bufs[name]; if (!b0) { decodeHits(); return; }
+    const b0 = HITS.bufs[name]; if (!b0) { decodeHits([name]); return; }
     const end0 = b0.end || b0.duration, b = b0.ext && gap > end0 + 0.005 ? b0.ext : b0, len = b === b0 ? end0 : b.duration;
     const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; src.connect(g); g.connect(d);
     // a stroke that ends before the gap without a ring of its own gets a soft 30 ms fade instead of a cut
@@ -6286,10 +6322,26 @@ html.night {
     }
     return { bass, comp, comp2, pad, riff };
   }
+  const styleSF = s => [s.bass === 'none' ? '' : s.bassSf].concat([s.comp, s.comp2, s.pad, s.riff].map(c => !c ? '' : c.amp && SET.rockGtr === 'amp' ? 'eguitar_di' : c.sf)).filter(n => n && !isSyn(n));
+  // decoded sound is big (about 0.2 MB a second): styles left behind give theirs back, so trying many styles cannot fill the phone's memory
+  const jamSF = [];
+  function trimSF(s) {
+    const now = styleSF(s), keep = new Set(now.concat(Object.values(SF_NAME)));
+    now.forEach(n => { const i = jamSF.indexOf(n); if (i >= 0) jamSF.splice(i, 1); jamSF.push(n); });
+    const size = n => { let b = 0; if (SF[n]) SF[n].bufs.forEach(x => { b += x.length * x.numberOfChannels * 4; }); return b; };
+    let sum = jamSF.reduce((a, n) => a + size(n), 0);
+    for (const n of jamSF.slice()) { if (sum < 60e6) break; if (keep.has(n)) continue; sum -= size(n); if (SF[n]) SF[n].bufs.clear(); jamSF.splice(jamSF.indexOf(n), 1); }
+  }
+  // the files of the style on screen are fetched before Play is pressed, and decoded too once the engine exists
+  function warmStyle() {
+    const s = styleOf(); loadHits(); if (s.fam === 'west') styleSF(s).forEach(n => loadSF(n));
+    clearTimeout(J.warm); J.warm = setTimeout(() => { if (AC && !J.playing && !micOpen()) prepareStyle().catch(() => {}); }, 400);
+  }
   async function prepareStyle() {
-    const s = styleOf(); loadHits(); await decodeHits(); if (s.fam !== 'west') return true;
+    const s = styleOf(); trimSF(s); const drums = loadHits().then(() => decodeHits(hitsFor(s))); if (s.fam !== 'west') { await drums; return true; }
     const n = neededNotes(s);
     const r = await Promise.all([s.bass === 'none' ? true : prepare(s.bassSf, n.bass, true), s.comp.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.comp) : prepare(s.comp.sf, n.comp, true)].concat(s.pad ? [prepare(s.pad.sf, n.pad, true)] : []).concat(s.comp2 ? [prepare(s.comp2.sf, n.comp2, true)] : []).concat(s.riff ? [s.riff.amp && SET.rockGtr === 'amp' ? prepare('eguitar_di', n.riff) : prepare(s.riff.sf, n.riff, true)] : []));
+    await drums;
     return r.every(Boolean);
   }
   function stepTime(s) { return 60 / J.bpm / (s.spb || 2); }
@@ -6628,8 +6680,9 @@ html.night {
     if (id === 'acappella') { if (J.bassBeforeAca == null) J.bassBeforeAca = J.vol.bass; setBassVol(0.5); }
     else if (J.bassBeforeAca != null) { setBassVol(J.bassBeforeAca); J.bassBeforeAca = null; }
     renderTitle(); renderSteps(); renderControls(); renderScales(); paintJamNeck(null); updateTempo();
-    if (J.playing) restart();
+    if (J.playing) restart(); else if (!$('view-jam').hidden) warmStyle();
   };
+  window.addEventListener('hashchange', () => { if (!$('view-jam').hidden && !J.playing) warmStyle(); });
   async function restart() {
     J.step = 0; J.bar = 0; J.queue = []; J.shown.step = -1; J.shown.chordKey = '';
     clearTimeout(J.timer);
@@ -6642,6 +6695,9 @@ html.night {
     const ok = await Promise.race([prepareStyle().catch(() => false), new Promise(r => setTimeout(() => r(false), 6000))]);
     if (!J.playing || gen !== J.gen) return;
     clearTimeout(J.timer); wake();
+    // after the tuner the phone needs a moment to give the sound back: count in only when the engine really runs
+    if (!await running()) revive('not running at start');
+    if (!J.playing || gen !== J.gen) return;
     jamStatus.textContent = (ok ? T('מתנגן.') : T('מתנגן (חלק מהצלילים מסונתזים).')) + (J.said || ''); J.said = '';
     startDrone(J.droneType, rootPc(), busses().drone);
     if (drone) drone.next = AC.currentTime + 0.05;
@@ -7616,9 +7672,10 @@ html.night {
   function tlog(m) { TU.log.push((performance.now() / 1000).toFixed(2) + ' ' + m); if (TU.log.length > 120) TU.log.shift(); }
   function tunerReport() {
     const M = TU.mic, st = M && M.track && M.track.getSettings ? M.track.getSettings() : {};
-    return ['Klivox tuner report v93' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
+    return ['Klivox tuner report v94' + (NM ? ' native' : ''), new Date().toISOString(), navigator.userAgent, (standalone() ? 'app' : 'site') + ' · session ' + (AS ? AS.type : '-'),
       AC ? 'sound out: ' + AC.state + ' ' + AC.sampleRate + 'Hz · base ' + Math.round((AC.baseLatency || 0) * 1000) + 'ms · output ' + Math.round((AC.outputLatency || 0) * 1000) + 'ms' : 'sound out: not started',
       M ? 'now: ctx ' + M.ac.state + ' ' + M.ac.sampleRate + 'Hz · mic ' + (M.track ? M.track.readyState + (M.track.muted ? ' muted' : '') : 'none') + ' ' + (st.sampleRate || '?') + 'Hz · rms ' + (TU.rms || 0).toFixed(4) + ' · restarts ' + (TU.restarts || 0) : 'now: not listening',
+      'sound revived: ' + revival.n + (revival.log.length ? ' · ' + revival.log.slice(-6).join(' | ') : ''),
       '---'].concat(TU.log).join('\n');
   }
   $('tu-report').addEventListener('click', async () => {
@@ -7674,7 +7731,8 @@ html.night {
       if (!open) return; open = false;
       subs.forEach(h => { try { const p = h.remove(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone */ } });
       if (keep || turn !== nmTurn) return;
-      nmLive = 0; NM.stop().catch(() => {}); setSession(idleSession());
+      nmLive = 0; const back = () => { if (nmLive) return; setSession(idleSession()); if (AC && keepAlive.size && AC.state !== 'running') revive('microphone closed'); };
+      NM.stop().then(back, back); setSession(idleSession());
     };
     // the web view's own sounds share the phone's audio session: they must not switch it to playback while we listen
     nmLive = 1; if (silentLoop) silentLoop.pause(); setSession('play-and-record');
