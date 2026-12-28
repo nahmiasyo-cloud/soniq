@@ -1952,6 +1952,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 .jam-share { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); margin-block: var(--s3); } .jam-share .btn-quiet { min-height: 48px; }
 #view-jam:not([hidden]) { gap: var(--s4); } #view-jam > .row, #view-jam .jam-top, #view-jam .jclick, #view-jam > .jam-groove, #view-jam > #jam-inst-field, #view-jam > #jam-more, #view-jam > .jam-share { margin-block: 0; }
 #view-jam > #jam-inst-field:empty { display: none; }
+@media (max-width: 350px) { body[data-view="jam"] .bar .bar-center .play-round { width: 60px; height: 60px; } body[data-view="jam"] .bar .tempo output { padding: 0; min-width: 0; width: 32px; } }
 @media (prefers-reduced-motion: reduce) { #view-jam .jclick .tap-btn.tapped { animation: none; } }
 @media (forced-colors: active) { #jam-variants button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; } }
 /* night mode: the same Klivox, quieter. Black ground, softer cream, calmer purple and orange. Every text pair stays above 4.5:1 */
