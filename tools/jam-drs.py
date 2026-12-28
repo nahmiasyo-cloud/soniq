@@ -37,7 +37,10 @@ if __name__=='__main__':
    o.append((cut(x),cut(y)))
   return o
  EQX=(('pk',2600,3,.8),('pk',5000,5,.7),('hs',8000,5))
- X={'snareX':opened((36,37,38,39),.8,90,1.4,EQX),'snareXS':opened((8,9,10,11),.45,110,1.0,EQX)}
+ # L = the same idea at half strength, for bands that are full but not packed (blues, gospel)
+ EQL=(('pk',2600,1.5,.8),('pk',5000,3,.7),('hs',8000,2.5))
+ X={'snareX':opened((36,37,38,39),.8,90,1.4,EQX),'snareXS':opened((8,9,10,11),.45,110,1.0,EQX),
+  'snareL':opened((36,37,38,39),.8,90,.6,EQL),'snareLS':opened((8,9,10,11),.45,110,.45,EQL)}
  old={**dec('drum-kit-mp3.js'),**dec('klivox-kit-mp3.js'),**dec('drum_takes-mp3.js')}
  r=lambda x,L=.12:np.sqrt((x[onset(x):][:int(L*SR)]**2).mean())
  ref={'kick':'kick~1','snare':'yk-snare','hatC':'yk-hatC','hatO':'yk-hatO','ride':'yk-ride','bell':'yk-bell','tom':'yk-tom','cross':'kit-cross'}; alt={'kick':'jkick~1','snare':'kit-snare~1','hatC':'kit-hatC~1','hatO':'kit-hatO~1','ride':'kit-ride'}
@@ -45,7 +48,7 @@ if __name__=='__main__':
  for n,ts in X.items(): S[n]=[x/r(y) for x,y in ts]
  for n,ts in S.items():
      b=n[:-1] if n.endswith('S') else n; b='snare' if b.startswith('snare') else b; T=r(old[ref[b]])
-     for i,x in enumerate(ts): x=x*T/(1 if n.startswith('snareX') else r(x)); p=abs(x).max(); x=x if p<.9 else np.tanh(x/.9)*.9; it.append((f'd-{n}~{i+1}',x))
+     for i,x in enumerate(ts): x=x*T/(1 if n[:6] in ('snareX','snareL') else r(x)); p=abs(x).max(); x=x if p<.9 else np.tanh(x/.9)*.9; it.append((f'd-{n}~{i+1}',x))
      show(n,it[-1][1])
  print('level in the styles that used the other kit:',{k:round(float(r(old[v])/r(old[ref[k]])),2) for k,v in alt.items()})
  write('drums_drs',it,'DRSKit by DrumGizmo (drumgizmo.org), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; mixed to mono, equalized, trimmed and levelled for Klivox','96k')
