@@ -33,3 +33,4 @@ Object.assign(window.SONIQ_DICT, {"מומלץ עם אוזניות. הקול לא
 Object.assign(window.SONIQ_DICT, {"הקול שלי": "Mi voz", "בחרו סוג קול": "Elige un tipo de voz", "השמעת הצליל": "Oír la nota", "התחלת האזנה": "Empezar a escuchar", "תרגיל {0} מתוך {1}": "Ejercicio {0} de {1}"});
 Object.assign(window.SONIQ_DICT, {"שירה בחזרה": "Repetir", "סבב {0} מתוך 10": "Ronda {0} de 10"});
 Object.assign(window.SONIQ_DICT, {"טווח משלי": "Mi propio registro", "מצליל": "Desde", "עד צליל": "Hasta", "צריך לפחות 8 חצאי טונים בין הצלילים.": "Hacen falta al menos 8 semitonos entre las notas.", "הטווח נשמר: {0}.": "Registro guardado: {0}."});
+Object.assign(window.SONIQ_DICT, {"המטרונום נעצר.": "Metrónomo detenido.", "האלתור נעצר.": "Jam detenida."});

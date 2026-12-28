@@ -42,6 +42,17 @@ for g in groups:
     ga = g["attributes"]; n = req("GET", f"/v1/betaGroups/{g['id']}/builds?limit=50")
     nb = [x["attributes"]["version"] for x in n["data"]] if n else "?"
     print(f"  {ga['name']} internal={ga['isInternalGroup']} link={ga.get('publicLink')} linkOn={ga.get('publicLinkEnabled')} builds={nb}")
+# how many testers, by state. Counts only: the run log can be read by others, so no names or addresses
+from collections import Counter
+print("\nTesters:")
+for g in groups:
+    c, path = Counter(), f"/v1/betaTesters?filter[betaGroups]={g['id']}&limit=200"
+    while path:
+        d = req("GET", path)
+        if not d: break
+        c.update((x["attributes"].get("state") or x["attributes"].get("inviteType") or "?") for x in d["data"])
+        nx = d.get("links", {}).get("next"); path = nx.replace(API, "") if nx else None
+    print(f"  {g['attributes']['name']}: {sum(c.values())} {dict(c)}")
 if ACTION != "ship":
     sys.exit(0)
 stu = next((g for g in groups if g["attributes"]["name"] == "Students"), None)
