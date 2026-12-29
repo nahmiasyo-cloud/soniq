@@ -46,19 +46,21 @@
 /* favourites: a heart beside what is on screen, and the saved ones first in the window that already opens for choosing */
 .fav-btn { margin-block: -2px; display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--accent-soft); cursor: pointer; touch-action: manipulation; }
 .fav-btn svg { width: 26px; height: 26px; fill: none; }
-.fav-btn:hover { background: var(--hover); }
+@media (hover: hover) and (pointer: fine) { .fav-btn[aria-pressed="false"]:hover { color: var(--text); } }
 .fav-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .fav-btn[aria-pressed="true"] { color: var(--fav); } .fav-btn[aria-pressed="true"] svg { fill: currentColor; }
 .jam-hero-box { position: relative; height: 100%; }
+.head-picks .fav-btn { margin-inline: -10px; } .head-picks .fav-btn + * { margin-inline-start: auto; }  /* sits with the name it saves; the finger area stays 48px */
+#view-map .head-picks .view-title:has(+ .fav-btn) { flex: 0 1 auto; }
 .jam-hero-box .fav-btn { margin: 0; position: absolute; z-index: 2; top: 6px; inset-inline-end: 6px; background: rgba(11, 7, 17, .78); color: #FFF6E8; }
 .jam-hero-box .fav-btn[aria-pressed="true"] { color: #FF6B9D; }
-.fav-list { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: thin; padding: 3px 3px 6px; min-width: 0; }
+.fav-list { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; margin-inline: -3px; padding: 3px; min-width: 0; }
 .fav-chip { flex: none; display: inline-flex; align-items: center; gap: var(--s2); min-height: 48px; max-width: 260px; padding: 4px var(--s3); border: 1px solid var(--border); border-radius: var(--r2); background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .fav-chip svg { flex: none; width: 16px; height: 16px; color: var(--fav); fill: currentColor; }
 .fav-chip b { display: block; font-size: var(--fs-s); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fav-chip > span { min-width: 0; }
 .fav-chip small { display: block; font-size: var(--fs-xs); color: var(--muted); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fav-chip:hover { background: var(--hover); } .fav-chip[aria-current="true"] { border-color: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-soft); }
-.fav-msg { position: fixed; z-index: 95; inset-inline: 16px; bottom: calc(168px + env(safe-area-inset-bottom)); width: fit-content; max-width: 420px; margin: 0 auto; padding: 12px 18px; border-radius: 16px; background: var(--text); color: #1A1120; font-weight: 600; font-size: var(--fs-s); text-align: center; pointer-events: none; }
+.fav-msg { position: fixed; z-index: 95; inset-inline: 16px; bottom: calc(168px + env(safe-area-inset-bottom)); width: fit-content; max-width: 420px; margin: 0 auto; padding: 12px 18px; border-radius: 16px; background: var(--text); color: var(--brand-ink); font-weight: 600; font-size: var(--fs-s); text-align: center; pointer-events: none; }
 body[data-view="map"] .fav-msg { bottom: calc(88px + env(safe-area-inset-bottom)); }
 .fav-msg:empty { display: block; padding: 0; background: none; }
 @media (prefers-reduced-motion: no-preference) { .fav-btn.beat svg { animation: fav-beat .38s var(--ease); } @keyframes fav-beat { 40% { transform: scale(1.35); } } }
@@ -1998,7 +2000,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 html.night {
   --bg: #000000; --surface: #100D12; --surface-2: #19151C; --hover: #231D27; --border: #3A3340;
   --text: #DDD2C2; --muted: #A89DB0; --accent: #8E74CF; --accent-hover: #A189DC; --accent-soft: #B6A3DE; --on-accent: #08050D;
-  --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --focus: #DDB05A;
+  --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --fav: #DE7595; --focus: #DDB05A;
 }
 .night body, .night .main, .night main { background: #000; }
 .night .steps.chart .step { background: linear-gradient(#2B262E, #211C24); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
@@ -3521,7 +3523,8 @@ html.night {
 
   const mapFav = favourites('map', {
     now: () => ({ r: S.root, cat: S.cat, i: S.item }), same: ['r', 'cat', 'i'],
-    label: q => { const d = ROOTS.includes(q.r) && LIB[q.cat] && LIB[q.cat].find(x => x.id === q.i); return d ? [en(q.cat === 'chord' ? disp(bestRoot(q.r, d)) + d.sym : disp(bestRoot(q.r, d)), 'sym') + ' ' + d.he, CAT_HE[q.cat]] : null; },
+    label: q => { const d = ROOTS.includes(q.r) && LIB[q.cat] && LIB[q.cat].find(x => x.id === q.i); if (!d) return null; const n = disp(bestRoot(q.r, d));
+      return q.cat === 'chord' && d.sym ? [en(n + d.sym, 'sym'), d.he.replace(/<[^>]*>/g, '')] : [en(n, 'sym') + ' ' + d.he, CAT_HE[q.cat]]; },
     apply: q => {
       if (locked(q.cat, q.i)) { showPro(); return; }
       S.root = q.r; S.cat = q.cat; S.item = q.i; $('cats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.cat)));
