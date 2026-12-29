@@ -43,6 +43,29 @@
   #view-map .map-notes #play-chord { margin-inline-start: auto; }
 }
 
+/* favourites: a heart beside what is on screen, and the saved ones first in the window that already opens for choosing */
+.fav-btn { margin-block: -2px; display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--accent-soft); cursor: pointer; touch-action: manipulation; }
+.fav-btn svg { width: 26px; height: 26px; fill: none; }
+@media (hover: hover) and (pointer: fine) { .fav-btn[aria-pressed="false"]:hover { color: var(--text); } }
+.fav-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.fav-btn[aria-pressed="true"] { color: var(--fav); } .fav-btn[aria-pressed="true"] svg { fill: currentColor; }
+.jam-hero-box { position: relative; height: 100%; }
+.head-picks .fav-btn { margin-inline: -10px; } .head-picks .fav-btn + * { margin-inline-start: auto; }  /* sits with the name it saves; the finger area stays 48px */
+#view-map .head-picks .view-title:has(+ .fav-btn) { flex: 0 1 auto; }
+.jam-hero-box .fav-btn { margin: 0; position: absolute; z-index: 2; top: 6px; inset-inline-end: 6px; background: rgba(11, 7, 17, .78); color: #FFF6E8; }
+.jam-hero-box .fav-btn[aria-pressed="true"] { color: #FF6B9D; }
+.fav-list { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; margin-inline: -3px; padding: 3px; min-width: 0; }
+.fav-chip { flex: none; display: inline-flex; align-items: center; gap: var(--s2); min-height: 48px; max-width: 260px; padding: 4px var(--s3); border: 1px solid var(--border); border-radius: var(--r2); background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.fav-chip svg { flex: none; width: 16px; height: 16px; color: var(--fav); fill: currentColor; }
+.fav-chip b { display: block; font-size: var(--fs-s); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fav-chip > span { min-width: 0; }
+.fav-chip small { display: block; font-size: var(--fs-xs); color: var(--muted); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-chip:hover { background: var(--hover); } .fav-chip[aria-current="true"] { border-color: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.fav-msg { position: fixed; z-index: 95; inset-inline: 16px; bottom: calc(168px + env(safe-area-inset-bottom)); width: fit-content; max-width: 420px; margin: 0 auto; padding: 12px 18px; border-radius: 16px; background: var(--text); color: var(--brand-ink); font-weight: 600; font-size: var(--fs-s); text-align: center; pointer-events: none; }
+body[data-view="map"] .fav-msg { bottom: calc(88px + env(safe-area-inset-bottom)); }
+.fav-msg:empty { display: block; padding: 0; background: none; }
+@media (prefers-reduced-motion: no-preference) { .fav-btn.beat svg { animation: fav-beat .38s var(--ease); } @keyframes fav-beat { 40% { transform: scale(1.35); } } }
+@media (forced-colors: active) { .fav-btn[aria-pressed="true"] svg { fill: Highlight; } .fav-chip[aria-current="true"] { border-color: Highlight; } }
+
 /* v82: tuner redesign: Listen right under the gauge, compact head */
 .tuner-stage > .tuner-listen { margin: 0; }
 @media (min-width: 760px) { .tuner-stage > .tuner-listen { grid-column: 1 / -1; order: 3; } }
@@ -127,6 +150,7 @@
   --muted: #B3A6BD;
   --accent: #9B6CFF;
   --accent-hover: #B08AFF;
+  --fav: #FF6B9D;
   --accent-soft: #C4A8FF;    /* accent as text or icon on dark surfaces */
   --on-accent: #0E0718;
   --action: #F07A1F;         /* the one main action on a screen */
@@ -1976,7 +2000,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 html.night {
   --bg: #000000; --surface: #100D12; --surface-2: #19151C; --hover: #231D27; --border: #3A3340;
   --text: #DDD2C2; --muted: #A89DB0; --accent: #8E74CF; --accent-hover: #A189DC; --accent-soft: #B6A3DE; --on-accent: #08050D;
-  --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --focus: #DDB05A;
+  --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --fav: #DE7595; --focus: #DDB05A;
 }
 .night body, .night .main, .night main { background: #000; }
 .night .steps.chart .step { background: linear-gradient(#2B262E, #211C24); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
@@ -2041,12 +2065,14 @@ html.night {
     </aside>
 
     <main id="main" class="content" tabindex="-1">
+      <p class="fav-msg" id="fav-msg" role="status"></p>
       <section class="view" id="view-map" aria-labelledby="r-title">
         <div class="deco-layer deco-map" aria-hidden="true"></div>
         <div class="view-head">
           <div>
             <p class="eyebrow" id="r-eyebrow"></p>
             <div class="toolbar head-picks"><h2 class="view-title" id="r-title"></h2>
+              <button type="button" class="fav-btn" id="map-fav" aria-pressed="false" aria-label="שמירה למועדפים"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3l-1.3-1.2C5.9 14.8 3 12.1 3 8.8 3 6.1 5.1 4 7.8 4c1.6 0 3.1.7 4.2 1.9C13.1 4.7 14.6 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.3-2.9 6-7.7 10.3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
               <div class="pop-wrap">
                 <span class="seg-label" id="l-roots">טוניקה</span>
                 <button type="button" class="pick-btn" id="roots-btn" aria-expanded="false" aria-controls="roots-pop" aria-labelledby="l-roots roots-val"><span id="roots-val"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2059,6 +2085,7 @@ html.night {
                   <div class="seg lib-tabs" id="cats" role="group" aria-label="מה מציגים"></div>
                   <label class="sr-only" for="item-q">חיפוש בספרייה</label>
                   <input type="search" id="item-q" class="lib-search" autocomplete="off" spellcheck="false">
+                  <div class="fav-list" id="map-favs" role="group" aria-label="המועדפים שלי" hidden></div>
                   <div class="lib" id="item-lib"></div>
                   <p class="lib-empty" id="item-empty" role="status"></p>
                 </div>
@@ -2285,11 +2312,12 @@ html.night {
         <h2 class="sr-only" id="jam-title"></h2>
         <div class="jam-top">
           <div class="pop-wrap jam-hero-wrap">
-            <button type="button" class="jam-hero" id="jstyle-btn" aria-expanded="false" aria-controls="jstyle-pop" aria-labelledby="l-jstyle jstyle-val"><img class="jam-art" id="jam-art" alt="" width="360" height="150" decoding="async" hidden><span class="jam-hero-t"><span class="seg-label" id="l-jstyle">סגנון</span><strong id="jstyle-val"></strong></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="jam-hero-box"><button type="button" class="fav-btn" id="jam-fav" aria-pressed="false" aria-label="שמירה למועדפים"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3l-1.3-1.2C5.9 14.8 3 12.1 3 8.8 3 6.1 5.1 4 7.8 4c1.6 0 3.1.7 4.2 1.9C13.1 4.7 14.6 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.3-2.9 6-7.7 10.3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button type="button" class="jam-hero" id="jstyle-btn" aria-expanded="false" aria-controls="jstyle-pop" aria-labelledby="l-jstyle jstyle-val"><img class="jam-art" id="jam-art" alt="" width="360" height="150" decoding="async" hidden><span class="jam-hero-t"><span class="seg-label" id="l-jstyle">סגנון</span><strong id="jstyle-val"></strong></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
             <div class="pop pop-wide pop-styles" id="jstyle-pop" hidden>
               <label class="sr-only" for="jstyle-q">חיפוש סגנון</label>
               <input type="search" id="jstyle-q" class="lib-search" autocomplete="off" spellcheck="false" aria-describedby="jstyle-count">
               <p class="lib-empty" id="jstyle-count" role="status"></p>
+              <div class="fav-list" id="jam-favs" role="group" aria-label="המועדפים שלי" hidden></div>
               <div class="seg" id="jam-fam" role="group" aria-label="סוג סגנון"></div>
               <div class="style-list" id="jam-west"></div>
               <div class="style-list" id="jam-world" hidden></div>
@@ -2529,6 +2557,8 @@ html.night {
   Object.assign(EN, {"גימור":"Finish","אדום נוצץ":"Red sparkle","צדפה שחורה":"Black oyster","שמפניה מנצנצת":"Champagne sparkle","פנינה לבנה":"White pearl","כיוון, קצב ונגינה":"Tune, time & play","מרכז חזק, קצה רך. קצה הסנר: רים-שוט. מרכז הרייד: פעמון.":"Centre is loud, edge is soft. Snare edge: rimshot. Ride centre: bell.","במקלדת: חיצים זזים בין הצעדים, Enter מדליק.":"Keyboard: arrows move between steps, Enter switches one on.","בחרו פד והקליטו עליו צליל של עד 3 שניות.":"Choose a pad and record a sound of up to 3 seconds onto it.","סיקוונסר":"Sequencer","צליל משלי":"My sound","כלי עבודה":"Tools","בחרו סולם ונגנו את האקורדים שלו. החליקו על המיתרים לפריטה.":"Choose a key and play its chords: tap a chord to strum it, or swipe across the strings to strum the chosen chord. The numerals are the degrees in the key.","חשמלית":"Electric","סוג הסולם":"Key type","האקורדים בסולם":"Chords in the key","מיתרים לפריטה":"Strings to strum","במקלדת: מקשים 1 עד 7 פורטים את האקורדים, ובמיתר שבפוקוס Enter פורט אותו לבד.":"Keyboard: keys 1 to 7 strum the chords; on a focused string, Enter plucks it alone.","אקורד {0}, דרגה {1}":"Chord {0}, degree {1}","מיתר {0}":"String {0}","סולם {0} {1}":"Key: {0} {1}","הגיטרה מוכנה. נגנו!":"The guitar is ready. Play!","קלידים":"Keys","החזיקו קליד לצליל ארוך, גררו לגליסנדו.":"Play the keys with your fingers, chords too. Hold a key to sustain it, and drag along the keyboard for a glissando. For comfortable playing, go full screen.","פסנתר חשמלי":"Electric piano","אורגן":"Organ","ויברפון":"Vibraphone","מקלדת לנגינה":"Playable keyboard","אוקטבה למטה":"Octave down","אוקטבה למעלה":"Octave up","במקלדת: חצים לבחירת קליד, Enter או רווח לנגינה.":"Keyboard: arrows choose a key, Enter or Space plays.","האוקטבה הנמוכה: {0}":"Lowest octave: {0}","הקלידים מוכנים. נגנו!":"The keys are ready. Play!","טיונר, מטרונום, תופים, ביטים וכלים":"Tuner, metronome, drums, beats & instruments","כלים":"Instruments","בס":"Bass","נגיעה מנגנת, גרירה לאורך מיתר מחליקה.":"Play a real bass neck: touch a string at a fret to play the note, and drag along the string to slide to the next one. For comfortable playing, go full screen.","צוואר בס לנגינה":"Playable bass neck","שמות התווים":"Note names","השתקה בהרמת האצבע":"Mute when lifting","במקלדת: חצים לבחירת מיתר וסריג, Enter או רווח לנגינה.":"Keyboard: arrows choose string and fret, Enter or Space plays.","שמות התווים מוצגים.":"Note names shown.","שמות התווים מוסתרים.":"Note names hidden.","התו ממשיך להישמע עד התו הבא על אותו מיתר.":"Each note rings until the next note on the same string.","הרמת האצבע משתיקה את התו, כמו בבס אמיתי.":"Lifting your finger mutes the note, like on a real bass.","הבס מוכן. נגנו!":"The bass is ready. Play!","שכבות בלופ: {0}":"Layers in the loop: {0}","הטמפו נעול כל עוד יש לופ. כדי לשנות טמפו, נקו את הלופ.":"The tempo is locked while there is a loop. To change it, clear the loop.","לופר":"Looper","מומלץ עם אוזניות, כדי שהביט לא ייכנס להקלטה.":"Best with headphones, so the beat stays out of the recording.","אורך הלופ":"Loop length","תיבה אחת":"1 bar","2 תיבות":"2 bars","4 תיבות":"4 bars","הקלט לופ":"Record loop","המיקרופון פתוח":"Microphone open","בטל שכבה אחרונה":"Undo last layer","נקה לופ":"Clear loop","סנכרון ההקלטה עם הביט":"Line up the recording with the beat","אם ההקלטה לא יושבת על הביט, כיילו פעם אחת: בלי אוזניות, בחדר שקט ובעוצמה בינונית. נשמעות 8 נקישות והמכשיר מודד את ההשהיה שלו.":"If your recording does not sit on the beat, calibrate once: no headphones, a quiet room, medium volume. You will hear 8 clicks while the device measures its own delay.","כיול אוטומטי":"Calibrate automatically","כיוון ידני: להזיז את ההקלטות ביחס לביט":"By hand: move the recordings against the beat","מוקדם יותר":"Earlier","מאוחר יותר":"Later","איפוס":"Reset","המיקרופון נותק. ההקלטה בוטלה.":"The microphone was disconnected. Recording cancelled.","ההקלטה נכשלה: לא הגיע צליל מהמיקרופון.":"Recording failed: no sound came from the microphone.","מקליט.":"Recording.","מקליט שכבה {0}.":"Recording layer {0}.","לא נקלט צליל. השכבה לא נוספה.":"No sound was picked up. The layer was not added.","מנגן לופ. שכבות: {0}":"Playing the loop. Layers: {0}","ההקלטה בוטלה.":"Recording cancelled.","יש כבר {0} שכבות, וזה המקסימום. בטלו שכבה כדי להוסיף חדשה.":"There are already {0} layers, which is the most. Undo a layer to add a new one.","ספירה של תיבה אחת, ואז מקליטים. הטמפו נעול עד שמנקים את הלופ.":"One bar of count-in, then recording. The tempo is locked until you clear the loop.","השכבה תוקלט מתחילת הלופ.":"The layer will record from the start of the loop.","הכיול בוטל.":"Calibration cancelled.","אין שכבה לבטל.":"No layer to undo.","השכבה בוטלה. הלופ ריק.":"Layer removed. The loop is empty.","השכבה האחרונה בוטלה. שכבות: {0}":"Last layer removed. Layers: {0}","הלופ שוחזר. שכבות: {0}":"Loop restored. Layers: {0}","אין לופ לנקות.":"No loop to clear.","הלופ נוקה. לחיצה נוספת משחזרת אותו.":"Loop cleared. Press again to bring it back.","אורך הלופ נקבע בהקלטה הראשונה. כדי לשנות אותו, נקו את הלופ.":"The loop length is set by the first recording. To change it, clear the loop.","אפשר לכוון אחרי שההקלטה מסתיימת.":"You can adjust this once the recording is finished.","כיוון ידני":"By hand","מכייל. שקט בבקשה: נשמעות 8 נקישות.":"Calibrating. Quiet please: you will hear 8 clicks.","הכיול הצליח. ההשהיה שנמדדה: {0} ms.":"Calibration done. Measured delay: {0} ms.","הכיול לא הצליח. הוציאו אוזניות, הגבירו את העוצמה ונסו שוב בחדר שקט.":"Calibration did not work. Unplug headphones, turn the volume up and try again in a quiet room.","פותח את המיקרופון…":"Opening the microphone…","מכייל… שקט בבקשה.":"Calibrating… quiet please.","ממתין לתחילת התיבה…":"Waiting for the bar to start…","ספירה: {0}":"Count-in: {0}","מקליט… תיבה {0} מתוך {1}":"Recording… bar {0} of {1}","ממתין לתחילת הלופ…":"Waiting for the loop to start…","תיבה {0} מתוך {1}":"bar {0} of {1}","מקליט שכבה {0}…":"Recording layer {0}…","הלופ עצור. שכבות: {0}":"Loop stopped. Layers: {0}","הלופ ריק.":"The loop is empty.","בטל כיול":"Cancel calibration","בטל הקלטה":"Cancel recording","הוסף שכבה":"Add layer","נגן לופ":"Play loop","שחזר לופ":"Restore loop","המכשיר כויל. אפשר לכייל שוב אחרי החלפת אוזניות או רמקול.":"This device is calibrated. Calibrate again after changing headphones or speaker.","עוד לא כויל: ההשהיה מוערכת לפי מה שהדפדפן מדווח.":"Not calibrated yet: the delay is estimated from what the browser reports.","הסנכרון אופס.":"Timing reset."});
   /* practice stages, scale positions, about */
   Object.assign(EN, {"טבעיים · סריגים 0 עד 5": "Naturals · frets 0 to 5", "טבעיים · כל הצוואר": "Naturals · whole neck", "הקלידים הלבנים": "White keys", "כל 12 הצלילים": "All 12 notes", "טבעיים · על מיתר מסוים": "Naturals · on one string", "כל 12 · על מיתר מסוים": "All 12 · on one string", "טבעיים · שני המיתרים הנמוכים, סריגים 0 עד 5": "Naturals · two lowest strings, frets 0 to 5", "ועוד m3 ו-M2": "Plus m3 and M2", "ועוד m2, m6, M6 ו-m7": "Plus m2, m6, M6 and m7", "כל 12 המרווחים": "All 12 intervals", "ועוד P4 ו-m3": "Plus P4 and m3", "ועוד M2 ו-M6": "Plus M2 and M6", "מז'ור או מינור": "Major or minor", "ועוד מוקטן ומוגדל": "Plus diminished and augmented", "כל המרובעים": "All seventh chords", "משולשים ומרובעים יחד": "Triads and sevenths together", "I, IV ו-V ב-C, G ו-F": "I, IV and V in C, G and F", "כל הדרגות ב-C, G ו-F": "Every degree in C, G and F", "סולמות עם עד 3 סימנים": "Keys with up to 3 sharps or flats", "כל 12 הסולמות": "All 12 keys", "הפוך: מהאקורד לדרגה": "Reverse: from chord to degree", "טבעיים על E": "Naturals on E", "טבעיים על A": "Naturals on A", "E ו-A": "E and A", "כל 12": "All 12", "לאקורדים": "For chords", "עולים לשלב {0}: {1}": "Up to stage {0}: {1}", "שלב {0} מתוך {1} · {2}": "Stage {0} of {1} · {2}", "שלב {0} מתוך {1}": "Stage {0} of {1}", "עולה לבד": "Moves up by itself", "על מיתר {0} ({1})": "on string {0} ({1})", "לחצו על {0} {1}.": "Tap {0} {1}.", "לחצו על {0} בצוואר ה{1}, בין סריג 0 לסריג {2} (באזור המסומן).": "Tap {0} on the {1} neck, between fret 0 and fret {2} (the marked area).", "באזור המסומן": "in the marked area", "{0} מופיע {1} ב-{2} מקומות. כולם מסומנים בירוק.": "{0} appears {1} in {2} places. All are marked in green.", "זה {0}, אבל לא {1}. המקומות הנכונים מסומנים בירוק.": "That is {0}, but not {1}. The right spots are marked in green.", "לחצתם על {0}. המקומות של {1} {2} מסומנים בירוק.": "You tapped {0}. The spots of {1} {2} are marked in green.", "בסולם {0} מז'ור, על איזו דרגה יושב {1}?": "In {0} major, which degree is {1}?", "מצוין. השלבים עולים לבד ככל שאתם מצליחים.": "Excellent. The stages move up by themselves as you get things right.", "השלב שלכם עכשיו: {0} מתוך {1}, {2}.": "Your stage now: {0} of {1}, {2}.", ", מחוץ לפוזיציה": ", outside the position", "מחוץ לפוזיציה": "Outside the position", "פוזיציה {0} · מדרגה {1} · סריגים {2}–{3}": "Position {0} · from degree {1} · frets {2}–{3}", "אודות": "About", "Klivox נולדה מתוך השיעורים שלי. היא מראה את התיאוריה על הגיטרה, הבס והפסנתר ומשמיעה אותה: אקורדים, סולמות ומרווחים, תרגול קצר שמתקדם בשלבים, טיונר, מטרונום וליווי לאלתור. בלי הרשמה, ועובדת גם בלי אינטרנט.": "Klivox grew out of my lessons. It shows theory on guitar, bass and piano, and lets you hear it: chords, scales and intervals, short practice that moves up in stages, a tuner, a metronome and backing tracks to jam with. No sign-up, and it works offline.", "יונתן נחמיאס": "Yonatan Nahmias", "גיטריסט, מולטי-אינסטרומנטליסט ומפיק. מאז 2019 אני מלמד גיטרה, בס ותופים ומאמן להקות. את Klivox בניתי בשביל התלמידים שלי, ועכשיו היא גם שלכם.": "Guitarist, multi-instrumentalist and producer. Since 2019 I have taught guitar, bass and drums and coached bands. I built Klivox for my students, and now it is yours too.", "לאתר שלי": "My website", "כתבו לי": "Write to me"});
+  /* favourites */
+  Object.assign(EN, {"שמירה למועדפים": "Save to favorites", "המועדפים שלי": "My favorites", "הוסר מהמועדפים": "Removed from favorites", "נשמר. מחכה לכם בראש רשימת הסולמות והאקורדים.": "Saved. Find it at the top of the scales and chords list.", "נשמר. מחכה לכם בראש רשימת הסגנונות.": "Saved. Find it at the top of the styles list.", "לא הצלחנו לשמור במכשיר הזה.": "Couldn't save on this device."});
   /* more drills */
   Object.assign(EN, {"אוקטבות על הצוואר": "Octaves on the neck", "מוצאים את אותו צליל במקום אחר": "Find the same note in another place", "שמיעה: סולמות": "Ear: scales", "שומעים סולם ומזהים את הצבע שלו": "Hear a scale and name its colour", "שמיעה: דרגות": "Ear: degrees", "שומעים טוניקה ואקורד ומזהים את הדרגה": "Hear the tonic and a chord, name the degree", "בונים מרווח": "Build an interval", "איזה צליל נמצא במרווח מעל תו נתון": "Which note is a given interval above a note", "צלילי האקורד": "Chord tones", "מאילו צלילים בנוי כל אקורד": "Which notes make up each chord", "אוקטבה למעלה, ממיתרי השורש": "Octave up, from the root strings", "אוקטבה למעלה, מכל המיתרים": "Octave up, from every string", "ועוד פנטטוני מינור": "Plus minor pentatonic", "ועוד מינור הרמוני, דורי ומיקסולידי": "Plus harmonic minor, Dorian and Mixolydian", "כל המודוסים והבלוז": "All the modes and the blues", "ועוד vi": "Plus vi", "ועוד ii ו-iii": "Plus ii and iii", "כל 7 הדרגות": "All 7 degrees", "ועוד m3, M2 ו-M6": "Plus m3, M2 and M6", "כל המרווחים, שורשים טבעיים": "All intervals, natural roots", "כל המרווחים, כל 12 השורשים": "All intervals, all 12 roots", "מז'ור ומינור, שורשים טבעיים": "Major and minor, natural roots", "כל המשולשים, כל 12 השורשים": "All triads, all 12 roots", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למטה.": "This is {0}. Tap the same note one octave lower.", "זה {0}. לחצו על אותו צליל, אוקטבה אחת למעלה.": "This is {0}. Tap the same note one octave higher.", ", הצליל הנתון": ", the given note", "לחצתם על {0}. ": "You tapped {0}. ", "איזה סולם שמעתם?": "Which scale did you hear?", "זה {0}: {1}.": "That is {0}: {1}.", "קודם הטוניקה (I), ואחריה אקורד מהסולם. על איזו דרגה הוא יושב?": "First the tonic (I), then a chord from the key. Which degree is it on?", "רק הטוניקה": "Tonic only", "זו דרגה {0}. בסולם {1} מז'ור זה {2}.": "That is degree {0}. In {1} major it is {2}.", "איזה צליל נמצא {0} מעל {1}?": "Which note is {0} above {1}?", "{0} ({1}) מעל {2}: {3}, {4} חצאי טונים.": "{0} ({1}) above {2}: {3}, {4} semitones.", "מאילו צלילים בנוי {0}?": "Which notes make up {0}?", "{0} ({1}): {2}, {3}.": "{0} ({1}): {2}, {3}."});
   Object.assign(EN, {"רישיונות וקרדיטים":"Licenses and credits"});
@@ -3335,7 +3365,7 @@ html.night {
       pop.style.transform = '';
       if (open && !asSheet) { const r = pop.getBoundingClientRect(), vw = document.documentElement.clientWidth; let dx = 0;
         if (r.right > vw - 8) dx = vw - 8 - r.right; if (r.left + dx < 8) dx = 8 - r.left; if (dx) pop.style.transform = `translateX(${dx}px)`; }
-      if (open) { const f = [...pop.querySelectorAll('button[aria-pressed="true"]')].filter(b => !b.closest('[hidden]') && b.matches(itemSel)).pop() || pop.querySelector('button'); if (f) { f.focus({ preventScroll: true }); if (asSheet) { const pr = pop.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (fr.bottom > pr.bottom - 8) pop.scrollTop += fr.bottom - pr.bottom + 16; pop.style.setProperty('--sh', head.offsetHeight + 'px'); } } }
+      if (open) { const f = pop.querySelector('.fav-list:not([hidden]) button') || [...pop.querySelectorAll('button[aria-pressed="true"]')].filter(b => !b.closest('[hidden]') && b.matches(itemSel)).pop() || pop.querySelector('button'); if (f) { f.focus({ preventScroll: true }); if (asSheet) { const pr = pop.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (fr.bottom > pr.bottom - 8) pop.scrollTop += fr.bottom - pr.bottom + 16; pop.style.setProperty('--sh', head.offsetHeight + 'px'); } } }
       if (!open && refocus) btn.focus({ preventScroll: true });
     }
     const sync = () => { val.innerHTML = getLabel(); };
@@ -3353,6 +3383,38 @@ html.night {
     const wrap = h('div', null, h('span', { class: 'seg-label', id }, label));
     const g = h('div', { class: 'seg', role: 'group', 'aria-labelledby': id });
     seg(g, opts, val, on); wrap.appendChild(g); return wrap;
+  }
+
+  /* ---------- favourites: kept on this device only ---------- */
+  const FAV = { map: [], jam: [] }, FAV_KEY = 'klivox-favs', HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3l-1.3-1.2C5.9 14.8 3 12.1 3 8.8 3 6.1 5.1 4 7.8 4c1.6 0 3.1.7 4.2 1.9C13.1 4.7 14.6 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.3-2.9 6-7.7 10.3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  try { const f = JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); ['map', 'jam'].forEach(k => { if (Array.isArray(f[k])) FAV[k] = f[k].filter(x => x && typeof x === 'object'); }); } catch (e) { /* storage unavailable */ }
+  // one screen's heart and its row of saved ones. now(): what is on screen; same: the fields that make two of them equal;
+  // label(q): [name, small line] or null when it no longer exists; apply(q): put it on screen
+  function favourites(kind, { now, same, label, apply }) {
+    const btn = document.getElementById(kind + '-fav'), host = document.getElementById(kind + '-favs'), msg = document.getElementById('fav-msg');
+    const idOf = q => same.map(k => q[k] == null ? '' : String(q[k])).join('|'), at = () => { const id = idOf(now()); return FAV[kind].findIndex(q => idOf(q) === id); };
+    let timer = null;
+    const say = t => { clearTimeout(timer); msg.textContent = ''; setTimeout(() => { msg.textContent = t; }, 40); timer = setTimeout(() => { msg.textContent = ''; }, 4500); };
+    function list() {
+      host.textContent = ''; const cur = at();
+      FAV[kind].forEach((q, i) => {
+        const l = label(q); if (!l) return;
+        const b = h('button', { type: 'button', class: 'fav-chip' }); if (i === cur) b.setAttribute('aria-current', 'true');
+        b.innerHTML = HEART + '<span><b></b><small dir="auto"></small></span>'; b.querySelector('b').innerHTML = l[0]; b.querySelector('small').textContent = l[1];
+        b.addEventListener('click', () => setTimeout(() => apply(q)));  // after the picker has seen the click: applying rebuilds this row
+        host.appendChild(b);
+      });
+      host.hidden = !host.firstChild;
+    }
+    const sync = () => { btn.setAttribute('aria-pressed', String(at() >= 0)); };
+    btn.addEventListener('click', () => {
+      const i = at(), before = FAV[kind].slice();
+      if (i >= 0) FAV[kind].splice(i, 1); else FAV[kind].unshift(now());
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(FAV)); } catch (e) { FAV[kind] = before; say(T('לא הצלחנו לשמור במכשיר הזה.')); return; }
+      btn.classList.remove('beat'); if (i < 0) { void btn.offsetWidth; btn.classList.add('beat'); }
+      sync(); list(); say(i >= 0 ? T('הוסר מהמועדפים') : kind === 'map' ? T('נשמר. מחכה לכם בראש רשימת הסולמות והאקורדים.') : T('נשמר. מחכה לכם בראש רשימת הסגנונות.'));
+    });
+    return { sync, list };
   }
 
   /* ---------- map tab ---------- */
@@ -3381,7 +3443,7 @@ html.night {
   seg(rootsHost, ROOTS.map(r => [r, r]), S.root, v => { S.root = v; renderMap(); });
   const mapRootPop = wirePop('roots-btn', 'roots-pop', 'roots-val', '#roots button', () => S.root);
   let itemPop = null;
-  itemPop = wirePop('item-btn', 'item-pop', 'item-val', '#item-lib button', () => { const d = LIB[S.cat].find(x => x.id === S.item); return d ? (d.sym && d.sym !== d.he ? `<span lang="en" dir="ltr">${d.sym}</span> · ` : '') + d.he : ''; });
+  itemPop = wirePop('item-btn', 'item-pop', 'item-val', '#item-lib button, #map-favs button', () => { const d = LIB[S.cat].find(x => x.id === S.item); return d ? (d.sym && d.sym !== d.he ? `<span lang="en" dir="ltr">${d.sym}</span> · ` : '') + d.he : ''; });
   seg($('cats'), [['interval', T('מרווח')], ['chord', T('אקורד')], ['scale', T('סולם')]], S.cat, v => {
     S.cat = v; S.item = { interval: 'm3', chord: 'maj', scale: 'major' }[v]; fillSelect(); renderMap();
   });
@@ -3430,6 +3492,7 @@ html.night {
   }
   libQ.addEventListener('input', () => {
     const q = libQ.value.trim().toLowerCase(); let shown = 0;
+    if (q) $('map-favs').hidden = true; else mapFav.list();
     libHost.querySelectorAll('.lib-sec').forEach(sec => {
       let n = 0; sec.querySelectorAll('button').forEach(b => { const ok = q ? b.dataset.q.includes(q) : !b.dataset.above; b.hidden = !ok; if (ok) n++; });
       sec.hidden = !n; shown += n;
@@ -3458,6 +3521,16 @@ html.night {
     return def.deg.map(d => { const n = Object.assign({ d }, spell(r, d)); if (simple && accCost(n.name) >= 4) n.name = plainName(n.pc); return n; });
   };
 
+  const mapFav = favourites('map', {
+    now: () => ({ r: S.root, cat: S.cat, i: S.item }), same: ['r', 'cat', 'i'],
+    label: q => { const d = ROOTS.includes(q.r) && LIB[q.cat] && LIB[q.cat].find(x => x.id === q.i); if (!d) return null; const n = disp(bestRoot(q.r, d));
+      return q.cat === 'chord' && d.sym ? [en(n + d.sym, 'sym'), d.he.replace(/<[^>]*>/g, '')] : [en(n, 'sym') + ' ' + d.he, CAT_HE[q.cat]]; },
+    apply: q => {
+      if (locked(q.cat, q.i)) { showPro(); return; }
+      S.root = q.r; S.cat = q.cat; S.item = q.i; $('cats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.cat)));
+      fillSelect(); renderMap();
+    }
+  });
   let shapeKey = '';
   function renderMap() {
     const def = currentDef(), set = buildSet(S.root, def);
@@ -3488,6 +3561,7 @@ html.night {
     $('play-chord').hidden = S.cat === 'scale';
     $('map-status').textContent = T`מוצג: ${symText} ${heText}. תווים: ${notes}.`;
     rootsHost.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === S.root))); if (typeof mapRootPop !== 'undefined') mapRootPop.sync();
+    mapFav.sync(); mapFav.list();
   }
   function mapMidis() {
     const def = currentDef(), base = 48 + parseNote(S.root).pc;
@@ -6633,7 +6707,9 @@ html.night {
   /* ---------- jam UI ---------- */
   const playBtn = $('jam-play'), jamStatus = $('pb-sub');
   const ICON_PLAY = 'M8 5l12 7-12 7z', ICON_STOP = 'M7 6h4v12H7zM13 6h4v12h-4z';
-  function updateTempo() { $('tempo-out').textContent = J.bpm + ' BPM'; const o = $('jtempo-out'); if (o) o.textContent = J.bpm + ' BPM'; }
+  let jamFav = null;
+  const favTick = () => { if (jamFav) { jamFav.sync(); jamFav.list(); } };
+  function updateTempo() { favTick(); $('tempo-out').textContent = J.bpm + ' BPM'; const o = $('jtempo-out'); if (o) o.textContent = J.bpm + ' BPM'; }
   function nudgeTempo(d) { J.bpm = Math.max(40, Math.min(240, J.bpm + d)); updateTempo(); }
   // tap tempo for any groove: the average of the recent taps; a pause of two seconds starts a new count
   const jamTaps = [];
@@ -6708,7 +6784,7 @@ html.night {
     $('pb-title').innerHTML = (s.id === 'custom' ? '' : en(J.root) + ' · ') + s.he;
     try { const art = $('jam-art'), id = STYLE_ART.has(s.id) ? s.id : null; art.hidden = !id; if (id && !art.src.endsWith('/' + id + '.webp')) art.src = 'brand/styles/' + id + '.webp'; } catch (e) { /* the picture is decoration */ }
     if (!J.playing) jamStatus.textContent = T('מוכן. לחצו על הפעלה.');
-    updateYT();
+    favTick(); updateYT();
     $('jam-meta').textContent = [s.variantHe ? null : s.origin, s.meter].filter(Boolean).join(' · ');
     if (s.fam === 'world') $('jam-chord').textContent = '';
   }
@@ -7026,6 +7102,7 @@ html.night {
     if (q && !seeAll.style && STYLES.some(x => !shown('style', x.id))) { seeAll.style = true; jAuto = true; buildStyles(); }
     if (!q && jAuto) { seeAll.style = false; jAuto = false; buildStyles(); }
     const lists = [$('jam-west'), $('jam-world')];
+    if (jamFav) { if (q) $('jam-favs').hidden = true; else jamFav.list(); }
     let n = 0;
     lists.forEach(list => {
       list.querySelectorAll('.lib-all').forEach(b => { b.hidden = !!q; });
@@ -7051,7 +7128,7 @@ html.night {
   jQ.addEventListener('input', filterStyles);
   $('jstyle-btn').addEventListener('click', () => { if (jQ.value) { jQ.value = ''; filterStyles(); } });
   const jRootPop = wirePop('jroots-btn', 'jroots-pop', 'jroots-val', '#jam-roots button', () => J.root);
-  const jStylePop = wirePop('jstyle-btn', 'jstyle-pop', 'jstyle-val', '#jam-west button, #jam-world button', () => STYLES.find(x => x.id === J.style).he);
+  const jStylePop = wirePop('jstyle-btn', 'jstyle-pop', 'jstyle-val', '#jam-west button, #jam-world button, #jam-favs button', () => STYLES.find(x => x.id === J.style).he);
 
   /* ---------- custom backing track: type chords, pick a feel ---------- */
   const QMAP = [['maj9', 'maj9'], ['9sus4', 'ninesus4'], ['m11', 'm11'], ['-11', 'm11'], ['maj7#11', 'maj7s11'], ['maj7♯11', 'maj7s11'], ['maj7b5', 'maj7b5'], ['maj7♭5', 'maj7b5'], ['13', 'thirteen'], ['m13', 'm13'], ['-13', 'm13'], ['maj13', 'maj13'], ['7#11', 'dom7s11'], ['7♯11', 'dom7s11'], ['9#11', 'dom7s11'], ['7b13', 'dom7b13'], ['7♭13', 'dom7b13'], ['7b9b13', 'dom7b9b13'], ['7♭9♭13', 'dom7b9b13'], ['13b9', 'thirteenb9'], ['13♭9', 'thirteenb9'], ['7alt', 'alt'], ['alt', 'alt'], ['7#5#9', 'alt'], ['7♯5♯9', 'alt'], ['m9b5', 'hdim9'], ['m9♭5', 'hdim9'], ['ø9', 'hdim9'], ['m(maj9)', 'mmaj9'], ['mMaj9', 'mmaj9'], ['mmaj9', 'mmaj9'], ['maj7#5', 'maj7s5'], ['maj7♯5', 'maj7s5'], ['7#9', 'dom7s9'], ['7♯9', 'dom7s9'], ['7b9', 'dom7b9'], ['7♭9', 'dom7b9'], ['7#5', 'aug7'], ['7♯5', 'aug7'], ['7+', 'aug7'], ['+7', 'aug7'], ['aug7', 'aug7'], ['7b5', 'dom7b5'], ['7♭5', 'dom7b5'], ['6/9', 'sixnine'], ['69', 'sixnine'], ['maj7', 'maj7'], ['M7', 'maj7'], ['Δ7', 'maj7'], ['Δ', 'maj7'], ['m7b5', 'm7b5'], ['m7♭5', 'm7b5'], ['ø7', 'm7b5'], ['ø', 'm7b5'],
@@ -7162,8 +7239,9 @@ html.night {
   $('jam-neck-field').appendChild(segField(T('כלי לאלתור'), [['guitar', T('גיטרה')], ['bass', T('בס')], ['piano', T('פסנתר')]], J.jamNeck, v => { J.jamNeck = v; buildJamNeck(); }));
   tablaHz = mtof(inRange(parseNote(J.root).pc, 57) + 12) / 2;
   buildJamNeck(); chooseStyle(J.style);
-  if (SHARED_TO === 'jam') {
-    const p = SHARED, r = fromAscii(p.get('r')), st = p.get('s');
+  // a whole jam at once: from a shared link or a favourite. p.get(name) gives each part
+  function applyJam(p) {
+    const r = fromAscii(p.get('r')), st = p.get('s');
     if (ROOTS.includes(r)) {
       J.root = r; tablaHz = mtof(inRange(parseNote(J.root).pc, 57) + 12) / 2;
       $('jam-roots').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === J.root))); jRootPop.sync();
@@ -7188,14 +7266,29 @@ html.night {
     const sc = p.get('sc'); if (styleOf().scales.some(([id]) => id === sc) || (sc === 'follow' && followOK())) J.scale = sc;
     const d = p.get('d'); if (DRONES.some(([id]) => id === d)) J.droneType = d;
     const bpm = parseInt(p.get('bpm'), 10); if (bpm >= 30 && bpm <= 300) J.bpm = bpm;
-    renderTitle(); renderSteps(); renderControls(); renderScales(); paintJamNeck(null); updateTempo(); updateYT();
+    renderTitle(); renderSteps(); renderControls(); renderScales(); paintJamNeck(null); updateTempo(); updateYT(); jStylePop.sync();
+    if (J.playing) restart();
   }
-  $('jam-share').addEventListener('click', () => {
+  if (SHARED_TO === 'jam') applyJam(SHARED);
+  jamFav = favourites('jam', {
+    now: jamNow, same: ['s', 'v', 'r', 'bpm', 'cm', 'c', 'f'],
+    label: q => {
+      const st = STYLES.find(x => x.id === q.s); if (!st) return null;
+      const v = st.variants && st.variants.findIndex(x => x.id === q.v) > 0 ? st.variants.find(x => x.id === q.v).he.replace(/<[^>]*>/g, '') : '';
+      return [st.he, [q.s === 'custom' ? String(q.c || '').slice(0, 18) : disp(fromAscii(q.r)), q.bpm + ' BPM', v].filter(Boolean).join(' · ')];
+    },
+    apply: q => { if (locked('style', q.s)) { showPro(); return; } applyJam(new URLSearchParams(q)); }
+  });
+  jamFav.sync(); jamFav.list();
+  function jamNow() {
     const q = { to: 'jam', r: toAscii(J.root), s: J.style, sc: J.scale, bpm: J.bpm };
     if (J.variant) q.v = J.variant;
     if (J.droneType && J.droneType !== 'off') q.d = J.droneType;
     if (J.style === 'custom') { q.cm = J.customMode; q.c = chordsIn.value.trim(); q.f = J.feel; }
-    shareLink(shareUrl(q, 'jam'), 'Klivox: ' + $('jam-title').textContent, $('jam-share-msg'));
+    return q;
+  }
+  $('jam-share').addEventListener('click', () => {
+    shareLink(shareUrl(jamNow(), 'jam'), 'Klivox: ' + $('jam-title').textContent, $('jam-share-msg'));
   });
   $('map-share').addEventListener('click', () => {
     shareLink(shareUrl({ to: 'map', r: toAscii(S.root), cat: S.cat, i: S.item }, 'map'), 'Klivox: ' + $('r-title').textContent, $('map-share-msg'));
