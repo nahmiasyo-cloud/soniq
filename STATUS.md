@@ -4,11 +4,12 @@
 אתר: https://nahmiasyo-cloud.github.io/soniq/
 
 ## ★ מתחילים כאן: "קליווקס ממשיכים" (עודכן 28.12, 23:35)
-**מצב (29.12, 00:40):** v104 באתר. בילד 44 (1.0.44): אייפון נשלח לבדיקת אפל (WAITING_FOR_REVIEW), אנדרואיד נשלח לבדיקת גוגל. עד האישור הנסיינים על 43. אין עותק בדיקה פתוח. חזרה: ענפי backup-v103-*. ב-Play Console להיכנס דרך /console/u/1 (soniq.teach).
+**מצב (29.12, 00:40):** v104 באתר. בילד 44 (1.0.44): אייפון נשלח לבדיקת אפל (WAITING_FOR_REVIEW), אנדרואיד נשלח לבדיקת גוגל. עד האישור הנסיינים על 43. עותק בדיקה פתוח: v105. חזרה: ענפי backup-v103-*. ב-Play Console להיכנס דרך /console/u/1 (soniq.teach).
 
 **v104 אושר על ידי יונתן 29.12 00:11 ועלה לאתר; בנייה לחנויות יצאה באותו זמן.**
 
 **הבא, לפי הסדר (צעד אחד קטן בכל פעם, בעברית, בקצרה):**
+0. **v105 מחכה לבדיקת יונתן באייפד ולאישור** (ענף map-freeze, עותק בדיקה https://nahmiasyo-cloud.github.io/soniq/test/#map ). צילומי חנות חדשים (טיוטה) בענף store-shots-v105, תיקיית store-shots. לא לדחוף ל-app לפני אישור: זה בונה לחנויות.
 1. **נסייני אנדרואיד: 5 מתוך 12** (Play Console > Dashboard, 28.12 23:32). צריך 12 שמצטרפים ל-14 יום ברצף, ואז "Apply for production". לבדוק את המספר ולהציע ליונתן הודעה מוכנה. קישורים: קבוצה https://groups.google.com/g/klivox-testers , הצטרפות https://play.google.com/apps/testing/com.yonatino.klivox , אייפון https://testflight.apple.com/join/Ekt2FeYw (8 התקינו).
 2. **יונתן בודק באייפון 12:** סנר מול רים-שוט, גודל התופים, אורגן כפד (טזטה 6/8). עוד לא נבדק בטלפון אמיתי.
 3. "סטונר" ← "רוק מדברי": נעשה ב-v104.
@@ -24,6 +25,15 @@
 - אנדרואיד: Klivox.aab מ-release android-build (gh api עם Accept: application/octet-stream) ← ענף aab-upload ← בדפדפן המובנה: Closed testing > Create new release, fetch במקטעי Range עם בדיקת SHA-256 ו-DataTransfer ל-input ← הערות en-GB + iw-IL ← Next ← Save ← Publishing overview ← Submit ← Send. אזהרת deobfuscation לא מזיקה.
 - בדיקות: tools/check.py, test-all-styles.py, test-drums-touch.py, test-open-sideways.py, test-held-chords.py, test-stop.py, test-jam-layout.py, rec-jam.py (הקלטת הג'אם ומדידה). חלק מהסקריפטים מניחים נתיבים ב-/tmp ושרת tools/srv.py על 8811.
 - צלילים: tools/jam-drs.py (תופי הג'אם), drum-padkits.py + pad-balance.py (כלי התופים), jam-sounds.py (בס וגיטרות). מקורות הדגימות לא בריפו: לשכפל מחדש מ-GitHub (sfzinstruments).
+
+## 29.12 לילה – v105 בענף map-freeze (לא באוויר, מחכה לאישור של יונתן): המפה נתקעה באייפד
+- **התלונה:** באייפד (דור 6, ‏2GB זיכרון) החלפת סולם/אקורד במפה נתקעה כדקה והאפליקציה נסגרה.
+- **החשוד העיקרי, לא הוכח על אייפד אמיתי:** כל החלפה בנתה מחדש את כל הנקודות, ולכל נקודה אנימציה משלה, כלומר שכבת גרפיקה משלה. נמדד בכרום בגודל אייפד: 335 שכבות בכל החלפה מהירה, אחרי התיקון 9. התקיעה עצמה לא שוחזרה כאן.
+- **התיקון:** paintCells נוגע רק במה שהשתנה; אנימציה רק ל-ok/bad/q; כלי שלא מוצג במפה לא נצבע (showInst + renderMap). אותו מנוע גם בצוואר של הג'אם.
+- **באג שני שנמצא:** דרון אחרי שהמכשיר ישן ניגן בבת אחת את כל מה שפספס (25 צלילים אחרי 25 שנ'). עכשיו מדלג.
+- **נבדק:** 2,492 מצבי מפה זהים לקודם (גם שמאלי וסולפז'); כ-5,900 הקשות אקראיות בלי שגיאה ובלי דליפה; 28 צירופי שפה/מסך (8 שפות) בלי שגיאות נגישות אוטומטיות, גלישה או עברית שנשארה; 40 יחידות תרגול; 56 סגנונות; טיונר ב-4 צלילים מסונתזים; WebKitGTK (קרוב לספארי, לא זהה).
+- **בדיקות חדשות ב-tools:** test-map-same, test-map-layers, test-stress, test-qa-all, test-practice-units, test-tuner-pitch, test-safari-map (צריך apt: webkit2gtk-driver xvfb, pip: selenium). מניחים שרת על 8790 (חדש) ו-8791 (קודם).
+- **הבא:** יונתן בודק באייפד בעותק הבדיקה. אחרי "כן": v105 לאתר ולחנויות.
 
 ## 29.12 – דף הצטרפות לבודקים (יונתן אישר 00:22, באתר החי)
 - כתובת לשליחה לכל הבודקים: https://nahmiasyo-cloud.github.io/soniq/join/ . מקור: main, תיקיית join/. עותק בדיקה (נשלח לחבר, להשאיר בינתיים): https://nahmiasyo-cloud.github.io/soniq/test/join/ (ב-gh-pages/test/join, עם ../ שהוחלף ב-../../). mktestdir.sh מוחק את test/, אז להעתיק שוב אחריו.
