@@ -851,7 +851,7 @@ details.more[open] > summary { margin-bottom: var(--s3); }
 .dot.ok { background: #55CB8C; color: #05200E; }
 .dot.bad { background: #F28B85; color: #2B0705; }
 .dot.q { background: #FFFFFF; color: #14162A; outline: 3px solid var(--tonic); }
-@media (prefers-reduced-motion: no-preference) { .dot { animation: pop var(--t-mid) var(--ease); } @keyframes pop { from { transform: scale(.6); opacity: .5; } } }
+@media (prefers-reduced-motion: no-preference) { .dot.ok, .dot.bad, .dot.q { animation: pop var(--t-mid) var(--ease); } /* never on every dot: see paintCells */ @keyframes pop { from { transform: scale(.6); opacity: .5; } } }
 
 /* piano */
 .piano { position: relative; height: 128px; min-width: 560px; border-top: 5px solid #5B1F3A; border-radius: 3px; }
@@ -3167,11 +3167,16 @@ html.night {
   const BLACK = new Set([1, 3, 6, 8, 10]);
   function colTemplate(L, F = FRETS) { const fr = []; for (let f = 1; f <= F; f++) fr.push(Math.pow(2, -f / (F > FRETS ? 24 : 12)).toFixed(3) + 'fr'); /* a long neck tapers half as fast, so the high frets stay wide enough to tap */ return L ? fr.reverse().join(' ') + ' 46px 28px' : '28px 46px ' + fr.join(' '); }
 
+  // v105: only what changed is touched. Rebuilding every dot on every choice (up to 330 of them, each with its own animation,
+  // so each a graphics layer of its own) could choke and close the app on an iPad with 2 GB of memory
   function paintCells(cells, fn) {
     for (const c of cells) {
-      const m = fn(c); c.btn.textContent = ''; c.btn.classList.toggle('on', !!m);
-      if (m) c.btn.appendChild(h('span', { class: 'dot ' + m.cls + (SET.names === 'solfege' && /^[A-G]/.test(m.text) ? ' sol' : ''), lang: 'en', dir: 'ltr', 'aria-hidden': 'true' }, /^[A-G]/.test(m.text) ? disp(m.text) : m.text));
-      c.btn.setAttribute('aria-label', c.base + (m && m.sr ? ', ' + m.sr : ''));
+      const m = fn(c), note = m && /^[A-G]/.test(m.text), cls = m ? 'dot ' + m.cls + (SET.names === 'solfege' && note ? ' sol' : '') : '', text = m ? String(note ? disp(m.text) : m.text) : '';
+      let d = c.dot;
+      if (!m) { if (d) { d.remove(); c.dot = null; c.btn.classList.remove('on'); } }
+      else if (!d) { d = c.dot = h('span', { class: cls, lang: 'en', dir: 'ltr', 'aria-hidden': 'true' }, text); c.btn.appendChild(d); c.btn.classList.add('on'); }
+      else { if (d.className !== cls) d.className = cls; if (d.textContent !== text) d.textContent = text; }
+      const label = c.base + (m && m.sr ? ', ' + m.sr : ''); if (c.label !== label) { c.label = label; c.btn.setAttribute('aria-label', label); }
     }
   }
   function roving(cells, move) {
@@ -3351,7 +3356,7 @@ html.night {
   }
 
   /* ---------- map tab ---------- */
-  const S = { root: 'C', cat: 'chord', item: 'maj', labels: SET.level === 'beginner' ? 'names' : 'degrees', sound: SET.main === 'piano' ? 'piano' : 'guitar' };
+  const S = { inst: SET.main || 'guitar', root: 'C', cat: 'chord', item: 'maj', labels: SET.level === 'beginner' ? 'names' : 'degrees', sound: SET.main === 'piano' ? 'piano' : 'guitar' };
   if (SHARED_TO === 'map') {
     const r = fromAscii(SHARED.get('r')), c = SHARED.get('cat'), it = SHARED.get('i');
     if (ROOTS.includes(r)) S.root = r;
@@ -3627,7 +3632,10 @@ html.night {
   }
   const arpOn = () => shapeOn() && S.shapeMode === 'arp';
   function arpMidis(sh) { return [...new Set(arpCells(sh).map(c => c.midi))].sort((x, y) => x - y); }
+  // an instrument that is not on screen waits; showInst() paints it when it is chosen
+  const instOn = k => S.inst === 'all' || S.inst === k;
   function paintInstruments(byPc, mark) {
+    const paintB = f => { if (instOn('bass')) bNeck.paint(f); }, paintP = f => { if (instOn('piano')) piano.paint(f); };
     const lbl = n => S.labels === 'names' ? n.name : degDisp(n.d);
     if (gNeck.setBarre) gNeck.setBarre(null);
     gNeck.setFrame(null); $('lg-ghost').hidden = true;
@@ -3648,12 +3656,12 @@ html.night {
         if (x.f === null && c.f === 0) return { cls: 'x', text: '×', sr: T('מיתר מושתק') };
         return null;
       });
-      bNeck.paint(mark);
+      paintB(mark);
       const ms = arpOn() ? arpMidis(sh) : shapeMidis(sh); let shift = 0;
       while (Math.min(...ms) + shift < 48) shift += 12;
       while (Math.max(...ms) + shift > 71 && Math.min(...ms) + shift - 12 >= 48) shift -= 12;
       const pm = new Set(ms.map(m => m + shift));
-      piano.paint(c => pm.has(c.midi) ? mark(c) : null);
+      paintP(c => pm.has(c.midi) ? mark(c) : null);
     } else if (posOn()) {
       $('lg-ext').hidden = true;
       const p = positions[S.posIdx];
@@ -3663,8 +3671,8 @@ html.night {
         const m = mark(c); if (!m || p.keys.has(c.s + ':' + c.f)) return m;
         return { cls: m.cls + ' ghost', text: m.text, sr: m.sr + T(', מחוץ לפוזיציה') };
       });
-      bNeck.paint(mark); piano.paint(mark);
-    } else { $('lg-ext').hidden = true; gNeck.paint(mark); bNeck.paint(mark); piano.paint(mark); }
+      paintB(mark); paintP(mark);
+    } else { $('lg-ext').hidden = true; gNeck.paint(mark); paintB(mark); paintP(mark); }
     updateShapeNav();
   }
   function updateShapeNav() {
@@ -3731,9 +3739,8 @@ html.night {
     $('shape-bar').hidden = S.cat === 'interval';
   }
 
-  S.inst = SET.main || 'guitar';
   function showInst() { ['guitar', 'bass', 'piano'].forEach(k => { $('inst-' + k).hidden = !(S.inst === 'all' || S.inst === k); }); }
-  seg($('inst-switch'), [['guitar', T('גיטרה')], ['bass', T('בס')], ['piano', T('פסנתר')]].concat(level() === 'beginner' ? [] : [['all', T('שלושתם')]]), S.inst, v => { S.inst = v; showInst(); });
+  seg($('inst-switch'), [['guitar', T('גיטרה')], ['bass', T('בס')], ['piano', T('פסנתר')]].concat(level() === 'beginner' ? [] : [['all', T('שלושתם')]]), S.inst, v => { S.inst = v; showInst(); renderMap(); });
   fillSelect(); renderMap(); showInst();
 
   // keep a focused chip fully visible inside its sideways-scrolling row
@@ -5246,6 +5253,7 @@ html.night {
     if (!drone || !drone.sf || !drone.ready) return;
     const o = SF[drone.sf];
     drone.voices.forEach(v => {
+      if (v.next < AC.currentTime - 0.5) v.next = AC.currentTime + 0.05;  // the same after a sleep
       while (v.next < horizon) {
         const k = nearestKey(o, v.m), b = o.bufs.get(k);
         if (!b) { v.next += 1; continue; }
@@ -5276,6 +5284,8 @@ html.night {
   function tickTanpura(horizon) {
     if (!drone || drone.type !== 'tanpura') return;
     const saU = 48 + drone.pc, notes = [saU - 5, saU, saU, saU - 12], gaps = [0.85, 0.85, 0.85, 1.55];
+    // after a sleep the missed strings are skipped, not played all at once (hundreds of voices in one go froze the app)
+    if (drone.next < AC.currentTime - 0.5) drone.next = AC.currentTime + 0.05;
     while (drone.next < horizon) {
       tanpuraPluck(notes[drone.i % 4], drone.next, drone.i % 4 === 3 ? 0.5 : 0.36);
       drone.next += gaps[drone.i % 4]; drone.i++;
