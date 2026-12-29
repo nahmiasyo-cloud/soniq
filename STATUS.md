@@ -4,7 +4,7 @@
 אתר: https://nahmiasyo-cloud.github.io/soniq/
 
 ## ★ מתחילים כאן: "קליווקס ממשיכים" (עודכן 28.12, 23:35)
-**מצב (29.12, 13:15):** v105 באתר. בילד 45 (1.0.45): אייפון נבנה ועבודת ship ל-Students עברה. **אנדרואיד 45 נבנה וחתום אבל עוד לא הועלה ל-Play Console**: המחשב של יונתן לא היה מחובר. להעלות לפי השלבים למטה כשהוא מחובר. חזרה: ענפי backup-v104-*. אין עותק בדיקה פתוח (רק test/join). ב-Play Console להיכנס דרך /console/u/1 (soniq.teach).
+**מצב (29.12, 13:15):** v105 באתר. בילד 45 (1.0.45): אייפון נבנה ועבודת ship ל-Students עברה. **אנדרואיד 45 נבנה וחתום אבל עוד לא הועלה ל-Play Console**: המחשב של יונתן לא היה מחובר. להעלות לפי השלבים למטה כשהוא מחובר. חזרה: ענפי backup-v104-*. עותק בדיקה פתוח: מועדפים (v106). ב-Play Console להיכנס דרך /console/u/1 (soniq.teach).
 
 **v104 אושר על ידי יונתן 29.12 00:11 ועלה לאתר; בנייה לחנויות יצאה באותו זמן.**
 
@@ -25,6 +25,12 @@
 - אנדרואיד: Klivox.aab מ-release android-build (gh api עם Accept: application/octet-stream) ← ענף aab-upload ← בדפדפן המובנה: Closed testing > Create new release, fetch במקטעי Range עם בדיקת SHA-256 ו-DataTransfer ל-input ← הערות en-GB + iw-IL ← Next ← Save ← Publishing overview ← Submit ← Send. אזהרת deobfuscation לא מזיקה.
 - בדיקות: tools/check.py, test-all-styles.py, test-drums-touch.py, test-open-sideways.py, test-held-chords.py, test-stop.py, test-jam-layout.py, rec-jam.py (הקלטת הג'אם ומדידה). חלק מהסקריפטים מניחים נתיבים ב-/tmp ושרת tools/srv.py על 8811.
 - צלילים: tools/jam-drs.py (תופי הג'אם), drum-padkits.py + pad-balance.py (כלי התופים), jam-sounds.py (בס וגיטרות). מקורות הדגימות לא בריפו: לשכפל מחדש מ-GitHub (sfzinstruments).
+
+## 29.12 – מועדפים (ענף favorites, עותק בדיקה, מחכה לאישור של יונתן; יהיה v106)
+- לב ליד שם הסולם/אקורד במפה ועל תמונת הסגנון בג'אם. השמורים בשורה בראש חלון הבחירה הקיים (item-pop / jstyle-pop). אין מסך מועדפים נפרד, ולא בטיונר/מטרונום/תרגול: החלטה.
+- נשמר רק במכשיר: localStorage klivox-favs. מפה: טון + סוג + פריט. ג'אם: אותם שדות של קישור השיתוף (jamNow / applyJam). שינוי טמפו = לב ריק, כי זה כבר לא מה שנשמר.
+- בדיקות: tools/test-favorites.py <רוחב> <גובה> <שפה>.
+- עותק: https://nahmiasyo-cloud.github.io/soniq/test/#map
 
 ## 29.12 – v105 (יונתן אישר 12:59; גיבוי backup-v104-*): המפה נתקעה באייפד
 - **התלונה:** באייפד (דור 6, ‏2GB זיכרון) החלפת סולם/אקורד במפה נתקעה כדקה והאפליקציה נסגרה.
