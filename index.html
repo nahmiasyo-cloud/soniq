@@ -2130,7 +2130,7 @@ html.night {
         </div>
         <div class="toolbar panel" id="map-opts" hidden>
           <div><span class="seg-label" id="l-labels">מה כתוב על הנקודות</span><div class="seg" id="labels" role="group" aria-labelledby="l-labels"></div></div>
-          <div><span class="seg-label" id="l-sound">צליל ההשמעה</span><div class="seg" id="sound" role="group" aria-labelledby="l-sound"></div></div>
+          <div id="sound-row" hidden><span class="seg-label" id="l-sound">צליל ההשמעה</span><div class="seg" id="sound" role="group" aria-labelledby="l-sound"></div></div>
         </div>
 
       </section>
@@ -2850,19 +2850,20 @@ html.night {
   const sfUrl = name => LOCAL_SF[name] || SF_BASE + name + '-mp3.js';
   const SF_NAME = { piano: 'acoustic_grand_piano', guitar: 'electric_guitar_clean', bass: 'electric_bass_finger' };
   try { const saved = JSON.parse(localStorage.getItem('mapat-sf') || 'null'); if (saved) Object.assign(SF_NAME, saved); } catch (e) { /* storage unavailable */ }
-  let AC = null, master = null, revSend = null, NOISE = null, ROOM = null;
+  let AC = null, TOP = null, master = null, revSend = null, NOISE = null, ROOM = null;
   const bufCache = new Map();
   // the shared room. Plain white noise that fades out sounds hissy and metallic; a real room answers with a few early echoes,
   // then a dense tail whose highs die faster than its lows, slightly different in each ear
-  function makeIR(ac, secs) {
-    const sr = ac.sampleRate, L = Math.floor(sr * secs), ir = ac.createBuffer(2, L, sr), pre = Math.round(sr * 0.012);
+  // keep: how much of it is really used. The last part is far below hearing, and a shorter room is lighter for the phone
+  function makeIR(ac, secs, keep) {
+    const sr = ac.sampleRate, L = Math.floor(sr * (keep || secs)), fade = Math.floor(sr * 0.1), ir = ac.createBuffer(2, L, sr), pre = Math.round(sr * 0.012);
     const taps = [[0.013, 0.42], [0.019, 0.33], [0.027, 0.3], [0.034, 0.24], [0.043, 0.2], [0.052, 0.17], [0.063, 0.13]];
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch); let lp = 0;
       for (let i = pre; i < L; i++) {
         const t = (i - pre) / sr, k = 0.62 * Math.exp(-t / (secs * 0.22)) + 0.06; // the tail darkens as it decays
         lp += k * ((Math.random() * 2 - 1) - lp);
-        d[i] = lp * Math.exp(-t * 6.9 / secs) * Math.min(1, t / 0.03) * 0.9;
+        d[i] = lp * Math.exp(-t * 6.9 / secs) * Math.min(1, t / 0.03) * 0.9 * Math.min(1, (L - i) / fade);
       }
       taps.forEach(([at, g], j) => { const i = Math.round(sr * (at + (ch ? 0.0021 * (j % 3) : 0.0013 * (j % 2)))); if (i < L) d[i] += (j % 2 === ch ? 1 : -1) * g; });
     }
@@ -2872,9 +2873,13 @@ html.night {
     if (!AC) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
       AC = new C(); AC.onstatechange = () => { if (AC.state !== 'running') revive('state ' + AC.state); }; const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
-      master = AC.createGain(); master.gain.value = SET.master / 100; master.connect(comp); comp.connect(AC.destination);
-      const conv = AC.createConvolver(); conv.buffer = ROOM = makeIR(AC, 2.2);
-      revSend = AC.createGain(); revSend.gain.value = 1; revSend.connect(conv);
+      master = fixed(AC.createGain()); master.gain.value = SET.master / 100; master.connect(fixed(comp));
+      // the last stop before the speaker: untouched up to 0.85, then rounded, so a loud mix never breaks up (with the mixer all the way up it passed 1)
+      TOP = fixed(AC.createWaveShaper()); const tn = 4097, tc = new Float32Array(tn), tk = 0.85;
+      for (let i = 0; i < tn; i++) { const x = i / (tn - 1) * 2 - 1, a = Math.abs(x) * 2; tc[i] = Math.sign(x) * (a <= tk ? a : tk + (0.99 - tk) * Math.tanh((a - tk) / (0.99 - tk))); }
+      TOP.curve = tc; const th = fixed(AC.createGain()); th.gain.value = 0.5; comp.connect(th); th.connect(TOP); TOP.connect(AC.destination); TOP.in = th;
+      const conv = fixed(AC.createConvolver()); conv.buffer = ROOM = makeIR(AC, 2.2, 1.6);
+      revSend = fixed(AC.createGain()); revSend.gain.value = 1; revSend.connect(conv);
       const wet = AC.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(master);
       NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
       const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -2964,6 +2969,13 @@ html.night {
   // a bus = gain into master, with a reverb send
   // the harmony bus: the GM samples (piano, organ, guitars, brass) sound thin and boxy dry. A console-style chain warms them:
   // a little low end, less of the 3 kHz honk, softer top, and a gentle tape-like saturation that rounds the peaks
+  // v107: the crackle in the jam. Notes come and go in mono and in stereo, and each time a filter, a saturation or a room heard its
+  // input change from one to the other, the browser rebuilt it in the middle of the music: 3 ms of silence, heard as a click.
+  // Everything shared now has a fixed number of channels, so nothing is ever rebuilt while it plays
+  // a volume that is silent until its first note. A plain one starts fully open, so when a note began between two samples, one single
+  // sample slipped out at full strength before the curve took over: a click at the start of the electronic drums
+  function shut() { try { return new GainNode(AC, { gain: 0 }); } catch (e) { return AC.createGain(); } }
+  function fixed(node, ch) { node.channelCount = ch || 2; node.channelCountMode = 'explicit'; return node; }
   function warmChain(out) {
     const lo = AC.createBiquadFilter(), mid = AC.createBiquadFilter(), hi = AC.createBiquadFilter(), sat = AC.createWaveShaper(), trim = AC.createGain();
     lo.type = 'lowshelf'; lo.frequency.value = 180; lo.gain.value = 2;
@@ -2971,18 +2983,18 @@ html.night {
     hi.type = 'highshelf'; hi.frequency.value = 9000; hi.gain.value = -3;
     const n = 1024, c = new Float32Array(n), dr = 1.4; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(dr * x) / Math.tanh(dr); }
     sat.curve = c; sat.oversample = '2x'; trim.gain.value = 0.92;
-    lo.connect(mid); mid.connect(hi); hi.connect(sat); sat.connect(trim); trim.connect(out); return lo;
+    [lo, mid, hi, sat].forEach(n => fixed(n)); lo.connect(mid); mid.connect(hi); hi.connect(sat); sat.connect(trim); trim.connect(out); return lo;
   }
   function bus(level, rev, warm, out, send) {
-    audio(); const g = AC.createGain(); g.gain.value = level; g.connect(warm ? warmChain(out || master) : out || master);
+    audio(); const g = fixed(AC.createGain()); g.gain.value = level; g.connect(warm ? warmChain(out || master) : out || master);
     if (rev) { const s = AC.createGain(); s.gain.value = rev; g.connect(s); s.connect(send || revSend); }
     return g;
   }
   // Stop means stop. Notes are handed to the audio clock ahead of time and ring on with their room, so clearing the timer alone
   // leaves sound behind. Whatever a stop button controls plays through a gate; stopping closes the gate within 12 ms (short
   // enough to feel instant, long enough not to click) and throws it away with everything still queued behind it
-  function gate() { audio(); const g = AC.createGain(); g.connect(master); return g; }
-  function roomOf(out) { const c = AC.createConvolver(), w = AC.createGain(); c.buffer = ROOM; w.gain.value = 0.32; c.connect(w); w.connect(out); return c; }
+  function gate() { audio(); const g = fixed(AC.createGain()); g.connect(master); return g; }
+  function roomOf(out) { const c = fixed(AC.createConvolver()), w = AC.createGain(); c.buffer = ROOM; w.gain.value = 0.32; c.connect(w); w.connect(out); return c; }
   function cut(g) {
     if (!g || !AC) return; const t = AC.currentTime;
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.012);
@@ -2997,13 +3009,13 @@ html.night {
   function liveBus(rev) {
     audio(); if (!AC) return null;
     if (!live) {
-      live = AC.createGain(); live.gain.value = LIVE_UP * SET.master / 100;
-      const clip = AC.createWaveShaper(), n = 2049, c = new Float32Array(n), k = 0.7;
+      live = fixed(AC.createGain()); live.gain.value = LIVE_UP * SET.master / 100;
+      const clip = fixed(AC.createWaveShaper()), n = 2049, c = new Float32Array(n), k = 0.7;
       for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, a = Math.abs(x) * 2; c[i] = Math.sign(x) * (a <= k ? a : k + (1 - k) * Math.tanh((a - k) / (1 - k))) ; }
       const half = AC.createGain(); half.gain.value = 0.5;  // the curve covers -2..2
-      live.connect(half); half.connect(clip); clip.connect(AC.destination);
+      live.connect(half); half.connect(clip); clip.connect(TOP.in);
     }
-    const g = AC.createGain(); g.connect(live);
+    const g = fixed(AC.createGain()); g.connect(live);
     if (rev) { const s = AC.createGain(); s.gain.value = rev; g.connect(s); s.connect(revSend); }
     return g;
   }
@@ -3087,7 +3099,7 @@ html.night {
   const isSyn = sf => typeof sf === 'string' && sf.startsWith('syn:');
   function synVoice(kind, midi, t, vol, dur, dest) {
     if (!AC || !dest) return;
-    const f = 440 * Math.pow(2, (midi - 69) / 12) * SET.a4 / 440, out = AC.createGain(), lp = AC.createBiquadFilter();
+    const f = 440 * Math.pow(2, (midi - 69) / 12) * SET.a4 / 440, out = shut(), lp = AC.createBiquadFilter();
     lp.type = 'lowpass'; lp.connect(out); out.connect(dest);
     const osc = (type, fr, det, g) => { const o = AC.createOscillator(), a = AC.createGain(); o.type = type; o.frequency.value = fr; o.detune.value = det; a.gain.value = g; o.connect(a); a.connect(lp); o.start(t); o.stop(t + dur + 0.8); };
     const env = (a, peak, rel) => { out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(peak, t + a); out.gain.setValueAtTime(peak, t + Math.max(a, dur)); out.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, dur) + rel); };
@@ -3116,17 +3128,17 @@ html.night {
     let k = nearestKey(o, midi); if (fx && fx.alive) { const q = nextTake(o, midi); if (q != null) k = q; }
     const b = o.bufs.get(k);
     if (!b) { decodeKey(o, k); return false; }
-    const src = AC.createBufferSource(), g = AC.createGain();
+    const src = AC.createBufferSource(), g = shut();
     const rate = Math.pow(2, (midi - Math.round(k) + (fx && fx.cents ? fx.cents / 100 : 0)) / 12) * SET.a4 / 440;
     src.buffer = b; src.playbackRate.value = rate;
     if (fx && fx.bend) { const b0 = t + (fx.bendAt || 0); src.playbackRate.setValueAtTime(rate * Math.pow(2, -fx.bend / 12), t); src.playbackRate.setValueAtTime(rate * Math.pow(2, -fx.bend / 12), b0); src.playbackRate.linearRampToValueAtTime(rate, b0 + (fx.bendDur || 0.3)); }
-    if (fx && fx.attack) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + fx.attack); } else g.gain.setValueAtTime(vol, t);
+    if (fx && fx.attack) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + fx.attack); } else { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.001); }
     const end = dur ? Math.min(t + dur, t + b.duration) : t + b.duration;
-    if (dur) { g.gain.setValueAtTime(vol, end); g.gain.exponentialRampToValueAtTime(0.0001, end + (fx && fx.rel || 0.25)); }
+    if (dur) { g.gain.setValueAtTime(vol, Math.max(end, t + 0.0011)); g.gain.exponentialRampToValueAtTime(0.0001, end + (fx && fx.rel || 0.25)); }
     src.connect(g);
     if (fx && fx.pan && AC.createStereoPanner) { const pn = AC.createStereoPanner(); pn.pan.value = fx.pan; g.connect(pn); pn.connect(dest || master); } else g.connect(dest || master);
     if (!dest) { const s = AC.createGain(); s.gain.value = 0.25; g.connect(s); s.connect(revSend); }
-    src.start(t, b.lead || 0); src.stop(end + 0.3);
+    src.start(t, b.lead || 0); src.stop(end + (dur ? (fx && fx.rel || 0.25) + 0.02 : 0.3));
     return true;
   }
 
@@ -3149,7 +3161,7 @@ html.night {
     if (kind === 'piano') {
       const f = mtof(midi), g = AC.createGain(); g.connect(dest || master);
       [[1, 1, 1.8], [2, 0.35, 1.1], [3, 0.15, 0.7], [4.02, 0.08, 0.4]].forEach(([mul, amp, dec]) => {
-        const o = AC.createOscillator(), og = AC.createGain(); o.frequency.value = f * mul;
+        const o = AC.createOscillator(), og = shut(); o.frequency.value = f * mul;
         og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(vol * amp, t + 0.006); og.gain.exponentialRampToValueAtTime(0.0001, t + dec);
         o.connect(og); og.connect(g); o.start(t); o.stop(t + dec + 0.05);
       });
@@ -3418,14 +3430,15 @@ html.night {
   }
 
   /* ---------- map tab ---------- */
-  const S = { inst: SET.main || 'guitar', root: 'C', cat: 'chord', item: 'maj', labels: SET.level === 'beginner' ? 'names' : 'degrees', sound: SET.main === 'piano' ? 'piano' : 'guitar' };
+  const S = { inst: SET.main || 'guitar', root: 'C', cat: 'chord', item: 'maj', labels: SET.level === 'beginner' ? 'names' : 'degrees', sound: SET.main === 'piano' || SET.main === 'bass' ? SET.main : 'guitar' };
   if (SHARED_TO === 'map') {
     const r = fromAscii(SHARED.get('r')), c = SHARED.get('cat'), it = SHARED.get('i');
     if (ROOTS.includes(r)) S.root = r;
     if (LIB[c] && LIB[c].some(x => x.id === it)) { S.cat = c; S.item = it; }
   }
   const $ = id => document.getElementById(id);
-  const kindFor = cell => S.sound === 'piano' ? 'piano' : cell.kind;
+  // the map plays the instrument that is on screen; with all three on screen, the one chosen in Display
+  const mapKind = () => S.inst === 'all' ? S.sound : S.inst;
 
   const onMapPick = cell => playNote(cell.midi, cell.kind === 'piano' ? 'piano' : cell.kind);
   let gNeck = makeNeck('guitar', onMapPick, T('צוואר גיטרה'), MAP_FRETS);
@@ -3448,7 +3461,7 @@ html.night {
     S.cat = v; S.item = { interval: 'm3', chord: 'maj', scale: 'major' }[v]; fillSelect(); renderMap();
   });
   seg($('labels'), [['names', T('שמות תווים')], ['degrees', T('דרגות')]], S.labels, v => { S.labels = v; renderMap(); });
-  seg($('sound'), [['guitar', T('גיטרה')], ['piano', T('פסנתר')]], S.sound, v => { S.sound = v; });
+  seg($('sound'), [['guitar', T('גיטרה')], ['bass', T('בס')], ['piano', T('פסנתר')]], S.sound, v => { S.sound = v; });
   const mapOptsBtn = $('map-opts-btn'), mapOpts = $('map-opts');
   mapOptsBtn.addEventListener('click', () => { mapOpts.hidden = !mapOpts.hidden; mapOptsBtn.setAttribute('aria-expanded', String(!mapOpts.hidden)); });
 
@@ -3564,13 +3577,13 @@ html.night {
     mapFav.sync(); mapFav.list();
   }
   function mapMidis() {
-    const def = currentDef(), base = 48 + parseNote(S.root).pc;
+    const def = currentDef(), base = (mapKind() === 'bass' ? 36 : 48) + parseNote(S.root).pc;  // a bass sounds an octave lower
     const ms = def.deg.map(d => base + degInfo(d).semis);
     if (S.cat === 'scale') ms.push(base + 12);
     return ms;
   }
-  $('play-seq').addEventListener('click', () => playSeq(mapMidis(), S.sound === 'piano' ? 'piano' : 'guitar', S.cat === 'scale' ? 0.28 : 0.4));
-  $('play-chord').addEventListener('click', () => playChord(mapMidis(), S.sound === 'piano' ? 'piano' : 'guitar'));
+  $('play-seq').addEventListener('click', () => playSeq(mapMidis(), mapKind(), S.cat === 'scale' ? 0.28 : 0.4));
+  $('play-chord').addEventListener('click', () => playChord(mapMidis(), mapKind()));
 
   /* ---------- chord shapes and scale positions on the guitar ---------- */
   S.chordView = 'shapes'; S.scaleView = 'all'; S.shapeFam = 'full'; /* full chords first, triads one tap away */ S.shapeMode = 'chord'; S.shapeIdx = 0; S.posIdx = 0;
@@ -3775,9 +3788,10 @@ html.night {
   $('shape-next').addEventListener('click', () => stepShape(1));
   const arpTimer = { t: 0, list: [] };
   $('shape-play').addEventListener('click', () => {
+    const kind = mapKind(), low = ms => kind === 'bass' ? ms.map(m => m - 12) : ms;
     if (arpOn()) {
       const sh = shapes[S.shapeIdx], up = arpMidis(sh), seq = up.concat(up.slice(0, -1).reverse()), cells = arpCells(sh), gap = 0.2;
-      playSeq(seq, 'guitar', gap);
+      playSeq(low(seq), kind, gap);
       $('map-status').textContent = T("ארפג'ו: ") + up.map(m => disp(NAME12[m % 12])).join(' ');
       clearTimeout(arpTimer.t); arpTimer.list.forEach(clearTimeout); arpTimer.list = [];
       seq.forEach((m, i) => arpTimer.list.push(setTimeout(() => {
@@ -3785,11 +3799,11 @@ html.night {
       }, i * gap * 1000)));
       arpTimer.t = setTimeout(() => gNeck.cells.forEach(c => { const d = c.btn.querySelector('.dot'); if (d) d.classList.remove('now'); }), seq.length * gap * 1000 + 200);
     }
-    else if (shapeOn()) { const ms = shapeMidis(shapes[S.shapeIdx]); playChord(ms, 'guitar'); setTimeout(() => playSeq(ms, 'guitar', 0.25), 1200); }
+    else if (shapeOn()) { const ms = low(shapeMidis(shapes[S.shapeIdx])); playChord(ms, kind); setTimeout(() => playSeq(ms, kind, 0.25), 1200); }
     else if (posOn()) {
       const p = positions[S.posIdx];
       const ms = [...new Set(gNeck.cells.filter(c => p.keys.has(c.s + ':' + c.f)).map(c => c.midi))].sort((a, b) => a - b);
-      playSeq(ms, 'guitar', 0.22);
+      playSeq(low(ms), kind, 0.22);
     }
   });
   function renderViewControls() {
@@ -3813,7 +3827,7 @@ html.night {
     $('shape-bar').hidden = S.cat === 'interval';
   }
 
-  function showInst() { ['guitar', 'bass', 'piano'].forEach(k => { $('inst-' + k).hidden = !(S.inst === 'all' || S.inst === k); }); }
+  function showInst() { ['guitar', 'bass', 'piano'].forEach(k => { $('inst-' + k).hidden = !(S.inst === 'all' || S.inst === k); }); $('sound-row').hidden = S.inst !== 'all'; }
   seg($('inst-switch'), [['guitar', T('גיטרה')], ['bass', T('בס')], ['piano', T('פסנתר')]].concat(level() === 'beginner' ? [] : [['all', T('שלושתם')]]), S.inst, v => { S.inst = v; showInst(); renderMap(); });
   fillSelect(); renderMap(); showInst();
 
@@ -4893,7 +4907,7 @@ html.night {
 
   /* ---------- percussion synthesis ---------- */
   function envGain(t, a, peak, dec, dest) {
-    const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+    const g = shut(); g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
     g.connect(dest); return g;
   }
@@ -5067,7 +5081,7 @@ html.night {
   function playSlice(name, t, v, d, gap) {
     const b0 = HITS.bufs[name]; if (!b0) { decodeHits([name]); return; }
     const end0 = b0.end || b0.duration, b = b0.ext && gap > end0 + 0.005 ? b0.ext : b0, len = b === b0 ? end0 : b.duration;
-    const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; src.connect(g); g.connect(d);
+    const src = AC.createBufferSource(), g = shut(); src.buffer = b; src.connect(g); g.connect(d);
     // a stroke that ends before the gap without a ring of its own gets a soft 30 ms fade instead of a cut
     const stop = t + Math.min(gap + 0.004, len), f = Math.min(b === b0 && len < gap ? 0.03 : 0.006, (stop - t) / 2);
     g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, stop - f); g.gain.linearRampToValueAtTime(0.0001, stop);
@@ -5208,8 +5222,8 @@ html.night {
   let SOFT = null;
   function softBus(dest) {
     if (SOFT && SOFT.dest === dest) return SOFT.input;
-    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2300; lp.Q.value = 0.5;
-    const sh = AC.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 1200; sh.gain.value = -4;
+    const lp = fixed(AC.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = 2300; lp.Q.value = 0.5;
+    const sh = fixed(AC.createBiquadFilter()); sh.type = 'highshelf'; sh.frequency.value = 1200; sh.gain.value = -4;
     lp.connect(sh); sh.connect(dest); SOFT = { dest, input: lp }; return lp;
   }
   function springBus(dest) {
@@ -5223,7 +5237,7 @@ html.night {
         lp += 0.35 * (v - lp); hp = 0.97 * (hp + lp - prev); prev = lp; x[i] = hp;
       }
     }
-    const input = AC.createGain(), conv = AC.createConvolver(), wet = AC.createGain();
+    const input = fixed(AC.createGain()), conv = fixed(AC.createConvolver()), wet = AC.createGain();
     SPRING_IR = ir; conv.buffer = ir; wet.gain.value = 0.55; input.connect(dest); input.connect(conv); conv.connect(wet); wet.connect(dest);
     SPRING = { dest, input }; return input;
   }
@@ -5251,15 +5265,16 @@ html.night {
     const cab = [biq('highpass', 70, 0.7), biq('lowshelf', 130, null, 2), biq('peaking', 450, 1.1, -3.5), biq('peaking', 1800, 0.9, 3),
       biq('peaking', 3800, 2.2, -3), biq('lowpass', 5200, 0.9), biq('lowpass', 6800, 0.5)];
     const out = AC.createGain(); out.gain.value = 0;
-    const chain = into.concat([pre, ws], cab, [out]); for (let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1]); out.connect(dest);
+    const chain = into.concat([pre, ws], cab, [out]).map(n => fixed(n, 1)); for (let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1]); out.connect(dest);
     return (AMPS[key] = { dest, ctx: AC, input: into[0], out, last: null });
   }
   function ampChord(ms, t, dur, vol, dest, part) {
     const amp = ampFor(dest, part);
     amp.out.gain.setTargetAtTime(vol * 0.5, Math.max(AC.currentTime, t - 0.004), 0.002);
     // choke the chord before, so two never pile up in the amp
-    if (amp.last && amp.last.end > t) { const g = amp.last.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + 0.012); }
-    const g = AC.createGain(), end = t + dur;
+    // (one already letting go is left alone: lifting it back up for a moment clicked)
+    if (amp.last && amp.last.end - 0.035 > t) { const g = amp.last.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + 0.012); }
+    const g = shut(), end = t + dur;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.002);
     // the release sits before the clipper, which holds a tail up, so it is shorter than the old 80 ms after the amp
     g.gain.setValueAtTime(1, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.035);
@@ -5291,7 +5306,7 @@ html.night {
   }
   function startDrone(type, pc, dest) {
     stopDrone(); if (type === 'off') return;
-    const t = AC.currentTime, out = AC.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 1.5); out.connect(dest);
+    const t = AC.currentTime, out = shut(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 1.5); out.connect(dest);
     const d = drone = { type, out, nodes: [], next: t + 0.05, i: 0, pc };
     const lfo = (rate, depth, param) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g); g.connect(param); o.start(t); d.nodes.push(o); };
     const root = 36 + pc;
@@ -5332,7 +5347,7 @@ html.night {
         const k = nearestKey(o, v.m), b = o.bufs.get(k);
         if (!b) { v.next += 1; continue; }
         const skip = Math.min(0.25, b.duration / 4), L = Math.max(1.2, Math.min(b.duration - skip - 0.1, 4));
-        const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (v.m - k) / 12) * SET.a4 / 440;
+        const src = AC.createBufferSource(), g = shut(); src.buffer = b; src.playbackRate.value = Math.pow(2, (v.m - k) / 12) * SET.a4 / 440;
         const vv = v.v * (DRONE_GAIN[drone.type] || 1);
         g.gain.setValueAtTime(0.0001, v.next); g.gain.linearRampToValueAtTime(vv, v.next + 0.6);
         g.gain.setValueAtTime(vv, v.next + L - 0.7); g.gain.linearRampToValueAtTime(0.0001, v.next + L);
@@ -5351,7 +5366,7 @@ html.night {
     const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2; const f = mtof(midi);
     bp.frequency.setValueAtTime(f * 14, t); bp.frequency.exponentialRampToValueAtTime(f * 3, t + 3.2);
     const body = AC.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = f * 6;
-    const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + 3.6, 0.5);
+    const g = shut(); g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + 3.6, 0.5);
     src.connect(ws); ws.connect(bp); bp.connect(g); src.connect(body); body.connect(g); g.connect(drone.out);
     src.start(t); src.stop(t + 5);
   }
@@ -6551,13 +6566,13 @@ html.night {
   function holdChord(s, part, c, vol, t, dest) {
     const sig = [J.style, J.variant, J.root, c.sf].join('|'); let H = HELD[part]; if (H && H.sig !== sig) { dropHeld(part, t); H = null; }
     const o = SF[c.sf]; if (!o || o.state !== 'ready') return;
-    if (!H) { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = part === 'pad' ? 18000 : 4400; lp.connect(dest); H = HELD[part] = { sig, out: lp, notes: new Map() }; }
+    if (!H) { const lp = fixed(AC.createBiquadFilter()); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = part === 'pad' ? 18000 : 4400; lp.connect(dest); H = HELD[part] = { sig, out: lp, notes: new Map() }; }
     const want = voiced(s, part, c, J.bar, J.step);
     H.notes.forEach((n, m) => { if (!want.includes(m)) { letGo(n, t); H.notes.delete(m); } });
     want.forEach((m, i) => {
       const old = H.notes.get(m); if (old && t < old.until) return;
       const k = nearestKey(o, m), b = o.bufs.get(k); if (!b) { decodeKey(o, k); return; }
-      const L = loopOf(b, /organ/.test(c.sf)), src = AC.createBufferSource(), g = AC.createGain(), n = want.length, rate = Math.pow(2, (m - Math.round(k)) / 12 + (Math.random() - 0.5) * 0.004) * SET.a4 / 440;
+      const L = loopOf(b, /organ/.test(c.sf)), src = AC.createBufferSource(), g = shut(), n = want.length, rate = Math.pow(2, (m - Math.round(k)) / 12 + (Math.random() - 0.5) * 0.004) * SET.a4 / 440;
       src.buffer = L ? L.buf : b; src.playbackRate.value = rate; if (L) { src.loop = true; src.loopStart = L.start; src.loopEnd = L.end; }
       // a note that has to be renewed (no steady part to go round in, or a very long chord) swells in under the one that leaves
       const at = t + (old ? 0 : 0.002 + Math.random() * 0.006), rise = old ? 0.45 : 0.03, life = L ? 60 : (b.duration - (b.lead || 0)) / rate - 0.7;
@@ -6627,13 +6642,15 @@ html.night {
           const gtr = GTR_SF.has(c.sf), up = c.strum && (J.step * 2) % (s.spb || 4) !== 0, spread = c.strum ? Math.min(0.011, 0.045 * beatLen / vo.length * 1.6) : gtr ? 0.005 : 0.003;
           const play = c.strum && vo.length > 4 ? (up ? vo.slice(-4) : vo) : vo, lvl = play.length > 4 ? Math.sqrt(4 / play.length) : 1;
           const hit = (tt, v) => {
-            const feel = 0.9 + Math.random() * 0.18, hv = v * feel * lvl * (up ? 0.86 : 1), lp = AC.createBiquadFilter();
-            lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = (gtr ? 4200 : 3400) * (0.55 + feel * 0.5) * (1 + Math.min(1, v * 2)) * (up ? 1.15 : 1); lp.connect(out);
+            const feel = 0.9 + Math.random() * 0.18, hv = v * feel * lvl * (up ? 0.86 : 1), one = gtr && AC.createStereoPanner, lp = fixed(AC.createBiquadFilter(), one ? 1 : 2);
+            lp.type = 'lowpass'; lp.Q.value = 0.4; lp.frequency.value = (gtr ? 4200 : 3400) * (0.55 + feel * 0.5) * (1 + Math.min(1, v * 2)) * (up ? 1.15 : 1);
+            // a guitar comes from one place, so it is placed once, after the filter, instead of string by string: half the work for the phone
+            if (one) { const pn = AC.createStereoPanner(); pn.pan.value = part === 'comp2' ? 0.24 : -0.18; lp.connect(pn); pn.connect(out); } else lp.connect(out);
             const late = 0.002 + Math.random() * 0.006;
             play.forEach((m, i) => {
               const n = play.length, top = n > 1 && i === n - 1 ? 1.07 : 1, vv = hv * top * (0.94 + Math.random() * 0.12), ord = up ? n - 1 - i : i;
               const at = tt + late + ord * spread * (0.8 + Math.random() * 0.4);
-              const fx = { alive: true, rel: gtr ? 0.12 : 0.18, pan: gtr ? (part === 'comp2' ? 0.24 : -0.18) : n > 1 ? (i / (n - 1) - 0.5) * 0.45 : 0, cents: (Math.random() - 0.5) * 6 };
+              const fx = { alive: true, rel: gtr ? 0.12 : 0.18, pan: gtr ? 0 : n > 1 ? (i / (n - 1) - 0.5) * 0.45 : 0, cents: (Math.random() - 0.5) * 6 };
               if (!sampleAt(c.sf, m, Math.max(AC.currentTime + 0.002, at), vv, dur * beatLen, lp, fx)) synthNote(m, 'piano', tt, v * 0.5, B.comp);
             });
           };
