@@ -10,7 +10,7 @@
 
 **הבא, לפי הסדר (צעד אחד קטן בכל פעם, בעברית, בקצרה):**
 0. **v105 אושר על ידי יונתן 29.12 12:59 ("תעלה, אבדוק בהמשך באייפד") ועלה לאתר ולבנייה.** עוד לא נבדק באייפד אמיתי: לשאול אותו אם המפה חלקה. צילומי חנות חדשים (טיוטה) בענף store-shots-v105, תיקיית store-shots. חזרה: ענפי backup-v104-*.
-1. **נסייני אנדרואיד: 8 מתוך 12** (Play Console > Dashboard, 30.12 23:55; ב-28.12 היו 5). צריך 12 שמצטרפים ל-14 יום ברצף, ואז "Apply for production". לבדוק את המספר ולהציע ליונתן הודעה מוכנה. קישורים: קבוצה https://groups.google.com/g/klivox-testers , הצטרפות https://play.google.com/apps/testing/com.yonatino.klivox , אייפון https://testflight.apple.com/join/Ekt2FeYw (8 התקינו).
+1. **נסייני אנדרואיד: 8 מתוך 12** (Play Console > Dashboard, 30.12 23:55; ב-28.12 היו 5). סטורי לגיוס מתוזמן ל-31.12 12:00 באינסטגרם של יונתן (yonatino.wav, עכשיו חשבון יוצר) דרך Meta Business Suite; התמונה בענף store-shots-v105. צריך 12 שמצטרפים ל-14 יום ברצף, ואז "Apply for production". לבדוק את המספר ולהציע ליונתן הודעה מוכנה. קישורים: קבוצה https://groups.google.com/g/klivox-testers , הצטרפות https://play.google.com/apps/testing/com.yonatino.klivox , אייפון https://testflight.apple.com/join/Ekt2FeYw (8 התקינו).
 2. **יונתן בודק באייפון 12:** סנר מול רים-שוט, גודל התופים, אורגן כפד (טזטה 6/8). עוד לא נבדק בטלפון אמיתי.
 3. "סטונר" ← "רוק מדברי": נעשה ב-v104.
 4. **דף החנות באפל** (App Store Connect): עוד לא מולא. צילומי החנות מציגים ג'אם ותופים ישנים, לצלם מחדש לפני כן.
