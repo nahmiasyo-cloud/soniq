@@ -89,8 +89,8 @@ body[data-view="map"] .fav-msg { bottom: calc(88px + env(safe-area-inset-bottom)
 #view-map .map-desc { margin: var(--s2) 0 0; font-size: var(--fs-s); }
 #view-map #inst-switch { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); position: static; }
 #view-map #inst-switch button { flex: 1 1 auto; border: 0; border-radius: 999px; background: transparent; padding-inline: 18px; }
-#view-map #inst-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-#view-map #view-seg button, #view-map .arp-toggle { min-height: 40px; }
+#view-map #inst-switch button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
+#view-map #view-seg button, #view-map .arp-toggle { min-height: 44px; }
 #view-map .stage > .legend { order: 9; margin-top: var(--s1); }
 #view-map .wood { background: #22161A url(brand/wood/fretboard.webp) center / cover; border-radius: 0 8px 8px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 10px 18px -12px rgba(0,0,0,.8), inset 0 -10px 18px -12px rgba(0,0,0,.8); }
 #view-map .cell { border-right-color: #B9B6AE; }
@@ -156,7 +156,8 @@ body[data-view="map"] .fav-msg { bottom: calc(88px + env(safe-area-inset-bottom)
   --action: #F07A1F;         /* the one main action on a screen */
   --action-hover: #FF8A3D;
   --on-action: #1A0E05;
-  --focus: #F4B433;          /* mustard focus ring, visible on every surface */
+  --focus: #F4B433;
+  --sel: #4A3375; --on-sel: #FFFFFF; --sel-line: #A583EA; --tray: #0A060E; --ctl: #120B18; --ctl-line: #7D668E;          /* mustard focus ring, visible on every surface */
   --tonic: #FF8A3D;          /* the root: sunset orange, with a ring so it reads without colour too */
   --on-tonic: #1A0E05;
   --note: #F6E7D4;           /* the other notes: cream */
@@ -355,9 +356,9 @@ img.ico { object-fit: contain; }
   font-size: var(--fs-s); font-weight: 600; white-space: nowrap; transition: background var(--t-fast) var(--ease);
 }
 .chips button:hover, .seg button:hover { background: var(--hover); }
-.chips button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.chips button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .chips button small { font-weight: 400; color: var(--muted); margin-inline-start: var(--s2); font-size: var(--fs-xs); }
-.chips button[aria-pressed="true"] small { color: var(--on-accent); }
+.chips button[aria-pressed="true"] small { color: var(--on-sel); }
 .chips.mono button { font-family: var(--font-mono); min-width: 44px; padding: 0 var(--s3); }
 .seg { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .p-sound { margin: 0 0 var(--s2); }
@@ -403,7 +404,7 @@ main:focus { outline: none; box-shadow: none; }
 .sr-only-sm { }
 @media (max-width: 600px) { .sr-only-sm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 .arp-toggle { min-height: 40px; padding: 0 var(--s4); border-radius: 999px; border: 1.5px solid var(--border); background: transparent; color: var(--text); font: inherit; font-weight: 600; }
-.arp-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.arp-toggle[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); color: var(--on-sel); }
 .pick-item #item-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pop-lib { width: min(680px, calc(100vw - 32px)); max-height: min(70vh, 580px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: var(--s4); }
 .lib-search { width: 100%; min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--border); border-radius: var(--r1); background: var(--surface); color: var(--text); font: inherit; }
@@ -419,8 +420,8 @@ main:focus { outline: none; box-shadow: none; }
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--s2); }
 .lib-grid button { display: grid; align-content: start; gap: 2px; min-height: 60px; padding: var(--s2) var(--s3); border: 1px solid transparent; border-radius: var(--r1); background: var(--surface); color: var(--text); text-align: start; cursor: pointer; font: inherit; min-width: 0; }
 .lib-grid button:hover { background: var(--hover); }
-.lib-grid button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.lib-grid button[aria-pressed="true"] .lib-f, .lib-grid button[aria-pressed="true"] .lib-name { color: var(--on-accent); }
+.lib-grid button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
+.lib-grid button[aria-pressed="true"] .lib-f, .lib-grid button[aria-pressed="true"] .lib-name { color: var(--on-sel); }
 .lib-sym { justify-self: start; font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-m); line-height: 1.2; overflow-wrap: break-word; }
 .lib-name { font-size: var(--fs-s); font-weight: 600; line-height: 1.3; }
 .lib-f { justify-self: start; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); line-height: 1.3; overflow-wrap: break-word; }
@@ -453,11 +454,11 @@ button, [role="button"], a, input, select, summary, label, .peg, .step { touch-a
 .sheet-close { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text); font-size: 18px; }
 html.sheet-open, html.sheet-open body { overflow: hidden; }
 .pop .seg button:hover, .pop .chips button:hover { background: var(--hover); }
-.pop .seg button[aria-pressed="true"], .pop .chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pop .seg button[aria-pressed="true"], .pop .chips button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .note-grid { display: grid; grid-template-columns: repeat(4, 48px); gap: 6px; }
 .note-grid button { min-height: 44px; border: 0; border-radius: var(--r1); background: var(--surface); font: 600 var(--fs-b) var(--font-mono); }
 .note-grid button:hover { background: var(--hover); }
-.note-grid button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.note-grid button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .welcome { border: 0; border-radius: var(--r3); background: var(--surface); color: var(--text); padding: var(--s6); width: min(480px, calc(100vw - 32px)); box-sizing: border-box; box-shadow: 0 -8px 24px rgba(0,0,0,.5); }
 .welcome::backdrop { background: rgba(13, 6, 24, .86); }
 .welcome h2 { font: 600 var(--fs-l)/1.15 var(--font-display); }
@@ -522,7 +523,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .panel { background: var(--surface-2); border-radius: var(--r2); padding: var(--s4); }
 .panel .seg button { background: var(--surface); }
 .panel .seg button:hover { background: var(--hover); }
-.panel .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.panel .seg button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .share-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .share-msg { margin: 0; color: var(--muted); font-size: var(--fs-xs); max-width: 36ch; overflow-wrap: break-word; }
 .share-msg:empty { display: none; }
@@ -580,7 +581,7 @@ details.more[open] > summary { margin-bottom: var(--s3); }
 .done:focus { outline: none; box-shadow: none; }
 .card .seg button, .card .chips button { background: var(--surface); }
 .card .seg button:hover, .card .chips button:hover { background: var(--hover); }
-.card .seg button[aria-pressed="true"], .card .chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.card .seg button[aria-pressed="true"], .card .chips button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .shape-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
 .shape-nav { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .shape-nav p { margin: 0; font-size: var(--fs-s); font-weight: 600; min-width: 0; }
@@ -635,7 +636,7 @@ details.more[open] > summary { margin-bottom: var(--s3); }
 .hs-str.tuned { stroke: var(--ok); }
 .hs-str.sel { stroke: var(--accent); stroke-width: 3; }
 .tuner-ctl { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; }
-.tuner-ctl button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tuner-ctl button[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); color: var(--on-sel); }
 .chrom-more { margin-top: var(--s4); }
 .mic-site { margin: var(--s3) 0 0; text-align: center; }
 .tu-report { margin: var(--s2) 0; }
@@ -697,12 +698,12 @@ details.more[open] > summary { margin-bottom: var(--s3); }
 .vx-voice .vx-i { color: var(--accent-soft); }
 .vx-mic { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 var(--s3); border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
 .vx-mic img { width: 22px; height: 22px; }
-.vx-mic[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.vx-mic[aria-pressed="true"] img { filter: brightness(0); }
+.vx-mic[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); color: var(--on-sel); }
+.vx-mic[aria-pressed="true"] img { filter: brightness(0) invert(1); }
 .vx-notice { margin: 0; padding: var(--s2) var(--s3); border-radius: 10px; border: 1px solid var(--focus); color: var(--text); font-size: var(--fs-s); }
 .vx-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); }
 .vx-tabs [role="tab"] { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-s); font-weight: 600; padding: 0 4px; line-height: 1.15; }
-.vx-tabs [role="tab"][aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.vx-tabs [role="tab"][aria-selected="true"] { background: var(--sel); color: var(--on-sel); }
 .vx-panel { display: grid; gap: var(--s3); }
 .vx-stage { display: grid; gap: var(--s2); padding: var(--s4); border-radius: var(--r2, 14px); background: var(--surface); min-height: 150px; align-content: start; }
 .vx-kick { margin: 0; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
@@ -813,7 +814,7 @@ details.more[open] > summary { margin-bottom: var(--s3); }
 .set-row .set-text span { display: block; color: var(--muted); font-size: var(--fs-xs); }
 .install-ctl { display: grid; gap: var(--s1); justify-items: start; max-width: 34ch; }
 .set-row .seg button { background: var(--surface); }
-.set-row .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.set-row .seg button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .section-title { font: 600 var(--fs-m)/1.2 var(--font-display); margin-top: var(--s3); }
 .nav a.center svg { color: var(--accent); }
 .nav a svg.duo { width: 36px; }
@@ -1192,7 +1193,7 @@ html.dk-locked .is-full, html.bt-locked .is-full { visibility: visible; }
 .kp-oct .kp-arrow:hover { background: var(--hover); }
 .kp-oct .kp-arrow span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kp-oct-lbl { padding: 0 var(--s1); font-weight: 600; color: var(--muted); }
-.kp.is-full .kp-oct-lbl { display: none; }
+.kp.is-full .kp-oct-t { display: none; }
 .kp.is-full .kp-snd { display: flex; }
 .kp.is-full .kp-snd > button { padding-inline: 14px; white-space: nowrap; }
 .kp-stage { padding: var(--s3); }
@@ -1410,7 +1411,7 @@ html.dk-locked, html.dk-locked body { overflow: hidden; }
 .lp-lenlabel { font-size: var(--fs-s); font-weight: 600; }
 .lp-len .seg button { min-height: 44px; background: var(--surface-2); color: var(--text); cursor: pointer; }
 .lp-len .seg button:hover { background: var(--hover); }
-.lp-len .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.lp-len .seg button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 .lp-len .seg button[aria-disabled="true"] { opacity: .5; cursor: default; }
 /* the one big button: its words say what the next press does */
 .lp-main { display: flex; align-items: center; justify-content: center; gap: var(--s3); width: 100%; min-height: 64px; padding: var(--s2) var(--s4); border: 2px solid transparent; border-radius: var(--r3);
@@ -1974,7 +1975,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 @media (forced-colors: active) { .set-main .seg.inst-tiles .inst-ph { display: none; } .set-main .seg.inst-tiles > button { min-height: 44px; } }
 .set-row > .seg:not(.inst-tiles) { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; padding: 4px; border-radius: 24px; background: color-mix(in srgb, var(--surface) 70%, black); }
 .set-row > .seg:not(.inst-tiles) > button { flex: 1 1 auto; min-height: 44px; padding: 6px 12px; border-radius: 999px; background: transparent; line-height: 1.15; white-space: nowrap; }
-.set-row > .seg:not(.inst-tiles) > button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.set-row > .seg:not(.inst-tiles) > button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); }
 @media (forced-colors: active) { .set-row > .seg:not(.inst-tiles) { border: 1px solid CanvasText; } }
 .set-main .seg.inst-tiles > button, #inst-pick > button { font-size: clamp(12px, 3.5vw, 15px); overflow-wrap: anywhere; }
 /* v95: everything a player chooses is on the screen under its own name; nothing hides behind "more options" */
@@ -1983,7 +1984,7 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 .jam-meta { margin: 0; color: var(--muted); font-size: var(--fs-s); }
 #jam-variants { grid-column: 1 / -1; }
 #jam-variants button, #jam-inst-field .seg button, #jam-drone-field .seg button { min-height: 48px; max-width: 100%; padding: 6px var(--s4); font-size: var(--fs-b); white-space: normal; line-height: 1.2; border: 1px solid var(--border); background: var(--surface-2); }
-#jam-variants button[aria-pressed="true"], #jam-inst-field .seg button[aria-pressed="true"], #jam-drone-field .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+#jam-variants button[aria-pressed="true"], #jam-inst-field .seg button[aria-pressed="true"], #jam-drone-field .seg button[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); color: var(--on-sel); font-weight: 700; }
 #jam-variants button[aria-pressed="true"]::before, #jam-inst-field .seg button[aria-pressed="true"]::before, #jam-drone-field .seg button[aria-pressed="true"]::before { content: "\2713\00a0" / ""; }
 #jam-inst-field:not(:empty) { margin-bottom: var(--s4); }
 #jam-inst-field .seg-label { font: 700 var(--fs-b)/1.3 var(--font-body); color: var(--text); margin-bottom: var(--s2); }
@@ -1996,11 +1997,78 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 @media (max-width: 350px) { body[data-view="jam"] .bar .bar-center .play-round { width: 60px; height: 60px; } body[data-view="jam"] .bar .tempo output { padding: 0; min-width: 0; width: 32px; } }
 @media (prefers-reduced-motion: reduce) { #view-jam .jclick .tap-btn.tapped { animation: none; } }
 @media (forced-colors: active) { #jam-variants button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; } }
+/* v108: one button language in the whole app.
+   1. moving between screens: an icon and a line under the name   2. one choice out of a few: a dark tray, the chosen one in deep purple
+   3. an action: a dark button with a thin frame                  4. orange: only the one main action of the screen
+   The kits of the drums and the beat machine, the photo tiles and the style cards keep their own look. */
+:is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *):has(> button) { gap: 4px; padding: 4px; border-radius: 16px; background: var(--tray); }
+:is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button { border-radius: 12px !important; border: 1px solid transparent !important; background: transparent; color: var(--text); transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+:is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button:hover { background: var(--hover); }
+:is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); border-color: var(--sel-line) !important; }
+#jam-variants > button, #jam-inst-field .seg > button, #jam-drone-field .seg > button { background: transparent; }
+:is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button { flex: 1 0 auto; text-align: center; justify-content: center; }
+@media (max-width: 700px) { #view-map #view-seg { gap: 2px; padding: 3px; } #view-map #view-seg > button { padding-inline: 9px; } #view-map .arp-toggle { padding-inline: 11px; } }
+#view-map #inst-switch { border: 0; border-radius: 16px; background: var(--tray); padding: 4px; gap: 4px; }
+.vx-tabs { background: var(--tray); border-radius: 16px; } .vx-tabs [role="tab"] { border-radius: 12px; border: 1px solid transparent; color: var(--text); } .vx-tabs [role="tab"][aria-selected="true"] { border-color: var(--sel-line); }
+.lib-grid button[aria-pressed="true"], .note-grid button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--sel-line); }
+
+.seg.tools-tabs { gap: 0; padding: 0; background: none; border-bottom: 1px solid var(--border); }
+.seg.tools-tabs > button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 64px; border-radius: 12px 12px 0 0; background: none; color: var(--muted); }
+.seg.tools-tabs > button .ico { width: 24px; height: 24px; flex: none; transition: transform var(--t-mid) var(--ease); }
+.seg.tools-tabs > button::after { content: "" / ""; position: absolute; inset: auto 16% -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent-soft); transform: scaleX(0); transition: transform var(--t-mid) var(--ease); }
+.seg.tools-tabs > button:hover { background: none; color: var(--text); }
+.seg.tools-tabs > button[aria-pressed="true"] { background: none; color: var(--text); font-weight: 700; }
+.seg.tools-tabs > button[aria-pressed="true"] .ico { color: var(--accent-soft); transform: translateY(-1px) scale(1.12); }
+.seg.tools-tabs > button[aria-pressed="true"]::after { transform: none; }
+
+:is(.btn-quiet, .pick-btn, .arp-toggle, .jclick-btn, .nav-btn, .vx-voice, .vx-mic, .select):not(.bt *), #view-jam .jclick .tap-btn { border-radius: 12px; border: 1px solid var(--ctl-line); background-color: var(--ctl); }
+:is(.btn-quiet, .pick-btn, .arp-toggle, .jclick-btn, .nav-btn, .vx-voice, .select):not(.bt *):hover, #view-jam .jclick .tap-btn:hover { background-color: var(--hover); border-color: var(--accent-soft); }
+.pick-btn[aria-expanded="true"] { background-color: var(--sel); border-color: var(--sel-line); }
+:is(.btn-quiet, .nav-btn, .jclick-btn, .arp-toggle):not([aria-pressed="true"], .bt *) > svg { color: var(--accent-soft); }
+.arp-toggle[aria-pressed="true"], .vx-mic[aria-pressed="true"], .tuner-ctl button[aria-pressed="true"]:not(#tg-mic) { background: var(--sel); border-color: var(--sel-line); color: var(--on-sel); }
+#tg-mic, .btn-accent { border-radius: 14px; } #tg-mic { background: var(--action); border-color: transparent; } #tg-mic > svg { color: inherit; }
+.nav-btn { width: 44px; height: 44px; }
+
+[dir="rtl"] .chips button > small[dir="ltr"], [dir="rtl"] .chips button > small { margin-inline: var(--s2); }
+
+/* the controls under a playing instrument: one panel, equal parts */
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar { flex-wrap: nowrap; gap: 0; border-radius: 16px; background: var(--tray); overflow: hidden; }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > * { flex: 1 1 0; min-width: 0; min-height: 68px; border: 0; border-radius: 0; background: none; color: var(--text); justify-content: center; }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > * + * { border-inline-start: 1px solid var(--border); }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > button { flex-direction: column; gap: 6px; padding: 8px 6px; font-size: var(--fs-s); font-weight: 600; line-height: 1.15; text-align: center; }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > button:only-child { flex-direction: row; min-height: 52px; font-size: var(--fs-b); }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar .ico { width: 24px; height: 24px; flex: none; color: var(--accent-soft); }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > button:hover { background: var(--hover); }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); box-shadow: inset 0 -3px 0 var(--sel-line); }
+:is(.bp, .dk, .gp):not(.is-full) > .dk-bar > button:focus-visible, .kp-oct .kp-arrow:focus-visible { outline-offset: -4px; border-radius: 16px; }
+.kp:not(.is-full) .kp-oct { flex: 1.5 1 0 !important; justify-content: space-between; padding: 0; }
+.kp:not(.is-full) .kp-oct .kp-arrow { align-self: stretch; border-radius: 0; background: none; }
+.kp-oct .kp-arrow:disabled { opacity: .35; }
+.kp-oct-lbl { display: grid; justify-items: center; line-height: 1.2; font-size: var(--fs-s); color: var(--text); } .kp-oct-lbl b { font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
+.is-full .dk-side[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); } :is(.bp, .dk, .gp).is-full :is(.dk-full, .dk-side, .kp-oct) { border-radius: 12px; }
+
+/* narrow phones and long languages: nothing leaves its frame */
+:is(.chips, .seg, .vx-tabs) { max-width: 100%; }
+.metro .toolbar > * { min-width: 0; max-width: 100%; } .metro :is(.chips, .seg) { flex: 0 1 auto; min-width: 0; }
+#p-view { margin-top: var(--s2); }
+.lib-tabs { box-sizing: border-box; margin-inline: 0; } .metro :is(.chips, .seg) > button { white-space: normal; flex-shrink: 1 !important; min-width: 0; }
+@media (max-width: 380px) {
+  :is(.bp, .dk, .gp):not(.is-full) > .dk-bar > button { font-size: 12.5px; padding-inline: 3px; overflow-wrap: anywhere; }
+  .kp:not(.is-full) .kp-oct { flex: 1.35 1 0 !important; } .kp-oct-lbl { padding: 0; font-size: 12.5px; }
+  #view-map #inst-switch { gap: 0; } #view-map #inst-switch button { padding-inline: 8px; min-width: 0; }
+}
+@media (max-width: 340px) { .kp:not(.is-full) > .dk-bar { flex-wrap: wrap; } .kp:not(.is-full) > .dk-bar > .kp-oct { order: 3; flex-basis: 100% !important; border-inline-start: 0; border-top: 1px solid var(--border); } }
+
+/* a press is felt: the button gives a little under the finger */
+:is(.chips, .seg, .actions, .jclick, .jam-share) > button:active, :is(.btn-quiet, .pick-btn, .nav-btn, .arp-toggle, .btn-accent):active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { :is(.chips, .seg, .actions, .jclick, .jam-share) > button:active, :is(.btn-quiet, .pick-btn, .nav-btn, .arp-toggle, .btn-accent):active { transform: none; } }
+@media (forced-colors: active) { :is(.chips, .seg, .vx-tabs) > button[aria-pressed="true"], .vx-tabs [aria-selected="true"], .dk-bar > button[aria-pressed="true"], .seg.tools-tabs > button[aria-pressed="true"]::after { background: Highlight !important; color: HighlightText; forced-color-adjust: none; } .dk-bar, .chips, .seg { border: 1px solid CanvasText; } }
 /* night mode: the same Klivox, quieter. Black ground, softer cream, calmer purple and orange. Every text pair stays above 4.5:1 */
 html.night {
   --bg: #000000; --surface: #100D12; --surface-2: #19151C; --hover: #231D27; --border: #3A3340;
   --text: #DDD2C2; --muted: #A89DB0; --accent: #8E74CF; --accent-hover: #A189DC; --accent-soft: #B6A3DE; --on-accent: #08050D;
   --action: #CC7A38; --action-hover: #D98B4C; --on-action: #140A02; --tonic: #D98B50; --note: #D6CAB8; --chordtone: #DE7595; --fav: #DE7595; --focus: #DDB05A;
+  --sel: #382A56; --on-sel: #EFE6F7; --sel-line: #8E74CF; --tray: #0B090D; --ctl: #0D0A0F; --ctl-line: #6E6278;
 }
 .night body, .night .main, .night main { background: #000; }
 .night .steps.chart .step { background: linear-gradient(#2B262E, #211C24); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
@@ -8509,7 +8577,7 @@ html.night {
     const btn = (cls, ico, txt) => { const b = h('button', { type: 'button', class: cls }); b.innerHTML = ico; b.appendChild(h('span', {}, txt)); return b; };
     const ICO_FULL = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const full = btn('dk-full', ICO_FULL, T('מסך מלא')); full.setAttribute('aria-pressed', 'false');
-    const nameBtn = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19V5l7 9 7-9v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('שמות התווים'));
+    const nameBtn = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 17V4l7 3v4M11 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('שמות התווים'));
     const muteBtn = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h3l4-4v8l-4-4M15 9l5 6M20 9l-5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('השתקה בהרמת האצבע'));
     const bar = h('div', { class: 'dk-bar' }, full, nameBtn, muteBtn);
     const root = h('div', { class: 'bp' }, h('div', { class: 'bp-scroll' }, stage), bar, h('p', { class: 'desc dk-tip kbd-only' }, T('במקלדת: חצים לבחירת מיתר וסריג, Enter או רווח לנגינה.')), status);
@@ -8605,11 +8673,12 @@ html.night {
     full.setAttribute('aria-pressed', 'false');
     const down = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('אוקטבה למטה'));
     const up = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('אוקטבה למעלה'));
-    const nameBtn = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19V5l7 9 7-9v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('שמות התווים'));
+    const nameBtn = btn('dk-side', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 17V4l7 3v4M11 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', T('שמות התווים'));
     const sndSeg = h('div', { class: 'seg kp-snd', role: 'group', 'aria-label': T('צליל') });
     // the two octave arrows sit together around the word, as one control
+    const octNo = h('b', {});
     down.classList.add('kp-arrow'); up.classList.add('kp-arrow');
-    const oct = h('div', { class: 'kp-oct', dir: 'ltr', role: 'group', 'aria-label': T('אוקטבה') }, down, h('span', { class: 'kp-oct-lbl', 'aria-hidden': 'true' }, T('אוקטבה')), up);
+    const oct = h('div', { class: 'kp-oct', dir: 'ltr', role: 'group', 'aria-label': T('אוקטבה') }, down, h('span', { class: 'kp-oct-lbl', 'aria-hidden': 'true' }, h('span', { class: 'kp-oct-t' }, T('אוקטבה')), octNo), up);
     const bar = h('div', { class: 'dk-bar' }, full, oct, nameBtn);
     const root = h('div', { class: 'bp kp' }, sndSeg, h('div', { class: 'bp-scroll' }, stage), bar, h('p', { class: 'desc dk-tip kbd-only' }, T('במקלדת: חצים לבחירת קליד, Enter או רווח לנגינה.')), status);
     host.textContent = ''; host.appendChild(root);
@@ -8630,7 +8699,7 @@ html.night {
         b.addEventListener('click', () => { if (tapEcho(b)) return; strike(c); setTimeout(() => release(c), 600); });
       }
       const f = cells.find(c => c.midi % 12 === 0) || cells[0]; f.btn.tabIndex = 0;
-      down.disabled = lo <= 24; up.disabled = lo >= 72;
+      down.disabled = lo <= 24; up.disabled = lo >= 72; octNo.textContent = String(Math.floor(lo / 12) - 1);
       nameBtn.setAttribute('aria-pressed', String(names));
     }
     function setSound(v) {
@@ -8915,6 +8984,9 @@ html.night {
     if (v === 'inst') { wake(); if (TU.mic) stopMic(); openInst(); }
     else if (v === 'tuner') autoListen();
   });
+  // v108: an icon above each tool's name
+  const TAB_ICO = { tuner: '<path d="M8 3v6a4 4 0 0 0 8 0V3M12 13v8"/>', metro: '<path d="M9 3h6l4 18H5zM12 16l5.5-9.5M7 16h10"/>', voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', inst: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 12v7M15 12v7M8 5v7h2V5M14 5v7h2V5"/>' };
+  $('tools-tabs').querySelectorAll('button[data-v]').forEach(b => b.insertAdjacentHTML('afterbegin', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + TAB_ICO[b.dataset.v] + '</svg>'));
   $('tool-metro').hidden = true;
   (() => {  // the tools row: one row of four when every name fits, otherwise two rows of two
     const row = $('tools-tabs'), fit = () => {
