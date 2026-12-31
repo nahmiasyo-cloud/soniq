@@ -51,9 +51,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid
 .step { counter-increment:s; position:relative; padding-inline-start:52px; padding-bottom:26px; }
 .step::before { content:counter(s) / ""; position:absolute; inset-inline-start:0; top:-2px; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); border:2px solid var(--accent-soft); color:var(--cream); font-weight:600; }
 .btn { display:flex; flex-wrap:wrap; column-gap:.35em; align-items:center; justify-content:center; text-align:center; min-height:54px; padding:10px 18px; border-radius:12px; background:var(--accent); color:#0E0912; font-weight:600; text-decoration:none; }
+button.btn { width:100%; border:0; font:inherit; font-weight:600; cursor:pointer; }
 .btn:hover { background:var(--accent-hover); }
 .note { background:var(--surface); border:2px solid var(--mustard); border-radius:14px; padding:16px; margin-bottom:24px; }
-.note p:last-child { margin:12px 0 0; }
+#copied { margin:12px 0 0; font-weight:600; }
+#copied:empty { margin:0; }
+.url { margin:12px 0 0; user-select:all; -webkit-user-select:all; }
 .help { border-top:1px solid var(--line); padding-top:6px; }
 .help summary { cursor:pointer; min-height:48px; padding:10px 0; font-weight:600; }
 .help ul { margin:4px 0 12px; padding-inline-start:22px; }
@@ -81,10 +84,13 @@ footer nav a { display:inline-flex; align-items:center; min-height:44px; }
 
   <section id="android" data-panel aria-labelledby="ta">
     <h2 id="ta">אנדרואיד: 3 צעדים</h2>
-    <div class="note" id="inapp" role="region" aria-label="פתיחה בכרום" hidden>
-      <p><strong>קודם פותחים את הדף בכרום.</strong> הדף נפתח עכשיו מתוך אפליקציה אחרת, ושם ההצטרפות עלולה להיתקע.</p>
-      <a class="btn" id="chrome" href="https://nahmiasyo-cloud.github.io/soniq/join/">פתיחה בכרום</a>
-      <p>לא נפתח? בתפריט שלוש הנקודות למעלה, בוחרים פתיחה בדפדפן.</p>
+    <div class="note" id="inapp" role="region" aria-label="פתיחה בדפדפן" hidden>
+      <p><strong>קודם פותחים את הדף בדפדפן.</strong> הדף נפתח עכשיו בתוך אפליקציה אחרת, ושם ההצטרפות נתקעת.</p>
+      <p>לוחצים על <strong>שלוש הנקודות</strong> למעלה, ואז על <strong>פתיחה בדפדפן</strong> (<span lang="en" dir="ltr">Open in browser</span>).</p>
+      <p>אין אפשרות כזאת? מעתיקים את הקישור ומדביקים אותו בכרום:</p>
+      <button class="btn" type="button" id="copy">העתקת הקישור</button>
+      <p id="copied" role="status"></p>
+      <p class="url" id="url" lang="en" dir="ltr">https://nahmiasyo-cloud.github.io/soniq/join/</p>
     </div>
     <ol class="steps">
       <li class="step">
@@ -149,7 +155,24 @@ footer nav a { display:inline-flex; align-items:center; min-height:44px; }
   // Instagram, Facebook and similar open links in their own window, where Google often sees nobody signed in
   if (android && /; wv\)|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly/i.test(ua)) {
     d.getElementById('inapp').hidden = false;
-    d.getElementById('chrome').href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+    // Those windows ignore intent: links and links that ask for a new tab, so nothing here depends on either
+    d.querySelectorAll('#android a[target]').forEach(function (a) {
+      a.removeAttribute('target');
+      var hint = a.querySelector('.sr-only'); if (hint) hint.remove();
+    });
+    d.getElementById('copy').addEventListener('click', function () {
+      var url = d.getElementById('url'), out = d.getElementById('copied');
+      function say(ok) { out.textContent = ok ? 'הקישור הועתק. עכשיו פותחים את כרום ומדביקים.' : 'לא הצלחנו להעתיק. לוחצים לחיצה ארוכה על הכתובת כאן למטה ומעתיקים.'; }
+      function old() {
+        var sel = getSelection(), rg = d.createRange(), ok = false;
+        rg.selectNodeContents(url); sel.removeAllRanges(); sel.addRange(rg);
+        try { ok = d.execCommand('copy'); } catch (e) {}
+        if (ok) sel.removeAllRanges();
+        say(ok);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url.textContent).then(function () { say(true); }, old);
+      else old();
+    });
   }
 })();
 </script>
