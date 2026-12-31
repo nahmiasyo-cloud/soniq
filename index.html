@@ -5823,11 +5823,10 @@ html.night {
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.65], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.3], ['tom', [29, 30, 31], 0.45]],
           comp: { sf: 'electric_guitar_clean', lo: 64, arp: true, order: [0, 0, 1, 1], spring: true, hits: [...Array(16).keys()].map(i => [i, 0.15, i % 4 ? 0.1 : 0.15]) },
           comp2: { sf: 'electric_guitar_clean', lo: 52, spring: true, hits: [[4, 0.2, 0.16], [12, 0.2, 0.16]] } },
-        // Yonatan's own two snare grooves, every stroke where he played it, with a light kit around them. Do not quantize or replace them:
-        // tried on 31 Dec 2026 and it lost the feel. Only the sound is shaped (tools/shape-loops.py)
-        { id: 'mygreek', he: T("יווני"), bpm: 85, yloop: 'greek', yloopVol: 1.08,
+        // recorded darbuka (Klivox loops) under the band, with a light kit around it
+        { id: 'mygreek', he: T("יווני"), bpm: 85, yloop: 'greek',
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.7], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] },
-        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה"), bpm: 130, yloop: 'darbC', yloopVol: 1.02,
+        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה"), bpm: 130, yloop: 'darbC',
           kit: [['kick', [0, 3, 10], 0.85], ['snare', [4, 12], 0.75], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] }
       ] },
     // electronic: synthesized drum machines, a synth bass and pads; straight sixteenths
