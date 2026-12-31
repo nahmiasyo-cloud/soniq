@@ -6215,9 +6215,12 @@ html.night {
         { id: 'onedrop', he: T("וואן דרופ") },
         { id: 'steppers', he: T("סטפרז"), bpm: 115, bass: 'steppers',
           kit: [['kick', [0, 4, 8, 12], 0.9], ['cross', [8], 0.6], ['hatC', [0, 4, 8, 12], 0.28], ['hatC', [2, 6, 10, 14], 0.42], ['hatC', [7, 15], 0.16]] },
-        // rockers, dub style: the same plain beat (see reggae), with the snare and the skank sent to the delay in dotted eighths
+        // rockers, dub style: the same plain beat (see reggae), with the snare and the skank sent to the delay in dotted eighths, and a delay on the hi-hat
         { id: 'rockers', he: T("רוקרז"), bpm: 82, slow: true, swing: 0, bass: 'rockers',
-          kit: [['kick', [0, 16, 32, 48, 64, 72, 80, 88, 96, 104, 112, 120], 0.9], ['snare', [4, 12], 0.7], ['hatC', [0, 4, 8, 12], 0.34], ['hatC', [2, 6, 10, 14], 0.28]],
+          kit: [['kick', [0, 16, 32, 48, 64, 72, 80, 88, 96, 104, 112, 120], 0.9], ['snare', [4, 12], 0.7], ['hatC', [0, 4, 8, 12], 0.36], ['hatC', [2, 6, 10, 14], 0.36]],
+          // the running hi-hat of "King Tubby Meets Rockers Uptown", measured from the record: between two eighths the delay answers three times,
+          // strongest a sixteenth later (0.77), then a dotted sixteenth (0.36), and what is left of it just after the next stroke (0.23)
+          tapEcho: { voice: 'hatC', taps: [[0.265, 0.77], [0.385, 0.36], [0.645, 0.23]], swell: [0.7, 0.8, 0.9, 1, 1, 1, 0.9, 0.8] },
           kitEcho: { voices: ['snare'], beats: 0.75, n: 2, fb: 0.35 },
           comp: { sf: 'electric_guitar_clean', lo: 60, hits: [[2, 0.12, 0.38], [6, 0.12, 0.38], [10, 0.12, 0.38], [14, 0.12, 0.38]], echo: { beats: 0.75, n: 4, fb: 0.45 } },
           comp2: { sf: 'drawbar_organ', lo: 48, hits: [[1, 0.1, 0.1], [2, 0.1, 0.14], [3, 0.1, 0.1], [5, 0.1, 0.1], [6, 0.1, 0.14], [7, 0.1, 0.1], [9, 0.1, 0.1], [10, 0.1, 0.14], [11, 0.1, 0.1], [13, 0.1, 0.1], [14, 0.1, 0.14], [15, 0.1, 0.1]] } }
@@ -6751,6 +6754,8 @@ html.night {
         const tk = Math.max(AC.currentTime + 0.005, t + (push || 0) + (loose ? (Math.random() * 2 - 1) * loose : 0));
         kh(v, tk, vol, B.drums, s.kitForce);
         if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, B.drums, s.kitForce));
+        // taps: a delay played as an instrument, [beats after the stroke, strength]. swell: how open the send is, bar by bar
+        if (s.tapEcho && s.tapEcho.voice === v) { const w = s.tapEcho.swell[J.bar % s.tapEcho.swell.length]; s.tapEcho.taps.forEach(([bt, g]) => kh(v, tk + bt * beatLen, vol * g * w, B.drums, s.kitForce)); }
       });
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
       // held parts: see holdChord. Whatever this style does not hold any more is let go
