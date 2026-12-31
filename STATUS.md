@@ -3,6 +3,12 @@
 עודכן: 31 בדצמבר 2026 · גרסה באתר: soniq-v108
 אתר: https://nahmiasyo-cloud.github.io/soniq/
 
+## v109 (test copy only, waiting for Yonatan's OK)
+- Opening rebuilt from sketch 1: three full-screen questions in one style (instrument, level, what now). Strips of instrument close-ups; a touch lights the strip and plays one note (sounds/hello-mp3.js). Levels show the chosen instrument with 1, half or all strings/keys lit.
+- New art made in code: brand/play/violin.webp, brand/play/pegs.webp. Code: bigStrip, tapStrip, askStep in index.html.
+- Try it: https://nahmiasyo-cloud.github.io/soniq/test/opening.html (always starts at the first question, own settings key).
+- Next: his OK, then main, gh-pages and app as v109. The small tour cards after the opening still have the older look.
+
 ## ★ מתחילים כאן: "קליווקס ממשיכים" (עודכן 28.12, 23:35)
 **מצב (31.12, 17:45):** v108 באתר. בילד 48 (1.0.48): אייפון נשלח ל-Students. אנדרואיד 48 הועלה ל-Play Console (Closed testing - Alpha, 100%) ונשלח לבדיקת גוגל; 47 כבר אושר ופורסם. חזרה: ענפי backup-v107-*. בדפדפן המובנה ה-Play Console נפתח בחשבון הנכון רק ב-/console/u/1/. עותק הבדיקה ב-test/ נשאר מהסבבים של הסנר ולא מעודכן. מחכה ליונתן: מפה חלקה באייפד; ג'אם נקי באוזניות; מהבודק: איזה טלפון ואיזה סגנון. **הבטחה לבודקי אנדרואיד, אם יונתן שולח את ההודעה:** מי שמחזיק 14 יום מקבל חצי שנה Pro בחינם כשה-Pro יוצא (לשמור רשימה של מי שהחזיק; לא לבקש דירוג בתמורה).
 
