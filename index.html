@@ -2006,6 +2006,13 @@ body[data-view="jam"] .bar .tempo button { display: grid; place-items: center; w
 :is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button:hover { background: var(--hover); }
 :is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button[aria-pressed="true"] { background: var(--sel); color: var(--on-sel); border-color: var(--sel-line) !important; }
 #jam-variants > button, #jam-inst-field .seg > button, #jam-drone-field .seg > button { background: transparent; }
+/* the grooves of a style: from four up, two even columns; the check mark has its own place, so choosing never moves the others */
+#jam-variants > button { position: relative; padding-inline: 26px; }
+#jam-variants > button[aria-pressed="true"]::before { position: absolute; inset-inline-start: 9px; top: 50%; transform: translateY(-50%); content: "\2713" / ""; }
+#jam-variants:not(:has(> :nth-child(4))) > button { padding-inline: 19px; font-size: clamp(14px, 3.9vw, 16px); } #jam-variants:not(:has(> :nth-child(4))) > button[aria-pressed="true"]::before { inset-inline-start: 4px; }
+#jam-variants:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#jam-variants:has(> :nth-child(4)) > button { min-width: 0; overflow-wrap: break-word; } #jam-variants:has(> :nth-child(4)) > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 700px) { #jam-variants:has(> :nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #jam-variants:has(> :nth-child(4)) > button:last-child:nth-child(odd) { grid-column: auto; } }
 :is(.chips, .seg):not(.tools-tabs, .bt-kits, .cat-shelf, .inst-tiles, #inst-pick, #tuner-cat):not(:has(.st-art)):not(.bt *) > button { flex: 1 0 auto; text-align: center; justify-content: center; }
 @media (max-width: 700px) { #view-map #view-seg { gap: 2px; padding: 3px; } #view-map #view-seg > button { padding-inline: 9px; } #view-map .arp-toggle { padding-inline: 11px; } }
 #view-map #inst-switch { border: 0; border-radius: 16px; background: var(--tray); padding: 4px; gap: 4px; }
@@ -3135,6 +3142,29 @@ html.night {
   }
   // MP3 decoding leaves a few dozen milliseconds of silence before the attack; measure it once per sample and skip it,
   // so notes and drums land exactly on the beat in every browser
+  // a few pads carry a constant offset (up to a third of their level): every start and stop of a note moved the speaker with a soft thump
+  function level0(b) {
+    for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); let m = 0, p = 0; for (let i = 0; i < d.length; i++) { m += d[i]; const v = Math.abs(d[i]); if (v > p) p = v; } m /= d.length || 1; if (Math.abs(m) > p * 0.05) for (let i = 0; i < d.length; i++) d[i] -= m; }
+  }
+  // many instrument recordings stop dead after about three seconds, in the middle of the sound: on a slow groove a held note ended with a
+  // loud click. Where the sound is cut like that, its last 90 ms die away instead
+  function tidyEnd(b) {
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const d = b.getChannelData(c), n = d.length; let p = 0; for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > p) p = v; }
+      let e = n - 1; while (e > 0 && Math.abs(d[e]) < p * 0.004) e--;
+      let q = 0; for (let i = Math.max(0, e - Math.round(b.sampleRate * 0.012)); i <= e; i++) q = Math.max(q, Math.abs(d[i]));
+      if (q < p * 0.012) continue;
+      const f = Math.min(e, Math.round(b.sampleRate * 0.09)), from = e - f; for (let i = from; i < n; i++) { const w = i >= e ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (i - from) / f); d[i] *= w; }
+    }
+  }
+  // the tabla strokes begin at full height from one sample to the next, which is a tick on top of the skin: the first 0.9 ms rise instead
+  function softStart(b) {
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const d = b.getChannelData(c); let p = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > p) p = v; }
+      let i = 0; while (i < d.length && Math.abs(d[i]) < p * 0.06) i++;
+      const f = Math.round(b.sampleRate * 0.0009); for (let j = 0; j < f && i + j < d.length; j++) d[i + j] *= Math.sin(Math.PI / 2 * (j + 0.5) / f) ** 2;
+    }
+  }
   function leadOf(b) {
     const d = b.getChannelData(0), n = Math.min(d.length, Math.floor(b.sampleRate * 0.5)); let pk = 0;
     for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; }
@@ -3159,7 +3189,7 @@ html.night {
     audio();
     const b64 = o.data[k].split(',')[1], bin = atob(b64), arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    const p = new Promise(res => AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); o.bufs.set(k, b); o.pend.delete(k); res(b); }, () => { o.pend.delete(k); res(null); }));
+    const p = new Promise(res => AC.decodeAudioData(arr.buffer, b => { level0(b); tidyEnd(b); b.lead = leadOf(b); o.bufs.set(k, b); o.pend.delete(k); res(b); }, () => { o.pend.delete(k); res(null); }));
     o.pend.set(k, p); return p;
   }
   // make sure the notes are decoded before a groove starts
@@ -4975,9 +5005,12 @@ html.night {
   renderSettings(); buildQNeck(); updateScore(); renderModes(); showPane('home');
 
   /* ---------- percussion synthesis ---------- */
+  const RISE = Float32Array.from({ length: 17 }, (_, i) => Math.sin(Math.PI / 2 * i / 16) ** 2);
   function envGain(t, a, peak, dec, dest) {
-    const g = shut(); g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+    const g = shut(), top = Math.max(peak, 0.0002);
+    // v108: a rounded rise. The old one climbed ever faster and stopped at a corner, and on a low drum (surdo, electronic kick) the corner ticked
+    try { g.gain.setValueCurveAtTime(RISE.map(v => v * top), t, a); g.gain.setValueAtTime(top, t + a + 0.0001); } catch (e) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(top, t + a); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
     g.connect(dest); return g;
   }
   function tone(t, f0, f1, dec, peak, dest, type) {
@@ -5030,7 +5063,7 @@ html.night {
   // recorded one-shots: darbuka and frame drum (VCSL) and the drum kit (Karoryfer Big Rusty Drums), all CC0;
   // the synth voices stay as the fallback until they load
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
-  const HIT_FILES = [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['sounds/drums_drs-mp3.js', 'SONIQ_DRS']];
+  const HIT_FILES = [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['sounds/drums_drs-mp3.js', 'SONIQ_DRS'], ['sounds/snare_roll-mp3.js', 'SONIQ_ROLL']];
   function loadHits() {
     if (HITS.promise) return HITS.promise;
     return (HITS.promise = Promise.all(HIT_FILES.map(([src, key]) => window[key] ? true : new Promise(res => {
@@ -5046,6 +5079,7 @@ html.night {
   function hitsFor(s) {
     const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s, v)) n.push(drsName(s, v), drsName(s, v) + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
+    if (s.roll) for (let i = 1; i <= 6; i++) n.push('r-snare' + i);
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
     return [...new Set(n.concat(...n.map(takeKeys)))];
   }
@@ -5055,7 +5089,7 @@ html.night {
       if (HITS.bufs[k]) return true; if (HITS.pend[k]) return HITS.pend[k];
       const bin = atob(HITS.data[k].split(',')[1]), arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return (HITS.pend[k] = new Promise(res => { const end = () => { delete HITS.pend[k]; res(); }; AC.decodeAudioData(arr.buffer, b => { b.lead = leadOf(b); if (k.startsWith('yl-')) ylPrep(k, b); HITS.bufs[k] = b; end(); }, end); }));
+      return (HITS.pend[k] = new Promise(res => { const end = () => { delete HITS.pend[k]; res(); }; AC.decodeAudioData(arr.buffer, b => { if (!YL_JOINED.some(q => k.startsWith('yl-' + q + '-'))) tidyEnd(b); if (k.startsWith('tabla-')) softStart(b); b.lead = leadOf(b); if (k.startsWith('yl-')) ylPrep(k, b); HITS.bufs[k] = b; end(); }, end); }));
     }));
   }
   /* a drummer's hand: while a groove plays (HUM), every stroke differs a little in strength, brightness and tuning, harder
@@ -5065,12 +5099,15 @@ html.night {
     let key = name; const takes = takeKeys(name).filter(k => HITS.bufs[k]);
     if (takes.length) { const pool = takes.filter(k => k !== lastTake[name]), from = pool.length ? pool : takes; key = lastTake[name] = from[Math.floor(Math.random() * from.length)]; }
     const b = HITS.bufs[key]; if (!b) { decodeHits([name].concat(takeKeys(name))); return false; }
-    const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = b; g.gain.value = v; if (rate) src.playbackRate.value = rate;
+    const src = AC.createBufferSource(), g = shut(); src.buffer = b; if (rate) src.playbackRate.value = rate; let gv = v;
     if (HUM) {
       const low = /kick/.test(name), r = Math.random() * 2 - 1, f = AC.createBiquadFilter();
-      g.gain.value = v * (1 + r * (low ? 0.05 : 0.1)); src.playbackRate.value = (rate || 1) * (1 + (Math.random() * 2 - 1) * (low ? 0.004 : 0.008));
+      gv = v * (1 + r * (low ? 0.05 : 0.1)); src.playbackRate.value = (rate || 1) * (1 + (Math.random() * 2 - 1) * (low ? 0.004 : 0.008));
       f.type = 'highshelf'; f.frequency.value = low ? 1500 : 3500; f.gain.value = r * (low ? 1.2 : 2) + (HUM.accent - 1) * 9; src.connect(f); f.connect(g);
     } else src.connect(g);
+    // v108: many drum recordings begin in the middle of a wave, and starting them at full strength made a tiny tick under the stroke
+    // (country, funk, Dixieland, pop...). They open over 0.8 ms, which is inside the silence before the stick lands
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gv, t + 0.0008);
     g.connect(d); src.start(t, b.lead || 0); return true;
   }
   // The recorded darbuka grooves are cut into strokes. Each cut ran 23 ms past the next stroke and faded there, and the ring
@@ -5078,7 +5115,7 @@ html.night {
   // then silence, so the groove sounded chopped. Now each stroke plays only its own sound; where its ring was cut, the ring
   // carries on (its strongest partials, fitted to the last 20 ms, dying away at the rate the stroke was already decaying);
   // and a new stroke stops the one before, like a hand on the skin. At the recorded tempo it sounds as before.
-  const YL_JOINED = ['darbA', 'darbC', 'greek']; // cut back to back from one take: the last 23 ms are the next stroke
+  const YL_JOINED = ['darbA']; // cut back to back from one take: the last 23 ms are the next stroke
   function ylEnd(name, b) {
     const sr = b.sampleRate, x = b.getChannelData(0);
     if (YL_JOINED.some(g => name.startsWith('yl-' + g + '-'))) return Math.max(1, b.length - Math.round(sr * 0.023));
@@ -5153,7 +5190,7 @@ html.night {
     const src = AC.createBufferSource(), g = shut(); src.buffer = b; src.connect(g); g.connect(d);
     // a stroke that ends before the gap without a ring of its own gets a soft 30 ms fade instead of a cut
     const stop = t + Math.min(gap + 0.004, len), f = Math.min(b === b0 && len < gap ? 0.03 : 0.006, (stop - t) / 2);
-    g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, stop - f); g.gain.linearRampToValueAtTime(0.0001, stop);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.0008); g.gain.setValueAtTime(v, Math.max(stop - f, t + 0.0009)); g.gain.linearRampToValueAtTime(0.0001, stop);
     src.start(t, 0); src.stop(stop + 0.005);
   }
   const DAF_JINGLE = { D: [0.35, 0.09], T: [0.32, 0.22], K: [0.24, 0.26], S: [0.4, 0.3] };
@@ -5221,7 +5258,7 @@ html.night {
     // the mandolin chop: a fretted chord damped the instant it sounds, mostly pick scratch with a short woody knock
     chop: (t, v, d) => { noise(t, 0.035, 0.32 * v, 'bandpass', 2300, 1.6, d); tone(t, 620, 540, 0.03, 0.12 * v, d, 'triangle'); },
     // electronic drums, synthesized like the classic drum machines: a punchy kick, a noisy snare, tight and open hats
-    ekick: (t, v, d) => { tone(t, 150, 44, 0.32, 0.72 * v, d); noise(t, 0.005, 0.25 * v, 'highpass', 3000, 1, d); },
+    ekick: (t, v, d) => { tone(t, 150, 44, 0.32, 0.72 * v, d); noise(t, 0.007, 0.3 * v, 'bandpass', 2600, 0.8, d); },
     esnare: (t, v, d) => { noise(t, 0.16, 0.38 * v, 'bandpass', 2600, 0.7, d); tone(t, 230, 180, 0.08, 0.25 * v, d); },
     ehat: (t, v, d) => noise(t, 0.03, 0.22 * v, 'highpass', 9500, 1, d),
     ehatO: (t, v, d) => noise(t, 0.17, 0.18 * v, 'highpass', 8200, 1, d),
@@ -5248,6 +5285,22 @@ html.night {
         const nx = i + 1 < m.slices.length ? m.slices[i + 1][0] : m.slices[0][0] + m.steps;
         playSlice(k, Math.max(AC.currentTime + 0.005, t + (p - pos) * st), vol, d, (nx - p) * st);
       });
+    });
+  }
+  // v108: two of Yonatan's phone recordings were snare grooves, cut short and with the bass drum and the room in them. The playing stays
+  // his: every stroke below is [place in sixteenths, strength in dB] as measured in his takes (small leans off the grid included).
+  // The sound is DRSKit's snare in six real strengths, four takes each, so a ghost note is a recording of a ghost note, and it rings.
+  const ROLLS = {
+    greek: { steps: 16, hits: [[0, -13], [0.69, -17], [1.95, -3], [2.56, -15], [3.75, -12], [4, -5], [6.95, 0], [8.04, -8], [8.88, -15], [9.4, -21], [10.06, -2], [12, -1], [12.89, -20], [13.8, -23], [14.97, -5]] },
+    funk: { steps: 32, hits: [[0, -3], [2.1, -10], [3.1, -13], [4, -2], [6.2, -2], [8.1, -8], [9.06, -4], [10.1, -8], [11.05, -12], [12, -1], [13.2, -16], [14.12, -13], [15.08, -5], [16, -3], [18.1, -11], [19.14, -15], [20, -2], [22, -4], [24.15, -13], [25.08, -3], [26.03, -7], [27.06, -13], [28, -1], [29.2, -16], [30.1, -8], [31.08, -4]] }
+  };
+  const ROLL_AT = [-24, -18, -12.5, -7.2, -3]; // where one strength gives way to the next
+  function rollStep(s, t, d) {
+    const R = ROLLS[s.roll], pos = (J.bar * s.steps + J.step) % R.steps, st = stepTime(s);
+    R.hits.forEach(([p, db]) => {
+      const at = Math.round(p); if (at % R.steps !== pos) return;
+      const v = (s.rollVol || 1) * Math.pow(10, db / 27), layer = 1 + ROLL_AT.filter(x => db > x).length, f = strokeFeel(s, 'snare', J.step); HUM = f;
+      try { if (!playHit('r-snare' + layer, Math.max(AC.currentTime + 0.002, t + (p - at) * st + f.dt * 0.6), v, d)) kitHit('snare', Math.max(AC.currentTime + 0.002, t + (p - at) * st), v, d, null, s); } finally { HUM = null; }
     });
   }
   // v97: the kit Yonatan picked by ear for the jam: DRSKit (DrumGizmo, CC BY 4.0), four takes of each drum in two strengths.
@@ -5787,11 +5840,11 @@ html.night {
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.65], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.3], ['tom', [29, 30, 31], 0.45]],
           comp: { sf: 'electric_guitar_clean', lo: 64, arp: true, order: [0, 0, 1, 1], spring: true, hits: [...Array(16).keys()].map(i => [i, 0.15, i % 4 ? 0.1 : 0.15]) },
           comp2: { sf: 'electric_guitar_clean', lo: 52, spring: true, hits: [[4, 0.2, 0.16], [12, 0.2, 0.16]] } },
-        // recorded darbuka (Klivox loops) under the band, with a light kit around it
-        { id: 'mygreek', he: T("יווני"), bpm: 85, yloop: 'greek',
-          kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.7], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] },
-        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה"), bpm: 130, yloop: 'darbC',
-          kit: [['kick', [0, 3, 10], 0.85], ['snare', [4, 12], 0.75], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] }
+        // Yonatan's own two snare grooves (ROLLS), with the kit around them
+        { id: 'mygreek', he: T("יווני"), bpm: 85, roll: 'greek', rollVol: 1.02,
+          kit: [['kick', [0, 8], 0.85], ['kick', [4, 12], 0.5], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] },
+        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה"), bpm: 130, roll: 'funk', rollVol: 1.12,
+          kit: [['kick', [0, 3, 10], 0.85], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] }
       ] },
     // electronic: synthesized drum machines, a synth bass and pads; straight sixteenths
     { id: 'house', fam: 'west', he: T("האוס"), origin: T("שיקגו"), meter: '4/4', steps: 16, spb: 4, bpm: 124,
@@ -6679,6 +6732,7 @@ html.night {
         if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, B.drums, s.kitForce));
       });
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
+      if (s.roll && !muted('kit')) rollStep(s, t, B.drums);
       // held parts: see holdChord. Whatever this style does not hold any more is let go
       const held = {}; if (heldPad(s.pad) && !muted('pad')) held.pad = [s.pad, s.pad.vol || 0.2];
       [['comp', s.comp], ['comp2', s.comp2]].forEach(([p, c]) => { if (heldComp(s, c) && !muted(p)) held[p] = [c, c.hits[0][2]]; });
