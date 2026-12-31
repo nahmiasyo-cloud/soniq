@@ -5064,7 +5064,7 @@ html.night {
   // recorded one-shots: darbuka and frame drum (VCSL) and the drum kit (Karoryfer Big Rusty Drums), all CC0;
   // the synth voices stay as the fallback until they load
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
-  const HIT_FILES = [['../sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['../sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['../sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['../sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['../sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['../sounds/drums_drs-mp3.js', 'SONIQ_DRS'], ['sounds/snare_roll-mp3.js', 'SONIQ_ROLL']];
+  const HIT_FILES = [['../sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['../sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['../sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['../sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['../sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['../sounds/drums_drs-mp3.js', 'SONIQ_DRS']];
   function loadHits() {
     if (HITS.promise) return HITS.promise;
     return (HITS.promise = Promise.all(HIT_FILES.map(([src, key]) => window[key] ? true : new Promise(res => {
@@ -5080,7 +5080,6 @@ html.night {
   function hitsFor(s) {
     const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s, v)) n.push(drsName(s, v), drsName(s, v) + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
-    if (s.roll) for (let i = 1; i <= 6; i++) n.push('r-snare' + i);
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
     return [...new Set(n.concat(...n.map(takeKeys)))];
   }
@@ -5116,7 +5115,7 @@ html.night {
   // then silence, so the groove sounded chopped. Now each stroke plays only its own sound; where its ring was cut, the ring
   // carries on (its strongest partials, fitted to the last 20 ms, dying away at the rate the stroke was already decaying);
   // and a new stroke stops the one before, like a hand on the skin. At the recorded tempo it sounds as before.
-  const YL_JOINED = ['darbA', 'greek']; // cut back to back from one take: the last 23 ms are the next stroke
+  const YL_JOINED = ['darbA', 'darbC', 'greek']; // cut back to back from one take: the last 23 ms are the next stroke
   function ylEnd(name, b) {
     const sr = b.sampleRate, x = b.getChannelData(0);
     if (YL_JOINED.some(g => name.startsWith('yl-' + g + '-'))) return Math.max(1, b.length - Math.round(sr * 0.023));
@@ -5286,21 +5285,6 @@ html.night {
         const nx = i + 1 < m.slices.length ? m.slices[i + 1][0] : m.slices[0][0] + m.steps;
         playSlice(k, Math.max(AC.currentTime + 0.005, t + (p - pos) * st), vol, d, (nx - p) * st);
       });
-    });
-  }
-  // v108: one of Yonatan's phone recordings (the fast one) was a snare groove, cut short and with the bass drum and the room in them. The playing stays
-  // his: every stroke below is [place in sixteenths, strength in dB] as measured in his takes (small leans off the grid included).
-  // The sound is DRSKit's snare in six real strengths, four takes each, so a ghost note is a recording of a ghost note, and it rings.
-  const ROLLS = {
-    funk: { steps: 32, hits: [[0, -3], [2.1, -10], [3.1, -13], [4, -2], [6.2, -2], [8.1, -8], [9.06, -4], [10.1, -8], [11.05, -12], [12, -1], [13.2, -16], [14.12, -13], [15.08, -5], [16, -3], [18.1, -11], [19.14, -15], [20, -2], [22, -4], [24.15, -13], [25.08, -3], [26.03, -7], [27.06, -13], [28, -1], [29.2, -16], [30.1, -8], [31.08, -4]] }
-  };
-  const ROLL_AT = [-24, -18, -12.5, -7.2, -3]; // where one strength gives way to the next
-  function rollStep(s, t, d) {
-    const R = ROLLS[s.roll], pos = (J.bar * s.steps + J.step) % R.steps, st = stepTime(s);
-    R.hits.forEach(([p, db]) => {
-      const at = Math.floor(p); if (at !== pos) return; // never earlier than its own step, so a slow phone cannot be late for it
-      const v = (s.rollVol || 1) * Math.pow(10, db / 27), name = 'r-snare' + (1 + ROLL_AT.filter(x => db > x).length), f = strokeFeel(s, 'snare', J.step); HUM = f;
-      try { if (!playHit(name, Math.max(AC.currentTime + 0.002, t + (p - at) * st + f.dt * 0.6), v, d)) kitHit('snare', Math.max(AC.currentTime + 0.002, t + (p - at) * st), v, d, null, s); } finally { HUM = null; }
     });
   }
   // v97: the kit Yonatan picked by ear for the jam: DRSKit (DrumGizmo, CC BY 4.0), four takes of each drum in two strengths.
@@ -5840,11 +5824,12 @@ html.night {
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.65], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.3], ['tom', [29, 30, 31], 0.45]],
           comp: { sf: 'electric_guitar_clean', lo: 64, arp: true, order: [0, 0, 1, 1], spring: true, hits: [...Array(16).keys()].map(i => [i, 0.15, i % 4 ? 0.1 : 0.15]) },
           comp2: { sf: 'electric_guitar_clean', lo: 52, spring: true, hits: [[4, 0.2, 0.16], [12, 0.2, 0.16]] } },
-        // Yonatan's own two snare grooves (ROLLS), with the kit around them
-        { id: 'mygreek', he: T("יווני"), bpm: 85, yloop: 'greek',
+        // Yonatan's own two snare grooves, every stroke where he played it, with a light kit around them. Do not quantize or replace them:
+        // tried on 31 Dec 2026 and it lost the feel. Only the sound is shaped (tools/shape-loops.py)
+        { id: 'mygreek', he: T("יווני"), bpm: 85, yloop: 'greek', yloopVol: 1.08,
           kit: [['kick', [0, 8], 0.85], ['snare', [4, 12], 0.7], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] },
-        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה"), bpm: 130, roll: 'funk', rollVol: 1.12,
-          kit: [['kick', [0, 3, 10], 0.85], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] }
+        { id: 'mydarbc', he: T("פאנק עם דרבוקה מהירה"), bpm: 130, yloop: 'darbC', yloopVol: 1.02,
+          kit: [['kick', [0, 3, 10], 0.85], ['snare', [4, 12], 0.75], ['hatC', [0, 2, 4, 6, 8, 10, 12, 14], 0.22]] }
       ] },
     // electronic: synthesized drum machines, a synth bass and pads; straight sixteenths
     { id: 'house', fam: 'west', he: T("האוס"), origin: T("שיקגו"), meter: '4/4', steps: 16, spb: 4, bpm: 124,
@@ -6732,7 +6717,6 @@ html.night {
         if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, B.drums, s.kitForce));
       });
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
-      if (s.roll && !muted('kit')) rollStep(s, t, B.drums);
       // held parts: see holdChord. Whatever this style does not hold any more is let go
       const held = {}; if (heldPad(s.pad) && !muted('pad')) held.pad = [s.pad, s.pad.vol || 0.2];
       [['comp', s.comp], ['comp2', s.comp2]].forEach(([p, c]) => { if (heldComp(s, c) && !muted(p)) held[p] = [c, c.hits[0][2]]; });
