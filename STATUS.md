@@ -1,13 +1,7 @@
 # Klivox (לשעבר SONIQ): מצב הפרויקט
 
-עודכן: 31 בדצמבר 2026 · גרסה באתר: soniq-v108
+עודכן: 31 בדצמבר 2026 · גרסה באתר: soniq-v109
 אתר: https://nahmiasyo-cloud.github.io/soniq/
-
-## v109 (test copy only, waiting for Yonatan's OK)
-- Opening rebuilt from sketch 1: three full-screen questions in one style (instrument, level, what now). Strips of instrument close-ups; a touch lights the strip and plays one note (sounds/hello-mp3.js). Levels show the chosen instrument with 1, half or all strings/keys lit.
-- New art made in code: brand/play/violin.webp, brand/play/pegs.webp. Code: bigStrip, tapStrip, askStep in index.html.
-- Try it: https://nahmiasyo-cloud.github.io/soniq/test/opening.html (always starts at the first question, own settings key).
-- Next: his OK, then main, gh-pages and app as v109. The small tour cards after the opening still have the older look.
 
 ## ★ מתחילים כאן: "קליווקס ממשיכים" (עודכן 28.12, 23:35)
 **מצב (31.12, 17:45):** v108 באתר. בילד 48 (1.0.48): אייפון נשלח ל-Students. אנדרואיד 48 הועלה ל-Play Console (Closed testing - Alpha, 100%) ונשלח לבדיקת גוגל; 47 כבר אושר ופורסם. חזרה: ענפי backup-v107-*. בדפדפן המובנה ה-Play Console נפתח בחשבון הנכון רק ב-/console/u/1/. עותק הבדיקה ב-test/ נשאר מהסבבים של הסנר ולא מעודכן. מחכה ליונתן: מפה חלקה באייפד; ג'אם נקי באוזניות; מהבודק: איזה טלפון ואיזה סגנון. **הבטחה לבודקי אנדרואיד, אם יונתן שולח את ההודעה:** מי שמחזיק 14 יום מקבל חצי שנה Pro בחינם כשה-Pro יוצא (לשמור רשימה של מי שהחזיק; לא לבקש דירוג בתמורה).
@@ -31,6 +25,15 @@
 - אנדרואיד: Klivox.aab מ-release android-build (gh api עם Accept: application/octet-stream) ← ענף aab-upload ← בדפדפן המובנה: Closed testing > Create new release, fetch במקטעי Range עם בדיקת SHA-256 ו-DataTransfer ל-input ← הערות en-GB + iw-IL ← Next ← Save ← Publishing overview ← Submit ← Send. אזהרת deobfuscation לא מזיקה.
 - בדיקות: tools/check.py, test-all-styles.py, test-drums-touch.py, test-open-sideways.py, test-held-chords.py, test-stop.py, test-jam-layout.py, rec-jam.py (הקלטת הג'אם ומדידה). חלק מהסקריפטים מניחים נתיבים ב-/tmp ושרת tools/srv.py על 8811.
 - צלילים: tools/jam-drs.py (תופי הג'אם), drum-padkits.py + pad-balance.py (כלי התופים), jam-sounds.py (בס וגיטרות). מקורות הדגימות לא בריפו: לשכפל מחדש מ-GitHub (sfzinstruments).
+
+## 31.12 – v109 (יונתן אישר 19:39, "A מאשר להעלות את כל מה שחדש"; גיבוי backup-v108-*): מסך הכניסה החדש
+- **שלוש שאלות ברצף אחד, מסך מלא:** על מה מנגנים, באיזו רמה, מה עושים עכשיו. תקריבים של כלים אמיתיים; נגיעה מאירה ומשמיעה צליל אחד (sounds/hello-mp3.js, נחתך מדגימות קיימות).
+- **מסך הרמות (גרסה A):** תמונה אחת גדולה של הכלי שנבחר, ומילים פשוטות: מתחילים / ביניים / מקצועי. אחרי כ-15 רעיונות: בדיחות, "חיים מזה", p/mf/fff = "מאולץ". **כלל: טקסט פשוט, התמונה עושה את העבודה.**
+- תמונות חדשות שצוירו בקוד: brand/play/violin.webp, pegs.webp. קוד: bigStrip, bigArt, tapStrip, askStep, levelStep.
+- **נבדק:** 28 צירופי שפה/מסך (test-qa-all), axe 0, ניגודיות טקסט 5.5 ומעלה בכל המסכים שנמדדו, מקלדת, 320 עד 1440, טלפון לרוחב, WebKitGTK. לא נבדק על טלפון אמיתי (במיוחד הצליל בנגיעה הראשונה באייפון).
+- לנסות שוב את הכניסה בלי למחוק הגדרות: https://nahmiasyo-cloud.github.io/soniq/test/opening.html
+- **רעיון שמור:** גרסה B, גיטרה שהצבע שלה נשחק מלמעלה למטה. להשוואה: https://claude.ai/artifact/7uJfMiwzPq6sdA2vJ8iWas
+- כרטיסי הסיור הקטנים שאחרי הכניסה עוד במראה הישן.
 
 ## 31.12 – v108 (יונתן אישר 17:25, "יאללה, תעלה גרסה"; גיבוי backup-v107-*): שפת כפתורים אחת לכל האפליקציה
 - **הבקשה (סרטון מהאייפד):** הלשוניות ושורת "מסך מלא / אוקטבה / שמות התווים" לא יפות ולא מקצועיות; שיפור בכל מקום עם אותם כפתורים. נבחר כיוון 2 (נקי עם אייקונים).
