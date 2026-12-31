@@ -1,6 +1,6 @@
 # Klivox (לשעבר SONIQ): מצב הפרויקט
 
-עודכן: 31 בדצמבר 2026 · גרסה באתר: soniq-v108
+עודכן: 31 בדצמבר 2026 · גרסה באתר: soniq-v109
 אתר: https://nahmiasyo-cloud.github.io/soniq/
 
 ## ★ מתחילים כאן: "קליווקס ממשיכים" (עודכן 28.12, 23:35)
@@ -25,6 +25,15 @@
 - אנדרואיד: Klivox.aab מ-release android-build (gh api עם Accept: application/octet-stream) ← ענף aab-upload ← בדפדפן המובנה: Closed testing > Create new release, fetch במקטעי Range עם בדיקת SHA-256 ו-DataTransfer ל-input ← הערות en-GB + iw-IL ← Next ← Save ← Publishing overview ← Submit ← Send. אזהרת deobfuscation לא מזיקה.
 - בדיקות: tools/check.py, test-all-styles.py, test-drums-touch.py, test-open-sideways.py, test-held-chords.py, test-stop.py, test-jam-layout.py, rec-jam.py (הקלטת הג'אם ומדידה). חלק מהסקריפטים מניחים נתיבים ב-/tmp ושרת tools/srv.py על 8811.
 - צלילים: tools/jam-drs.py (תופי הג'אם), drum-padkits.py + pad-balance.py (כלי התופים), jam-sounds.py (בס וגיטרות). מקורות הדגימות לא בריפו: לשכפל מחדש מ-GitHub (sfzinstruments).
+
+## 31.12 – v109 (יונתן אישר 19:39, "A מאשר להעלות את כל מה שחדש"; גיבוי backup-v108-*): מסך הכניסה החדש
+- **שלוש שאלות ברצף אחד, מסך מלא:** על מה מנגנים, באיזו רמה, מה עושים עכשיו. תקריבים של כלים אמיתיים; נגיעה מאירה ומשמיעה צליל אחד (sounds/hello-mp3.js, נחתך מדגימות קיימות).
+- **מסך הרמות (גרסה A):** תמונה אחת גדולה של הכלי שנבחר, ומילים פשוטות: מתחילים / ביניים / מקצועי. אחרי כ-15 רעיונות: בדיחות, "חיים מזה", p/mf/fff = "מאולץ". **כלל: טקסט פשוט, התמונה עושה את העבודה.**
+- תמונות חדשות שצוירו בקוד: brand/play/violin.webp, pegs.webp. קוד: bigStrip, bigArt, tapStrip, askStep, levelStep.
+- **נבדק:** 28 צירופי שפה/מסך (test-qa-all), axe 0, ניגודיות טקסט 5.5 ומעלה בכל המסכים שנמדדו, מקלדת, 320 עד 1440, טלפון לרוחב, WebKitGTK. לא נבדק על טלפון אמיתי (במיוחד הצליל בנגיעה הראשונה באייפון).
+- לנסות שוב את הכניסה בלי למחוק הגדרות: https://nahmiasyo-cloud.github.io/soniq/test/opening.html
+- **רעיון שמור:** גרסה B, גיטרה שהצבע שלה נשחק מלמעלה למטה. להשוואה: https://claude.ai/artifact/7uJfMiwzPq6sdA2vJ8iWas
+- כרטיסי הסיור הקטנים שאחרי הכניסה עוד במראה הישן.
 
 ## 31.12 – v108 (יונתן אישר 17:25, "יאללה, תעלה גרסה"; גיבוי backup-v107-*): שפת כפתורים אחת לכל האפליקציה
 - **הבקשה (סרטון מהאייפד):** הלשוניות ושורת "מסך מלא / אוקטבה / שמות התווים" לא יפות ולא מקצועיות; שיפור בכל מקום עם אותם כפתורים. נבחר כיוון 2 (נקי עם אייקונים).
