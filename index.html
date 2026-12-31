@@ -5079,7 +5079,7 @@ html.night {
   function hitsFor(s) {
     const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s, v)) n.push(drsName(s, v), drsName(s, v) + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
-    if (s.roll) for (let i = 1; i <= 6; i++) n.push('r-snare' + i);
+    if (s.roll) (ROLLS[s.roll].snd === 'y' ? [1, 2, 3].map(i => 'y-snare' + i) : [1, 2, 3, 4, 5, 6].map(i => 'r-snare' + i)).forEach(k => n.push(k));
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
     return [...new Set(n.concat(...n.map(takeKeys)))];
   }
@@ -5291,16 +5291,20 @@ html.night {
   // his: every stroke below is [place in sixteenths, strength in dB] as measured in his takes (small leans off the grid included).
   // The sound is DRSKit's snare in six real strengths, four takes each, so a ghost note is a recording of a ghost note, and it rings.
   const ROLLS = {
-    greek: { steps: 16, hits: [[0, -13], [0.69, -17], [1.95, -3], [2.56, -15], [3.75, -12], [4, -5], [6.95, 0], [8.04, -8], [8.88, -15], [9.4, -21], [10.06, -2], [12, -1], [12.89, -20], [13.8, -23], [14.97, -5]] },
+    // the first try kept every lean of the phone take, and on a clean snare that sounded like mistakes (Yonatan, by ear). Now the accents
+    // are his (2, 4, 7, 10, 12 and the push on 15), and what gives it its Mizrahi walk is played on purpose: short drags in exact
+    // thirty-seconds into 4 and 10, a light lilt on the ghost notes only, and a small roll that turns the second bar around
+    greek: { steps: 32, snd: 'y', hits: [[0, -11], [1.06, -19], [2, -3], [3.5, -13], [4, -4], [7, 0], [8, -9], [9.06, -17], [9.5, -12], [10, -2], [12, -1], [13.06, -19], [15, -5],
+      [16, -11], [17.06, -19], [18, -3], [19.5, -13], [20, -4], [23, 0], [24, -9], [25.06, -17], [25.5, -12], [26, -2], [28, -1], [29.06, -17], [30, -10], [30.5, -13], [31, -3], [31.5, -11]] },
     funk: { steps: 32, hits: [[0, -3], [2.1, -10], [3.1, -13], [4, -2], [6.2, -2], [8.1, -8], [9.06, -4], [10.1, -8], [11.05, -12], [12, -1], [13.2, -16], [14.12, -13], [15.08, -5], [16, -3], [18.1, -11], [19.14, -15], [20, -2], [22, -4], [24.15, -13], [25.08, -3], [26.03, -7], [27.06, -13], [28, -1], [29.2, -16], [30.1, -8], [31.08, -4]] }
   };
   const ROLL_AT = [-24, -18, -12.5, -7.2, -3]; // where one strength gives way to the next
   function rollStep(s, t, d) {
     const R = ROLLS[s.roll], pos = (J.bar * s.steps + J.step) % R.steps, st = stepTime(s);
     R.hits.forEach(([p, db]) => {
-      const at = Math.round(p); if (at % R.steps !== pos) return;
-      const v = (s.rollVol || 1) * Math.pow(10, db / 27), layer = 1 + ROLL_AT.filter(x => db > x).length, f = strokeFeel(s, 'snare', J.step); HUM = f;
-      try { if (!playHit('r-snare' + layer, Math.max(AC.currentTime + 0.002, t + (p - at) * st + f.dt * 0.6), v, d)) kitHit('snare', Math.max(AC.currentTime + 0.002, t + (p - at) * st), v, d, null, s); } finally { HUM = null; }
+      const at = Math.floor(p); if (at !== pos) return; // never earlier than its own step, so a slow phone cannot be late for it
+      const v = (s.rollVol || 1) * Math.pow(10, db / 27), name = R.snd === 'y' ? 'y-snare' + (db > -7 ? 3 : db > -14 ? 2 : 1) : 'r-snare' + (1 + ROLL_AT.filter(x => db > x).length), f = strokeFeel(s, 'snare', J.step); HUM = f;
+      try { if (!playHit(name, Math.max(AC.currentTime + 0.002, t + (p - at) * st + f.dt * 0.6), v, d)) kitHit('snare', Math.max(AC.currentTime + 0.002, t + (p - at) * st), v, d, null, s); } finally { HUM = null; }
     });
   }
   // v97: the kit Yonatan picked by ear for the jam: DRSKit (DrumGizmo, CC BY 4.0), four takes of each drum in two strengths.
