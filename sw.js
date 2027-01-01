@@ -143,6 +143,7 @@ const PRECACHE = [
  "sounds/brass_vsco-mp3.js",
  "sounds/hand-drums-mp3.js",
  "sounds/drum-kit-mp3.js",
+ "sounds/crash-mp3.js",
  "sounds/drum_takes-mp3.js",
  "sounds/drums_drs-mp3.js",
  "sounds/klivox-kit-mp3.js",

@@ -5098,7 +5098,7 @@ html.night {
   // recorded one-shots: darbuka and frame drum (VCSL) and the drum kit (Karoryfer Big Rusty Drums), all CC0;
   // the synth voices stay as the fallback until they load
   const HITS = { state: 'idle', data: {}, bufs: {}, pend: {} };
-  const HIT_FILES = [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['sounds/drums_drs-mp3.js', 'SONIQ_DRS']];
+  const HIT_FILES = [['sounds/hand-drums-mp3.js', 'SONIQ_HITS'], ['sounds/drum-kit-mp3.js', 'SONIQ_KIT'], ['sounds/tabla-mp3.js', 'SONIQ_TABLA'], ['sounds/klivox-kit-mp3.js', 'SONIQ_YKIT'], ['sounds/klivox-loops-mp3.js', 'SONIQ_YLOOP'], ['sounds/drum_takes-mp3.js', 'SONIQ_TAKES'], ['sounds/drums_drs-mp3.js', 'SONIQ_DRS'], ['sounds/crash-mp3.js', 'SONIQ_CRASH']];
   function loadHits() {
     if (HITS.promise) return HITS.promise;
     return (HITS.promise = Promise.all(HIT_FILES.map(([src, key]) => window[key] ? true : new Promise(res => {
@@ -5112,7 +5112,7 @@ html.night {
   const TAKE_OF = { 'yk-kick': 'kick', 'kit-kick': 'jkick' };
   const takeKeys = name => { const b = TAKE_OF[name] || name, n = []; for (let i = 1; HITS.data[b + '~' + i]; i++) n.push(b + '~' + i); return n; };
   function hitsFor(s) {
-    const n = []; if (s.kit) s.kit.forEach(([v]) => { if (drsFor(s, v)) n.push(drsName(s, v), drsName(s, v) + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
+    const n = []; if (s.kit) s.kit.concat(s.drop || []).forEach(([v]) => { if (drsFor(s, v)) n.push(drsName(s, v), drsName(s, v) + 'S'); else ['kit-', 'yk-', 'perc-'].forEach(p => n.push(p + v)); });
     if (s.yloop) [].concat(s.yloop).forEach(l => { const m = (window.SONIQ_YLOOP_MAP || {})[l]; if (m) m.slices.forEach(([, k]) => n.push(k)); });
     if (s.tokens) { const pre = { tabla: 'tabla-', daf: 'daf-' }[J.inst] || 'darb-'; Object.keys(HITS.data).forEach(k => { if (k.startsWith(pre)) n.push(k); }); }
     return [...new Set(n.concat(...n.map(takeKeys)))];
@@ -5251,7 +5251,8 @@ html.night {
     cross: (t, v, d) => { noise(t, 0.03, 0.4 * v, 'bandpass', 2600, 3, d); tone(t, 480, 460, 0.03, 0.25 * v, d, 'triangle'); },
     hatC: (t, v, d) => { metal(t, 0.045, 0.22 * v, 7200, d); noise(t, 0.03, 0.12 * v, 'highpass', 8000, 1, d); },
     hatO: (t, v, d) => { metal(t, 0.3, 0.2 * v, 7200, d); noise(t, 0.25, 0.1 * v, 'highpass', 8000, 1, d); },
-    ride: (t, v, d) => { metal(t, 0.7, 0.13 * v, 4200, d); noise(t, 0.3, 0.06 * v, 'highpass', 6500, 1, d); }
+    ride: (t, v, d) => { metal(t, 0.7, 0.13 * v, 4200, d); noise(t, 0.3, 0.06 * v, 'highpass', 6500, 1, d); },
+    crash: (t, v, d) => { metal(t, 1.5, 0.2 * v, 3600, d); noise(t, 1.2, 0.22 * v, 'highpass', 4500, 0.7, d); }
   };
   // vintage rhythm box (1960s-70s preset machines): dry analog voices
   const KIT_VINTAGE = {
@@ -6263,6 +6264,8 @@ html.night {
       comp2: { sf: 'drawbar_organ', lo: 48, hits: [[2, 0.1, 0.14], [3, 0.08, 0.1], [6, 0.1, 0.14], [7, 0.08, 0.1], [10, 0.1, 0.14], [11, 0.08, 0.1], [14, 0.1, 0.14], [15, 0.08, 0.1]] }, mute: { comp: [2, 3], comp2: [4, 5, 6], kit: [7] },
       // spring reverb on the snare or rim, the skank and the organ; the kick, the hi-hat and the bass stay dry. The last stroke before the drums drop out is thrown in
       tank: { voices: ['snare', 'cross'], send: { kit: 0.6, splash: 2, comp: 0.55, comp2: 0.3 }, splash: 6 },
+      // in the bar where the drums are out, one hit of the whole kit on 4, into the springs, and the groove comes back on 1
+      drop: [['kick', 12, 0.88], ['snare', 12, 0.66], ['crash', 12, 0.72]],
       scales: [['minor', T("מינור טבעי")], ['pmin', T("פנטטוני מינור")], ['dorian', T("דורי")]],
       variants: [
         { id: 'onedrop', he: T("וואן דרופ") },
@@ -6818,6 +6821,7 @@ html.night {
         // taps: a delay played as an instrument, [beats after the stroke, strength]. swell: how open the send is, bar by bar
         if (s.tapEcho && s.tapEcho.voice === v) { const w = s.tapEcho.swell[J.bar % s.tapEcho.swell.length]; s.tapEcho.taps.forEach(([bt, g]) => kh(v, tk + bt * beatLen, vol * g * w, B.drums, s.kitForce)); }
       });
+      if (s.drop && muted('kit')) s.drop.forEach(([v, st, vol]) => { if (st === J.step) kh(v, t, vol, tank && v === 'snare' ? tank.splash.in : tank && v === 'crash' ? tank.kit.in : B.drums, s.kitForce); });
       if (s.yloop && !muted('kit')) yloopStep(s, t, B.drums);
       // held parts: see holdChord. Whatever this style does not hold any more is let go
       const held = {}; if (heldPad(s.pad) && !muted('pad')) held.pad = [s.pad, s.pad.vol || 0.2];
