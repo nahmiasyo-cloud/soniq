@@ -5382,6 +5382,41 @@ html.night {
     SPRING_IR = ir; conv.buffer = ir; wet.gain.value = 0.55; input.connect(dest); input.connect(conv); conv.connect(wet); wet.connect(dest);
     SPRING = { dest, input }; return input;
   }
+  // the dub tank: three steel springs, modelled and not noise. In a spring the high notes travel slower than the low ones, so every
+  // stroke comes back as a falling-apart chirp ("boing"), again and again, more smeared each time. Each spring is a chain of
+  // all-pass filters in a feedback loop, worked out at a quarter of the rate (a real tank passes nothing above 4-5 kHz) and then smoothed up
+  let TANK_IR = null;
+  function tankIR() {
+    if (TANK_IR && TANK_IR.sampleRate === AC.sampleRate) return TANK_IR;
+    const sr = AC.sampleRate, lo = sr / 4, n = Math.floor(lo * 2.6), ir = AC.createBuffer(2, n * 4, sr), out = [new Float32Array(n), new Float32Array(n)];
+    [[0.0415, 0.62, 120, 1, 0.3], [0.0533, 0.6, 132, -0.85, 0.85], [0.0367, 0.64, 108, 0.3, -1]].forEach(([sec, a, N, gl, gr]) => {
+      const D = Math.round(sec * lo), y = new Float32Array(n), st = new Float32Array(N + 1), fb = Math.pow(10, -3 * (sec + 0.006) / 2.4); let lp = 0, x1 = 0, h = 0;
+      for (let i = 0; i < n; i++) {
+        lp += 0.94 * ((i >= D ? y[i - D] : 0) - lp);
+        let v = (i === 180 ? 1 : 0) - fb * lp;
+        for (let k = 0; k < N; k++) { const w = v - a * st[k]; v = a * w + st[k]; st[k] = w; }
+        y[i] = v; h = 0.82 * (h + v - x1); x1 = v; out[0][i] += gl * h; out[1][i] += gr * h;   // the lows stay out of the tank
+      }
+    });
+    const W = 8, tap = []; for (let p = 0; p < 4; p++) { tap[p] = []; for (let k = -W; k < W; k++) { const x = p / 4 - k, q = 0.8 * x; tap[p].push((Math.abs(x) < 1e-9 ? 0.8 : 0.8 * Math.sin(Math.PI * q) / (Math.PI * q)) * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(-1, Math.min(1, x / W))))); } }
+    out.forEach((o, c) => {
+      const d = ir.getChannelData(c), fade = Math.floor(n * 0.6); let e = 0;
+      for (let i = 0; i < d.length; i++) { const b = i >> 2, t = tap[i & 3]; let v = 0; for (let k = -W; k < W; k++) { const j = b + k; if (j >= 0 && j < n) v += o[j] * t[k + W]; } if (b > fade) v *= (n - b) / (n - fade); d[i] = v; e += v * v; }
+      const g = 1 / Math.sqrt(e || 1); for (let i = 0; i < d.length; i++) d[i] *= g;
+    });
+    return (TANK_IR = ir);
+  }
+  // one tank for the band, each part with its own send. The sends follow the mixer, so a part that is turned down leaves the springs too
+  function tankOf(s, B) {
+    if (!B.tank) {
+      const conv = fixed(AC.createConvolver()), T = B.tank = {}; conv.normalize = false; conv.buffer = tankIR(); conv.connect(B.out);
+      [['kit', B.drums], ['splash', B.drums], ['comp', B.comp], ['comp2', B.comp]].forEach(([k, dry]) => {
+        const i = fixed(AC.createGain()), w = AC.createGain(); w.gain.value = 0; i.connect(dry); i.connect(w); w.connect(conv); T[k] = { in: i, send: w, last: -1 };
+      });
+    }
+    Object.keys(s.tank.send).forEach(k => { const x = B.tank[k], v = s.tank.send[k] * lv(/comp/.test(k) ? 'comp' : 'drums'); if (v !== x.last) { x.last = v; x.send.gain.setTargetAtTime(v, AC.currentTime, 0.02); } });
+    return B.tank;
+  }
   // the rock amp. Measured on a rendered riff, the old chain sent almost nothing above 2 kHz and half its energy into the boxy
   // 200-800 Hz band, so it sounded muffled and honky. This one is built like a real rig: a tube-screamer-style boost
   // (lows cut, mids pushed) into an asymmetric tube-like clipper, then a 4x12 cabinet curve
@@ -6211,6 +6246,8 @@ html.night {
       kit: [['kick', [8], 0.95], ['cross', [8], 0.6], ['hatC', [0, 4, 8, 12], 0.3], ['hatC', [2, 6, 10, 14], 0.42], ['hatC', [7, 15], 0.18]], kitEcho: { voices: ['cross'], beats: 0.75, n: 3, fb: 0.45 },
       bass: 'dub', bassSf: 'electric_bass_finger', comp: { sf: 'electric_guitar_clean', lo: 60, hits: [[4, 0.16, 0.4], [12, 0.16, 0.4]], echo: { beats: 0.75, n: 4, fb: 0.5 } },
       comp2: { sf: 'drawbar_organ', lo: 48, hits: [[2, 0.1, 0.14], [3, 0.08, 0.1], [6, 0.1, 0.14], [7, 0.08, 0.1], [10, 0.1, 0.14], [11, 0.08, 0.1], [14, 0.1, 0.14], [15, 0.08, 0.1]] }, mute: { comp: [2, 3], comp2: [4, 5, 6], kit: [7] },
+      // spring reverb on the snare or rim, the skank and the organ; the kick, the hi-hat and the bass stay dry. The last stroke before the drums drop out is thrown in
+      tank: { voices: ['snare', 'cross'], send: { kit: 0.6, splash: 2, comp: 0.55, comp2: 0.3 }, splash: 6 },
       scales: [['minor', T("מינור טבעי")], ['pmin', T("פנטטוני מינור")], ['dorian', T("דורי")]],
       variants: [
         { id: 'onedrop', he: T("וואן דרופ") },
@@ -6745,6 +6782,7 @@ html.night {
       const ch = chordAt(J.bar, J.step), nx = chordAt(J.bar + 1, 0), beatLen = 60 / J.bpm;
       // dub: some parts drop out on given bars of the progression
       const barIn = J.bar % s.prog.length, muted = part => !!(s.mute && s.mute[part] && s.mute[part].includes(barIn));
+      const tank = s.tank ? tankOf(s, B) : null;
       const echo = (e, fn) => { if (e) for (let k = 1; k <= e.n; k++) fn(t + k * e.beats * beatLen, Math.pow(e.fb, k)); };
       // a kit entry may carry a push (seconds late, or early if negative) and a looseness (random seconds either way),
       // for grooves that live off the grid
@@ -6753,8 +6791,9 @@ html.night {
         const cyc = Math.max(1, Math.ceil((Math.max(...steps) + 1) / s.steps)), pos = (J.bar % cyc) * s.steps + J.step;
         if (!steps.includes(pos)) return;
         const tk = Math.max(AC.currentTime + 0.005, t + (push || 0) + (loose ? (Math.random() * 2 - 1) * loose : 0));
-        kh(v, tk, vol, B.drums, s.kitForce);
-        if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, B.drums, s.kitForce));
+        const wet = tank && s.tank.voices.includes(v), kd = wet ? tank[barIn === s.tank.splash && pos % s.steps === Math.max(...steps) % s.steps ? 'splash' : 'kit'].in : B.drums;
+        kh(v, tk, vol, kd, s.kitForce);
+        if (s.kitEcho && s.kitEcho.voices.includes(v)) echo(s.kitEcho, (te, g) => kh(v, te, vol * g, kd, s.kitForce));
         // taps: a delay played as an instrument, [beats after the stroke, strength]. swell: how open the send is, bar by bar
         if (s.tapEcho && s.tapEcho.voice === v) { const w = s.tapEcho.swell[J.bar % s.tapEcho.swell.length]; s.tapEcho.taps.forEach(([bt, g]) => kh(v, tk + bt * beatLen, vol * g * w, B.drums, s.kitForce)); }
       });
@@ -6784,7 +6823,7 @@ html.night {
           if (c.amp && SET.rockGtr === 'amp') { ampChord(c.arp ? vo : powerOf(ch, vo), t, dur * beatLen, vol * 1.6, B.comp, part); return; }
           // v90: organ, brass and electric piano up high sounded harsh and too close: a darker filter and a step back in level
           const soft = SOFT_SF.has(c.sf) && (part === 'comp2' || c.lo >= 60);
-          const out = soft ? softBus(B.comp) : c.spring ? springBus(B.comp) : B.comp;
+          const dry = tank ? tank[part].in : B.comp, out = soft ? softBus(dry) : c.spring ? springBus(B.comp) : dry;
           if (soft) vol *= 0.72;
           // one pair of hands: a hit has one strength (harder is also brighter), a strum goes down on the beat and back up between,
           // and a guitar comes from one place in the room instead of a string in each ear
@@ -7100,6 +7139,7 @@ html.night {
     jamStatus.textContent = (ok ? T('מתנגן.') : T('מתנגן (חלק מהצלילים מסונתזים).')) + (J.said || ''); J.said = '';
     startDrone(J.droneType, rootPc(), busses().drone);
     if (drone) drone.next = AC.currentTime + 0.05;
+    if (styleOf().tank) tankOf(styleOf(), busses());   // worked out before the clock starts, not in the middle of a bar
     J.next = AC.currentTime + 0.08;
     if (styleOf().fam === 'west') showBar(0);
     tick(); requestAnimationFrame(draw);
